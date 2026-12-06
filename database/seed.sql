@@ -1,0 +1,4 @@
+-- HRM: dữ liệu mẫu phục vụ phát triển và kiểm thử.
+-- File khung, chưa có câu lệnh thêm dữ liệu.
+-- Bổ sung dữ liệu sau khi thống nhất schema.sql.
+-- Chuẩn bị ít nhất 2 công ty và tài khoản Admin, HR, nhân viên để thử phân quyền.

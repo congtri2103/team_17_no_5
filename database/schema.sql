@@ -1,0 +1,4 @@
+-- HRM: cấu trúc database MySQL.
+-- File khung, chưa có câu lệnh tạo bảng.
+-- Bổ sung bảng, khóa ngoại và ràng buộc theo No5_quan_ly_nhan_su_hrm.md.
+-- Khi có nội dung, chạy schema.sql trước seed.sql.
