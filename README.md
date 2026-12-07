@@ -1,78 +1,119 @@
-# Nhóm 17 — Quản lý nhân sự (HRM)
+# Nhóm 17 — Đề No5: Quản lý nhân sự (HRM)
 
-Đồ án cuối kỳ đề No5. Tên repo theo nhóm và đề tài: `team_17_no_5`; nhánh chung: `main`.
+[GitHub](https://github.com/congtri2103/team_17_no_5) · Nhánh chính `main` · Nhánh phần chung C `feature/c-common-t2`.
 
-GitHub: https://github.com/congtri2103/team_17_no_5
+| Thành viên | Phần phụ trách | Người review |
+|---|---|---|
+| phamducmanh-k69 | A — Tài khoản và phân quyền | Hiencaothanhha (B) |
+| Hiencaothanhha | B — Tổ chức và hồ sơ nhân sự | congtri2103 (C) |
+| congtri2103 | C — Chấm công và nghỉ phép | phamducmanh-k69 (A) |
 
-Hiện repo mới có bộ khung: giữ nguyên backend mẫu của giảng viên, chuẩn bị chỗ cho frontend và SQL, lưu tài liệu để cả nhóm cùng làm. Ứng dụng Vue, SQL tạo bảng/dữ liệu và chức năng HRM chưa được triển khai. Tên repo tuân theo yêu cầu của giảng viên: `team_<số nhóm>_no_<số đề>`. Cấu trúc thư mục được nhóm tổ chức để đáp ứng các phần cần bàn giao.
+## Phạm vi bản chuẩn bị của C
 
-## Cấu trúc
+- [#3](https://github.com/congtri2103/team_17_no_5/issues/3): schema công và seed lấy nhân viên/cấu hình công ty từ DB.
+- [#4](https://github.com/congtri2103/team_17_no_5/issues/4): công cụ tập hợp SQL; chờ SQL thật A/B để ghép bản tổng.
+- [#5](https://github.com/congtri2103/team_17_no_5/issues/5): Vue chạy được, hướng dẫn môi trường và luồng Vue → PHP mẫu → MySQL.
+- [#7](https://github.com/congtri2103/team_17_no_5/issues/7): lớp gọi API với cookie, JSON/FormData, lỗi validation và chỗ nối CSRF của A.
+
+Giữ nguyên 5 file PHP bộ khung của thầy. Chưa triển khai API đăng nhập/quyền của A, header/upload của B, màn xem công No11 hoặc nghiệp vụ T4/T5. Bản cũ `feature/shared-foundation` local là nháp rộng hơn phạm vi, không được ghép nguyên vào phần C này.
+
+## Chạy thử kết nối trước khi A/B bàn giao SQL
+
+Yêu cầu trong `assigne_list.md`: **PHP 8.6.x (8.6.0), Vue 3.5.x (3.5.47), Node 26.x LTS (26.14.0)**. Vue đã khóa `3.5.47`. Cần MySQL 8+ hoặc MariaDB 10.6+, PHP `pdo_mysql` và `mbstring`. Phiên bản thực sự đã kiểm thử ghi trong [hướng dẫn phần C](docs/phan-c-t2.md); chưa thay yêu cầu của thầy.
+
+```sh
+git clone https://github.com/congtri2103/team_17_no_5.git
+cd team_17_no_5
+# Trước khi PR phần C được merge:
+git switch feature/c-common-t2
+```
+
+### 1. MySQL và API mẫu
+
+Dùng DB phát triển riêng. Nếu `final_course` chưa tồn tại:
+
+```sh
+mysql -u root -p -e "CREATE DATABASE final_course CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+mysql -u root -p final_course < database/smoke/announcements.sql
+```
+
+`announcements.sql` chỉ tạo bảng/dữ liệu cho API mẫu của giảng viên. Không nhập lại nếu bảng đã có, không xóa DB cũ. File `database/schema.sql` và `seed.sql` hiện chưa có SQL tổng vì đang chờ A/B.
+
+Cấu hình MySQL mẫu của thầy trong `final-api/app/common/db.php`: `127.0.0.1:3306`, DB `final_course`, user `root`, password rỗng. Nếu máy khác, chỉ điều chỉnh giá trị cấu hình trên máy mình, giữ nguyên logic bộ khung và không commit credential thật.
+
+```sh
+cd final-api
+php -S 127.0.0.1:8000
+```
+
+Giữ terminal PHP mở. Đây là môi trường phát triển local; API `announcement` mẫu chưa có phân quyền HRM, không sử dụng để chứa dữ liệu nhân sự.
+
+### 2. Vue ở terminal thứ hai
+
+Từ thư mục gốc repo:
+
+```sh
+cd final-frontend
+npm ci
+npm run dev
+```
+
+Mở **http://127.0.0.1:5173**, bấm **Kiểm tra PHP và database**. Thông báo hiển thị phải được đọc từ DB qua PHP, không có bản ghi nghiệp vụ viết cứng trong Vue.
+
+Backend mặc định `http://127.0.0.1:8000`. Nếu cần đổi, copy `final-frontend/.env.example` thành `.env.local` rồi sửa `VITE_API_BASE_URL`, khởi động lại Vite. Dùng cùng hostname cho PHP/Vue để cookie hoạt động khi A nối đăng nhập. CORS gốc cho cổng Vue 5173, Vite dùng strictPort để không tự chuyển cổng.
+
+## SQL phần C và tích hợp API
+
+Xem [docs/phan-c-t2.md](docs/phan-c-t2.md) để biết hợp đồng SQL với A/B, lệnh tập hợp SQL, cách gọi `apiRequest`, kiểm thử và các việc chờ bàn giao.
 
 ```text
 team_17_no_5/
-├── final-api/        # Bộ khung PHP do giảng viên cung cấp
-│   └── app/
-│       ├── common/
-│       ├── controller/
-│       └── model/
-├── final-frontend/   # Nơi đặt ứng dụng Vue
 ├── database/
-│   ├── schema.sql   # Nơi viết SQL tạo bảng và ràng buộc
-│   └── seed.sql     # Nơi viết SQL thêm dữ liệu mẫu
-├── docs/
-│   ├── de-bai/      # Bản sao tài liệu gốc của giảng viên
-│   └── phan-cong.md # Phân công A/B/C và checklist mốc nộp
-├── .gitignore
-└── README.md
+│   ├── parts/c_attendances.sql
+│   ├── parts/c_attendances_seed.sql
+│   ├── smoke/announcements.sql
+│   ├── assemble.php
+│   ├── sql_guard.php
+│   ├── tests/assemble.php
+│   ├── schema.sql                 # Chờ ghép SQL A/B/C
+│   └── seed.sql                   # Chờ ghép dữ liệu A/B/C
+├── final-api/                     # Bộ khung của thầy giữ nguyên
+│   └── tests/                     # Fixture C chỉ để kiểm thử, không thay SQL A/B
+├── final-frontend/
+│   ├── src/services/api.js
+│   ├── src/App.vue                # Chỉ màn kiểm tra kết nối
+│   ├── tests/
+│   ├── package.json
+│   └── package-lock.json
+└── docs/
 ```
 
-## Tài liệu và yêu cầu
+## Kiểm tra
 
-- [Phân công và quy định của giảng viên](docs/de-bai/assigne_list.md): xem yêu cầu chung và mục No5.
-- [Đặc tả HRM](docs/de-bai/No5_quan_ly_nhan_su_hrm.md): cấu trúc dữ liệu, quyền và nghiệp vụ.
-- [Giao diện mẫu HRM](docs/de-bai/No5_quan_ly_nhan_su_hrm.html): mở bằng trình duyệt để xem giao diện tham khảo.
-- [Bảng phân công và checklist nhóm 17](docs/phan-cong.md): điền tên thành viên và cập nhật tiến độ thực tế.
+Từ thư mục gốc repo, kiểm tra công cụ ghép SQL (không cần MySQL):
 
-Theo tài liệu giảng viên, frontend Vue trong `final-frontend` phải gọi PHP trong `final-api`, dữ liệu nghiệp vụ lấy từ DB, phân quyền kiểm tra phía server, gửi email thật cho các chức năng bắt buộc tương ứng. Các mục nâng cao chỉ làm sau khi phần bắt buộc đã ghép và chạy ổn định.
+```sh
+php database/tests/assemble.php
+```
 
-Các phiên bản sau được ghi lại nguyên theo tài liệu giảng viên, chưa kiểm chứng khả năng cài đặt hoặc đối chiếu với môi trường trên máy:
+Từ `final-frontend`:
 
-| Thành phần | Yêu cầu ghi trong tài liệu |
-|---|---|
-| PHP | 8.6.x — bản mốc 8.6.0 |
-| Vue.js | 3.5.x — bản mốc 3.5.47 |
-| Node.js | 26.x LTS — bản mốc 26.14.0 |
+```sh
+npm test
+npm run build
+# Cần API PHP/DB phát triển đang chạy, đã nhập announcements.sql:
+npm run test:php
+```
 
-## Backend có sẵn
+Test HTTP chỉ tạo/sửa/xóa bản ghi announcement của chính test. Không chạy lên DB thật.
 
-Thư mục `final-api` được sao chép nguyên trạng từ bộ khung giảng viên:
+Kiểm thử SQL C dùng DB trống tên bắt đầu `hrm17_c_test`; xem hướng dẫn riêng. Chưa đóng Issues chỉ vì có code: còn review của Mạnh, SQL A/B thật và xác nhận chạy trên máy cả ba.
 
-- `app/common/db.php`: kết nối MySQL bằng PDO.
-- `app/common/api.php`: định dạng JSON và CORS.
-- `app/controller/common.php`: hàm validate và phân trang.
-- `app/controller/announcement.php`, `app/model/announcement.php`: API mẫu Model – Controller.
+## Tài liệu gốc
 
-Dùng lại các phần này khi phát triển. Cấu hình kết nối DB cho từng máy trong `final-api/app/common/db.php`; cấu hình mẫu đang dùng database `final_course`. Không đưa thông tin đăng nhập thật lên repo.
+- [Phân công và checkpoint của thầy](docs/de-bai/assigne_list.md).
+- [Đặc tả HRM](docs/de-bai/No5_quan_ly_nhan_su_hrm.md).
+- [HTML tham khảo giao diện](docs/de-bai/No5_quan_ly_nhan_su_hrm.html).
+- [Bảng phân công nhóm](docs/phan-cong.md).
 
-## Các bước tiếp theo
-
-1. Chốt người phụ trách A (tài khoản), B (nhân sự), C (chấm công và nghỉ phép).
-2. Viết `database/schema.sql` và `database/seed.sql` theo [đặc tả HRM](docs/de-bai/No5_quan_ly_nhan_su_hrm.md). Hai file hiện chỉ có chú thích, chưa tạo database hoặc dữ liệu. Dữ liệu mẫu nên có ít nhất hai công ty để thử tách dữ liệu.
-3. Sau khi có SQL, tạo database MySQL, nhập `schema.sql` rồi `seed.sql`, cập nhật cấu hình kết nối cho đúng.
-4. Khởi tạo ứng dụng Vue trong `final-frontend`. Thư mục hiện chỉ có `.gitkeep` để Git lưu được thư mục trống.
-5. Phân công các phần dùng chung: kiểm tra quyền, gửi mail, header Vue, upload ảnh và `src/services/api.js`.
-6. Bổ sung hướng dẫn chạy backend/frontend và tài khoản demo khi đã triển khai.
-
-## Cộng tác
-
-Mỗi người làm trên nhánh riêng và tạo Pull Request vào `main`. Review chéo: A review C, B review A, C review B. Sau khi kiểm tra và sửa lỗi, merge vào nhánh chung.
-
-## Hồ sơ nộp theo mốc
-
-| Mốc | Hồ sơ cần chuẩn bị |
-|---|---|
-| Cuối tuần 2 | Mã nguồn, SQL mẫu, bảng phân công và demo chức năng T2 |
-| Cuối tuần 4 | Bản PHP + Vue đã ghép, SQL cập nhật, checklist A/B/C và danh sách lỗi còn lại |
-| Cuối tuần 5 | Mã nguồn cuối, SQL/dữ liệu mẫu, hướng dẫn cài/chạy, tài khoản demo, checklist BB/NC, kết quả kiểm thử, báo cáo cuối kỳ và đóng góp từng thành viên; demo nghiệm thu |
-
-Các tài liệu nộp bổ sung có thể lưu trong `docs/` khi được soạn. Theo thông báo bổ sung của giảng viên, nhóm cần điền link Git vào danh sách được cung cấp. Link repo của nhóm là https://github.com/congtri2103/team_17_no_5; việc điền vào danh sách thực hiện riêng.
+T2 chỉ hoàn thành các phần ghi T2; T4/T5 triển khai sau theo bảng thầy. Mọi PR phần C do Mạnh/A review, chưa tự merge vào `main`.
