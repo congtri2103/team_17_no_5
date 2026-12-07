@@ -71,3 +71,43 @@ test('chặn đường dẫn ngoài controller, URL credential, header injection
   assert.throws(() => api.setCsrfToken('a\r\nb'), /token/)
   await assert.rejects(api.request('/app/controller/announcement.php', { body: {} }), /GET\/HEAD/)
 })
+
+test('tên controller có số và dấu gạch ngang vẫn gọi đúng backend', async () => {
+  const calls = []
+  const api = createApiClient({ fetchImpl: async (url) => { calls.push(url); return success(null) } })
+  await api.request('/app/controller/leave_v2.php')
+  await api.request('/app/controller/time-off.php', { query: { page: 2 } })
+  assert.equal(new URL(calls[0]).pathname, '/app/controller/leave_v2.php')
+  assert.equal(new URL(calls[1]).pathname, '/app/controller/time-off.php')
+  assert.equal(new URL(calls[1]).searchParams.get('page'), '2')
+  for (const path of ['/app/controller/../leave_v2.php', '/app/controller/%2e%2e/leave_v2.php', '/app/controller/time-off.php#fragment']) {
+    await assert.rejects(api.request(path), /Đường dẫn/)
+  }
+  assert.equal(calls.length, 2)
+})
+
+test('hủy request giữ nguyên reason tùy chỉnh, kể cả string/null', async () => {
+  for (const reason of [new Error('Người dùng hủy'), 'cancelled', null]) {
+    const controller = new AbortController()
+    controller.abort(reason)
+    const api = createApiClient({ fetchImpl: async (_, { signal }) => { throw signal.reason } })
+    let rejected = false
+    try {
+      await api.request('/app/controller/announcement.php', { signal: controller.signal })
+    } catch (error) {
+      rejected = true
+      assert.equal(error, reason)
+    }
+    assert.equal(rejected, true)
+  }
+})
+
+test('hủy khi đọc response body không bị báo nhầm thành JSON sai', async () => {
+  const controller = new AbortController()
+  const reason = new Error('Hủy trong lúc đọc body')
+  const api = createApiClient({ fetchImpl: async () => ({
+    ok: true, status: 200,
+    json: async () => { controller.abort(reason); throw reason },
+  }) })
+  await assert.rejects(api.request('/app/controller/announcement.php', { signal: controller.signal }), (error) => error === reason)
+})

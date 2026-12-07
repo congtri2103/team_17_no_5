@@ -27,7 +27,7 @@ export function createApiClient({ baseUrl = defaultBase, fetchImpl = (...args) =
   }
 
   async function request(path, { method = 'GET', query = {}, body, signal } = {}) {
-    if (!/^\/app\/controller\/[a-z_]+\.php(?:\?[^#]*)?$/.test(path)) {
+    if (!/^\/app\/controller\/[a-z0-9_-]+\.php(?:\?[^#]*)?$/.test(path)) {
       throw new Error('Đường dẫn API phải thuộc /app/controller/.')
     }
     const url = new URL(`${prefix}${path}`)
@@ -49,11 +49,12 @@ export function createApiClient({ baseUrl = defaultBase, fetchImpl = (...args) =
         body: body === undefined ? undefined : multipart ? body : JSON.stringify(body),
       })
     } catch (error) {
-      if (error.name === 'AbortError') throw error
+      if (signal?.aborted || error?.name === 'AbortError') throw error
       throw new ApiError('Không kết nối được PHP API. Kiểm tra backend và cấu hình URL.', 0)
     }
     let result
-    try { result = await response.json() } catch {
+    try { result = await response.json() } catch (error) {
+      if (signal?.aborted || error?.name === 'AbortError') throw error
       throw new ApiError('PHP API trả về dữ liệu không phải JSON hợp lệ.', response.status)
     }
     if (!result || typeof result.success !== 'boolean') {

@@ -55,6 +55,8 @@ php database/assemble.php --b-schema=duong-dan-schema-b.sql --a-schema=duong-dan
 
 Công cụ kiểm tra đủ input trước khi viết, ghép B → A → C, không chạy SQL, không ghi đè file tổng đã có SQL. Có thể dùng `--out-dir=thu-muc-trong` để xuất bản mới, review diff rồi cập nhật hai file tổng. Khi thiếu A/B, dừng với lỗi rõ ràng và giữ file hiện tại.
 
+Bộ kiểm tra seed bỏ qua chuỗi có quote, identifier có backtick và comment MySQL (`-- `, `#`, `/* ... */`) khi nhận diện câu lệnh DDL/transaction. Keyword nằm trong dữ liệu như `'CREATE account'` không bị báo nhầm; nội dung gốc vẫn được giữ nguyên khi ghép. Executable comment `/*! ... */`/`/*M! ... */` vẫn được kiểm tra vì có thể thực thi SQL. Chạy regression test từ gốc repo bằng `php database/tests/assemble.php`.
+
 Chỉ sau khi review bản tổng mới import trên DB phát triển trống:
 
 ```sh
@@ -91,6 +93,8 @@ setCsrfToken(null)
 - GET/HEAD không gửi body; POST/PUT dùng JSON hoặc FormData, không tự đặt boundary multipart.
 - Chỉ nhận đường dẫn controller nội bộ; URL backend cấu hình trong `.env.local`. HTTP redirect bị chặn để không chuyển credential/token sang URL ngoài.
 - Có thể truyền `signal` từ AbortController. Lỗi mạng có status 0, JSON sai giữ HTTP status, validation giữ `errors`.
+
+Tên controller cho phép chữ thường, số, `_` và `-` (ví dụ `leave_v2.php`, `time-off.php`); vẫn chặn thư mục con, traversal và URL ngoài. Hủy request giữ nguyên lỗi/reason thực tế, kể cả hủy khi đang đọc response body, để không hiển thị nhầm thành lỗi mạng hoặc JSON.
 
 Hỗ trợ FormData chỉ là khả năng của client, không triển khai upload hoặc hồ sơ mốc sau. Endpoint auth chưa có, nên kiểm tra quyền thật còn phụ thuộc #6; các test 401/403 hiện dùng giả lập response để kiểm tra cách client báo lỗi.
 
@@ -137,6 +141,13 @@ Test tự tạo fixture A/B tối thiểu chỉ để C kiểm tra: hai công ty
 - Năm file PHP giảng viên khớp nguyên bản `main`; chưa kiểm tra giao diện bằng trình duyệt, chưa tích hợp auth/CSRF server thật của A.
 
 Số dòng công phụ thuộc ngày chạy và dữ liệu A/B; các số trên chỉ là fixture kiểm thử, không phải seed nhân sự cuối của nhóm. Người review vẫn phải tự chạy; chưa xác nhận máy Mạnh/Hiền thay các bạn.
+
+### Sau góp ý review PR #11
+
+- 31 kiểm tra SQL guard/CLI đạt: keyword trong chuỗi, quote escape, comment `#`, DDL/transaction thực, executable comment và việc giữ nguyên dữ liệu khi ghép.
+- 8 nhóm test API client đạt, gồm tên controller có số/gạch ngang và hủy bằng reason tùy chỉnh; build Vite đạt.
+- PHP lint đạt; 5 file bộ khung thầy giữ nguyên. Kiểm tra trên MySQL tạm xác nhận SQL ghép giữ nguyên các chuỗi keyword/comment và vẫn tạo công mẫu từ fixture.
+- `App.vue` dùng `ApiError` khi dữ liệu API mẫu sai cấu trúc. Các thay đổi này sửa phần chung C, không mở rộng chức năng mốc sau.
 
 ## Xác nhận bàn giao còn lại
 

@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue'
-import { apiRequest } from './services/api.js'
+import { ApiError, apiRequest } from './services/api.js'
 
 const busy = ref(false)
 const connected = ref(false)
@@ -13,7 +13,7 @@ async function checkConnection() {
   items.value = []
   try {
     const data = await apiRequest('/app/controller/announcement.php', { query: { page: 1, per_page: 5 } })
-    if (!Array.isArray(data?.items)) throw new Error('API mẫu chưa trả danh sách theo cấu trúc của thầy.')
+    if (!Array.isArray(data?.items)) throw new ApiError('API mẫu chưa trả danh sách theo cấu trúc của thầy.', 200)
     items.value = data.items
     connected.value = true
   } catch (e) {

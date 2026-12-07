@@ -88,6 +88,12 @@ team_17_no_5/
 
 ## Kiểm tra
 
+Từ thư mục gốc repo, kiểm tra công cụ ghép SQL (không cần MySQL):
+
+```sh
+php database/tests/assemble.php
+```
+
 Từ `final-frontend`:
 
 ```sh
