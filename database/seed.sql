@@ -1,4 +1,4 @@
 -- HRM: dữ liệu mẫu phục vụ phát triển và kiểm thử.
--- File khung, chưa có câu lệnh thêm dữ liệu.
--- Bổ sung dữ liệu sau khi thống nhất schema.sql.
--- Chuẩn bị ít nhất 2 công ty và tài khoản Admin, HR, nhân viên để thử phân quyền.
+-- Chờ dữ liệu công ty/nhân viên của B và tài khoản của A; chưa phải seed tổng chạy được.
+-- Công mẫu C nằm ở parts/c_attendances_seed.sql, lấy ID từ DB và không ghi đè dữ liệu.
+-- database/assemble.php ghép seed B -> A -> C và bao transaction sau khi A/B bàn giao.

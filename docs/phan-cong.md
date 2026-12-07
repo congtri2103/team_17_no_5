@@ -6,21 +6,21 @@ Nguồn: [assigne_list.md](de-bai/assigne_list.md), mục No5. Đây là bảng 
 
 | Vai trò | Họ tên | Phụ trách | Điểm BB + NC | Review bởi |
 |---|---|---|---|---|
-| A | Chưa điền | Tài khoản và phân quyền | 12 + 1 | B |
-| B | Chưa điền | Tổ chức và hồ sơ nhân sự | 11 + 1 | C |
-| C | Chưa điền | Chấm công và nghỉ phép | 12 + 1 | A |
+| A | [phamducmanh-k69](https://github.com/phamducmanh-k69) | Tài khoản và phân quyền | 12 + 1 | B |
+| B | [Hiencaothanhha](https://github.com/Hiencaothanhha) | Tổ chức và hồ sơ nhân sự | 11 + 1 | C |
+| C | [congtri2103](https://github.com/congtri2103) | Chấm công và nghỉ phép | 12 + 1 | A |
 
 Mỗi người phụ trách cả DB → PHP → Vue cho nhóm chức năng của mình. Điểm là khối lượng công việc, không phải điểm chấm bài.
 
 ## Chuẩn bị chung trong 1–2 buổi đầu
 
-- [ ] Điền tên A/B/C và thống nhất người phụ trách từng file dùng chung.
+- [x] Chốt A/B/C và người phụ trách phần chung trên Issues #1–#10.
 - [ ] Chạy bộ khung PHP/Vue trên từng máy.
 - [ ] Có SQL tạo bảng và dữ liệu mẫu dùng chung.
 - [ ] Thống nhất cách gọi API, trả lỗi và sử dụng session.
 - [ ] Thống nhất token mời nhân viên giữa B (gửi email) và A (màn đặt mật khẩu), hạn 72 giờ.
 
-Phân công file dưới đây là đề xuất của repo, nhóm cần chốt lại. Không yêu cầu hoàn thành tất cả file trong hai buổi đầu.
+Phân công phần chung đã ghi ở Issues #1–#10. Mail/upload chỉ chốt người phụ trách trước, thực hiện theo mốc chức năng. Xem [bàn giao phần C](phan-c-t2.md); chuẩn bị code không thay thế review hoặc xác nhận chạy trên máy cả nhóm.
 
 | Phần dùng chung cần triển khai | Người phụ trách đề xuất |
 |---|---|

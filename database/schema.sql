@@ -1,4 +1,4 @@
 -- HRM: cấu trúc database MySQL.
--- File khung, chưa có câu lệnh tạo bảng.
--- Bổ sung bảng, khóa ngoại và ràng buộc theo No5_quan_ly_nhan_su_hrm.md.
--- Khi có nội dung, chạy schema.sql trước seed.sql.
+-- Chờ ghép SQL thật của A/B (Issues #1, #2), chưa phải schema tổng chạy được.
+-- Phần C đã có tại parts/c_attendances.sql; xem docs/phan-c-t2.md.
+-- Khi A/B bàn giao, dùng database/assemble.php để ghép và review SQL tổng trước khi import.
