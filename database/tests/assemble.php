@@ -20,6 +20,12 @@ SQL,
         'CREATE /* comment */ TEMPORARY TABLE offsets (n INT); DROP TEMPORARY TABLE offsets;',
         "INSERT INTO `BEGIN` (`COMMIT`) VALUES ('DROP');",
         "SELECT 1--2; # COMMIT\nINSERT INTO notes VALUES ('-- CREATE');",
+        <<<'SQL'
+SELECT 1 AS `path\`;
+SQL,
+        <<<'SQL'
+SELECT 1 AS `path\``suffix`;
+SQL,
     ];
     foreach ($accepted as $sql) { validate_seed_sql($sql, 'test-seed'); check(true, 'Seed hợp lệ'); }
     foreach ([
@@ -30,6 +36,9 @@ SQL,
         'CREATE TEMPORARY TABLE offsets(n INT); DROP TABLE notes;',
         '/*!80000 COMMIT */;', '/*M!100100 DROP TABLE notes */;',
         "\xEF\xBB\xBF# comment\nSTART /* comment */ TRANSACTION;",
+        <<<'SQL'
+SELECT 1 AS `path\`; COMMIT;
+SQL,
     ] as $sql) {
         $blocked = false;
         try { validate_seed_sql($sql, 'test-seed'); } catch (RuntimeException $e) { $blocked = true; }

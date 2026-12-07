@@ -15,7 +15,8 @@ function sql_executable_code(string $sql): string
             $i++;
             $closed = false;
             while ($i < $length) {
-                if ($sql[$i] === '\\') { $i += 2; continue; }
+                // Backtick identifier escape bằng ``; backslash là ký tự thường.
+                if ($quote !== '`' && $sql[$i] === '\\') { $i += 2; continue; }
                 if ($sql[$i] === $quote) {
                     if ($i + 1 < $length && $sql[$i + 1] === $quote) { $i += 2; continue; }
                     $i++;

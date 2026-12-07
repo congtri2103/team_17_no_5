@@ -73,6 +73,8 @@ team_17_no_5/
 │   ├── parts/c_attendances_seed.sql
 │   ├── smoke/announcements.sql
 │   ├── assemble.php
+│   ├── sql_guard.php
+│   ├── tests/assemble.php
 │   ├── schema.sql                 # Chờ ghép SQL A/B/C
 │   └── seed.sql                   # Chờ ghép dữ liệu A/B/C
 ├── final-api/                     # Bộ khung của thầy giữ nguyên

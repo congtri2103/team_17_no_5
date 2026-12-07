@@ -102,7 +102,7 @@ Hỗ trợ FormData chỉ là khả năng của client, không triển khai uplo
 
 ### Frontend và HTTP
 
-Từ final-frontend:
+Từ `final-frontend`:
 
 ```sh
 npm ci
@@ -114,7 +114,7 @@ npm run test:php
 
 Nếu backend cổng khác, dùng biến môi trường `API_TEST_BASE_URL` khi chạy test HTTP. Test dùng đúng API announcement nguyên bản của thầy, tạo/xóa bản ghi riêng.
 
-### SQL C
+### SQL C trong `final-api`
 
 Dùng MySQL/MariaDB test riêng và tạo DB **trống** tên `hrm17_c_test`:
 
@@ -124,7 +124,7 @@ cd final-api
 php tests/c-attendances.php --database=hrm17_c_test
 ```
 
-Kết nối mặc định root/password rỗng tại 127.0.0.1:3306. Nếu khác, cấu hình biến môi trường `HRM_TEST_HOST`, `HRM_TEST_PORT`, `HRM_TEST_USER`, `HRM_TEST_PASSWORD` trong môi trường riêng, không commit mật khẩu. Test từ chối tên DB không có tiền tố test hoặc DB đã có bảng, không xóa dữ liệu của bạn.
+Kết nối mặc định root/password rỗng tại 127.0.0.1:3306. Nếu khác, cấu hình biến môi trường `HRM_TEST_HOST`, `HRM_TEST_PORT`, `HRM_TEST_USER`, `HRM_TEST_PASSWORD` trong môi trường riêng, không commit mật khẩu. Test từ chối tên DB không có tiền tố `hrm17_c_test` hoặc DB đã có bảng, không xóa dữ liệu của bạn.
 
 Test tự tạo fixture A/B tối thiểu chỉ để C kiểm tra: hai công ty có ID không tuần tự, lịch/giờ/nghỉ khác nhau; đủ loại trạng thái NV. Đối chiếu từng dòng công bằng cách tính độc lập; thử duplicate, sai tenant, người sửa công khác công ty, thiếu lý do và giờ ra qua ngày. Không coi fixture này là SQL phần A/B đã hoàn thành.
 
@@ -136,7 +136,7 @@ Test tự tạo fixture A/B tối thiểu chỉ để C kiểm tra: hai công ty
 - SQL C: 3.973 assertion đạt, 990 dòng công trên fixture 2 công ty/40 nhân viên, gồm 145 dòng muộn, 89 dòng sớm, 42 thiếu giờ ra, 735 dòng đúng giờ. Một dòng có thể vừa muộn vừa sớm nên các nhóm không cộng thành tổng số dòng.
 - Tính độc lập từng dòng theo lịch công ty; chặn duplicate, sai công ty/NV/người sửa, thiếu lý do, giờ ra qua ngày; import lặp không ghi đè dữ liệu.
 - Công cụ tập hợp: thiếu A/B không ghi file; ghép fixture đủ vào thư mục thử và import thành công trên DB trống; từ chối ghi đè SQL tổng đã có.
-- API client: 5 nhóm test đạt; build Vite đạt.
+- API client: 8 nhóm test đạt sau review; build Vite đạt.
 - HTTP thực: GET/POST/PUT/DELETE qua PHP nguyên bản và MySQL đạt, lỗi validation 422, 404 sau xóa, CORS cho phép/chặn và preflight đạt. Bản ghi test được dọn sau khi chạy.
 - Năm file PHP giảng viên khớp nguyên bản `main`; chưa kiểm tra giao diện bằng trình duyệt, chưa tích hợp auth/CSRF server thật của A.
 
@@ -144,10 +144,12 @@ Số dòng công phụ thuộc ngày chạy và dữ liệu A/B; các số trên
 
 ### Sau góp ý review PR #11
 
-- 31 kiểm tra SQL guard/CLI đạt: keyword trong chuỗi, quote escape, comment `#`, DDL/transaction thực, executable comment và việc giữ nguyên dữ liệu khi ghép.
+- 34 kiểm tra SQL guard/CLI đạt: keyword trong chuỗi, quote escape, comment `#`, DDL/transaction thực, executable comment, identifier backtick có backslash và việc giữ nguyên dữ liệu khi ghép.
 - 8 nhóm test API client đạt, gồm tên controller có số/gạch ngang và hủy bằng reason tùy chỉnh; build Vite đạt.
 - PHP lint đạt; 5 file bộ khung thầy giữ nguyên. Kiểm tra trên MySQL tạm xác nhận SQL ghép giữ nguyên các chuỗi keyword/comment và vẫn tạo công mẫu từ fixture.
 - `App.vue` dùng `ApiError` khi dữ liệu API mẫu sai cấu trúc. Các thay đổi này sửa phần chung C, không mở rộng chức năng mốc sau.
+
+Backtick identifier chỉ escape dấu backtick bằng cách viết đôi; backslash được giữ như ký tự thường theo [cú pháp identifier MySQL](https://dev.mysql.com/doc/refman/8.4/en/identifiers.html).
 
 ## Xác nhận bàn giao còn lại
 
