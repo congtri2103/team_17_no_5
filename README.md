@@ -64,11 +64,13 @@ Backend mặc định `http://127.0.0.1:8000`. Nếu cần đổi, copy `final-f
 
 ## SQL phần C và tích hợp API
 
-Xem [docs/phan-c-t2.md](docs/phan-c-t2.md) để biết hợp đồng SQL với A/B, lệnh tập hợp SQL, cách gọi `apiRequest`, kiểm thử và các việc chờ bàn giao.
+Xem [docs/phan-c-t2.md](docs/phan-c-t2.md) để biết hợp đồng SQL với A/B, lệnh tập hợp SQL, cách gọi `apiRequest`, kiểm thử và các việc chờ bàn giao. SQL tổ chức/nhân sự của B và ID đã chốt: [docs/phan-b-t2.md](docs/phan-b-t2.md).
 
 ```text
 team_17_no_5/
 ├── database/
+│   ├── parts/b_organization.sql
+│   ├── parts/b_organization_seed.sql
 │   ├── parts/c_attendances.sql
 │   ├── parts/c_attendances_seed.sql
 │   ├── smoke/announcements.sql
