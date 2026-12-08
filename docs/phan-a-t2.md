@@ -26,8 +26,13 @@ Phụ trách: `phamducmanh-k69`. Review: `Hiencaothanhha`. Liên quan Issue `#2`
 
 ## Ghép SQL kiểm tra cùng B và C
 
-Sau khi B có `b_schema` và `b_seed`, chạy từ thư mục gốc repo để ghép thử ra thư mục tạm trước khi cập nhật `database/schema.sql` và `database/seed.sql`:
+Sau khi B có `b_organization.sql` và `b_organization_seed.sql` trên `main`, chạy từ thư mục gốc repo để ghép thử ra thư mục tạm trước khi cập nhật `database/schema.sql` và `database/seed.sql`:
 
 ```sh
-php database/assemble.php --b-schema=duong-dan-b-schema.sql --a-schema=database/parts/a_accounts.sql --b-seed=duong-dan-b-seed.sql --a-seed=database/parts/a_accounts_seed.sql --out-dir=thu-muc-tam
+php database/assemble.php --b-schema=database/parts/b_organization.sql --a-schema=database/parts/a_accounts.sql --b-seed=database/parts/b_organization_seed.sql --a-seed=database/parts/a_accounts_seed.sql --out-dir=thu-muc-tam
 ```
+
+## Môi trường kiểm tra phía A
+
+- **PHP**: `8.2.12` (XAMPP local; sẽ cập nhật lên PHP `8.6.x` theo yêu cầu sau).
+- **MySQL**: `8.0.43`.
