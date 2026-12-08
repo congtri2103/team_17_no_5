@@ -2,19 +2,19 @@
 -- Chạy sau seed B (companies) và trước seed C (attendances).
 -- Không chứa transaction riêng; transaction do seed.sql tổng quản lý.
 
--- Kiểm tra đã có ít nhất 2 công ty mẫu từ B trước khi chèn HR.
+-- Lấy ID hai công ty mẫu theo mã code đã chốt với B (techviet, novasoft).
+SET @a_company_1_id = (SELECT id FROM companies WHERE code = 'techviet');
+SET @a_company_2_id = (SELECT id FROM companies WHERE code = 'novasoft');
+
+-- Dừng với lỗi CHECK nếu chưa có đủ hai công ty mẫu từ B.
 CREATE TEMPORARY TABLE a_seed_ready (ready TINYINT NOT NULL CHECK (ready = 1));
 INSERT INTO a_seed_ready
-SELECT IF(COUNT(*) >= 2, 1, 0) FROM companies;
+SELECT IF(@a_company_1_id IS NOT NULL AND @a_company_2_id IS NOT NULL, 1, 0);
 
-SET @a_company_1_id = (SELECT id FROM companies ORDER BY id ASC LIMIT 1);
-SET @a_company_2_id = (SELECT id FROM companies ORDER BY id ASC LIMIT 1 OFFSET 1);
-
--- 1. Tài khoản Admin tạo sẵn (admins giữ cơ chế hash cũ của đề: MD5 32 ký tự hex).
--- Mật khẩu demo: AdminDemo@123 -> md5('AdminDemo@123') = f14eb185c03e98c8a8d55ef63b48a5c9
--- Lưu ý: nếu nhóm thống nhất đổi sang SHA-256 ở auth.php, thay bằng d399a447b310b1225d254c669ace6dc81e1d957d356bc489ed413dbbb0ab2720.
+-- 1. Tài khoản Admin tạo sẵn (dùng password_hash() bcrypt 60 ký tự, vừa VARCHAR(64)).
+-- Mật khẩu demo: AdminDemo@123
 INSERT INTO admins (login_id, password, actived_flag)
-VALUES ('admin001', 'f14eb185c03e98c8a8d55ef63b48a5c9', 1);
+VALUES ('admin001', '$2y$10$WaoYwzON19.vKXb5IL9/xukRRDEQKb2rgazePBJcpVbtlqdm7OK9G', 1);
 
 -- 2. Hai tài khoản HR hoạt động (status = 1) gắn 1-1 với hai công ty mẫu.
 -- Lưu bằng password_hash(..., PASSWORD_BCRYPT) của PHP:

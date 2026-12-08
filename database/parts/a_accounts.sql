@@ -10,7 +10,8 @@ CREATE TABLE admins (
     reset_password_token VARCHAR(100) NULL DEFAULT NULL,
     updated DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     created DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    UNIQUE KEY uq_admins_login_id (login_id)
+    UNIQUE KEY uq_admins_login_id (login_id),
+    CHECK (actived_flag IN (0, 1))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE users (
@@ -30,6 +31,8 @@ CREATE TABLE users (
     created DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     UNIQUE KEY uq_users_email (email),
     UNIQUE KEY uq_users_company (company_id),
-    UNIQUE KEY uq_company_user (company_id, id),
-    CONSTRAINT fk_users_company FOREIGN KEY (company_id) REFERENCES companies(id)
+    UNIQUE KEY uq_users_company_id (company_id, id),
+    CONSTRAINT fk_users_company FOREIGN KEY (company_id) REFERENCES companies(id),
+    CHECK (status IN (0, 1, 2)),
+    CHECK (reset_requested IN (0, 1))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
