@@ -67,6 +67,8 @@ Backend mặc định `http://127.0.0.1:8000`. Nếu cần đổi, copy `final-f
 
 ## SQL phần C và tích hợp API
 
+Màn HR xem công mẫu T2 (Issue #18): [bàn giao No11](docs/phan-c-no11-t2.md), đường dẫn `/#/hr/attendances`. Phụ thuộc helper auth của A (PR #20) và đăng nhập/trang chủ #14/#15; xem phần phụ thuộc trước khi chạy/merge. API đọc dữ liệu thật, chưa có thao tác sửa công hoặc check-in/out.
+
 Xem [docs/phan-c-t2.md](docs/phan-c-t2.md) để biết hợp đồng SQL với A/B, cách gọi `apiRequest`, kiểm thử và các việc chờ bàn giao. Chi tiết SQL của từng phần: [A](docs/phan-a-t2.md), [B](docs/phan-b-t2.md), [bản tổng A/B/C](docs/sql-chung-t2.md).
 
 ```text

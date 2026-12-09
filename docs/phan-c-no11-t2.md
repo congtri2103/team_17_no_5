@@ -1,0 +1,79 @@
+# C — HR xem công mẫu T2 (No11, Issue #18)
+
+Phụ trách: congtri2103. Review: phamducmanh-k69. Căn cứ bảng No5 trong `docs/de-bai/assigne_list.md`: T2 xem dữ liệu công mẫu; lưới tháng/sửa công thuộc T4.
+
+## Phạm vi
+
+- `final-api/app/model/attendance.php`: truy vấn dữ liệu đã lưu, JOIN nhân viên và scope công ty trong cả COUNT và SELECT, phân trang ổn định.
+- `final-api/app/controller/attendance.php`: GET dành riêng HR, dùng `require_hr()` của A, kiểm tra tháng/phân trang và trả JSON theo bộ khung thầy. Các request ghi trả 405.
+- `final-frontend/src/views/AttendanceView.vue`: xem theo tháng, mặc định tháng hiện tại; bảng mã/tên NV, ngày, giờ vào/ra, phút muộn/sớm/làm việc. Có phân trang, nhãn thiếu giờ ra, tải/rỗng/lỗi và thử lại. Dữ liệu đọc qua `api.js`, không viết cứng bản ghi trên giao diện.
+- `App.vue`: thêm điểm mở `#/hr/attendances` để chạy màn C; giữ màn kiểm tra kết nối hiện có ở đường dẫn mặc định. A nối đường đi từ trang chủ HR ở #15.
+
+Đây là bảng liệt kê bản ghi công, 20 bản ghi/trang. Chưa làm lưới nhân viên × ngày, phân trang theo nhân viên, bộ lọc phòng ban/từ khóa, tổng ngày công/nghỉ phép, sửa công, check-in/out, export CSV hay popup. Không viết lại 5 file PHP bộ khung, `auth.php` của A hoặc header của B.
+
+## Phụ thuộc trước khi merge/nghiệm thu
+
+1. **PR #20 của A:** phải được Hiền review lại và merge trước PR này. Nhánh C không chứa bản sao `auth.php`; giữ trách nhiệm A và hợp đồng `require_hr(true, $pdo)`.
+2. **#14/#15 của A:** có đăng nhập thật và trang chủ HR. Màn C cần cookie session do A cấp, không có endpoint đăng nhập riêng của C.
+3. **#8/PR #22 của B:** header được A gắn vào khung trang chủ, không được nhúng trùng trong màn C.
+
+Khi A gắn component vào trang chủ, import `AttendanceView` và xử lý `@auth-required` (401/403) để chuyển về luồng đăng nhập của A. Khi kiểm tra độc lập, component hiển thị lỗi quyền rõ ràng; mở URL bằng tài khoản Admin/NV hoặc chưa đăng nhập không lấy được dữ liệu.
+
+## API
+
+`GET /app/controller/attendance.php?month=2026-12&page=1&per_page=20`
+
+- `month` tùy chọn, mặc định tháng hiện tại theo giờ server Asia/Ho_Chi_Minh; YYYY-MM hợp lệ, không sau tháng hiện tại.
+- Dùng `pagination_params()` gốc: page dương, tối đa 1.000.000; per_page mặc định 20, tối đa 100.
+- Không nhận `company_id`, `employee_id`, `id` hoặc tham số khác từ request (422). `company_id` chỉ lấy từ dữ liệu session đã được helper A kiểm chứng lại bằng DB.
+- Chưa đăng nhập: 401; sai vai trò, sai công ty trong session hoặc HR bị khóa: 403; phiên HR bị khóa bị hủy nên request tiếp theo 401.
+- HR1 chỉ nhận dữ liệu TechViet, HR2 chỉ nhận NovaSoft. JOIN nhân viên khớp cả `id` và `company_id`. Không trả email, mật khẩu hoặc nội dung sửa công.
+- `data`: `{ month, company: { id, name }, items, pagination: { page, per_page, total, total_pages } }`.
+- Mỗi item: `id`, `employee_id`, `employee_code`, `employee_name`, `work_date`, `check_in`, `check_out` (có thể null), `late_minutes`, `early_minutes`, `work_minutes`. ID/phút là số. Thời gian hiển thị theo chuỗi server, không đổi sang UTC.
+
+## Kiểm thử HTTP có thể chạy lại
+
+Dùng database **test mới/trống** có tiền tố `hrm17_c_attendance_test`; không dùng DB đang phát triển nghiệp vụ hoặc chứa dữ liệu cần giữ. Test khởi động PHP trên cổng loopback trống tự chọn, tạo router/cookie trong thư mục tạm, dọn tiến trình và router khi kết thúc. Router cấp session thử chỉ tồn tại ngoài repo, không phải endpoint đăng nhập sản phẩm.
+
+Từ gốc repo, sau khi đã có helper auth của A:
+
+```sh
+mysql -u root -p -e "CREATE DATABASE hrm17_c_attendance_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+mysql -u root -p hrm17_c_attendance_test < database/schema.sql
+mysql -u root -p hrm17_c_attendance_test < database/seed.sql
+node final-api/tests/attendances-http.mjs --database=hrm17_c_attendance_test
+```
+
+Kết nối mặc định `127.0.0.1:3306`, root/password rỗng. Cấu hình local qua `HRM_TEST_HOST`, `HRM_TEST_PORT`, `HRM_TEST_USER`, `HRM_TEST_PASSWORD`, hoặc `HRM_TEST_SOCKET` nếu dùng socket. `HRM_TEST_PHP` cho phép chỉ định binary PHP. Không commit credential. Cần Node có fetch/getSetCookie (môi trường chạy thực tế Node 24.18.0); phiên bản thầy yêu cầu vẫn theo README.
+
+Test chỉ đọc bản ghi công; tạm khóa/mở HR TechViet trong **DB test** để kiểm tra phiên bị thu hồi và khôi phục status=1 khi kết thúc. Không chạy trên dữ liệu nghiệp vụ thật. So sánh toàn bộ bản ghi API với DB ở hai tháng/hai công ty và xác nhận bảng công không đổi sau kiểm thử.
+
+Trong thời gian PR #20 chưa merge, chỉ trong bản kiểm tra riêng có thể lấy helper để thử phụ thuộc:
+
+```sh
+git fetch origin
+git show origin/feature/a-auth-helper:final-api/app/common/auth.php > final-api/app/common/auth.php
+```
+
+File này là dependency thử từ PR #20, **không stage/commit vào nhánh C**. Sau khi thử thì bỏ bản sao local trong bản kiểm tra riêng; khi A đã merge, dùng file được theo dõi trên `main`. Không thao tác như trên nếu đang sửa `auth.php` của mình.
+
+## Kết quả ngày 09/12/2026
+
+Đã chạy trong DB MariaDB **11.7.2** riêng, PHP **8.3.33**, Node **24.18.0**, Vue **3.5.47**. Helper auth lấy đúng commit **cc22ec534d268ee3eaa8abace08981e099a193aa** của PR #20, chỉ để kiểm tra tích hợp, không commit vào C.
+
+- **10.474 kiểm tra HTTP đạt**, đối chiếu đủ **944 bản ghi công** tháng 11 và 12/2026, cả TechViet/NovaSoft; số dòng phụ thuộc ngày import seed.
+- Chưa đăng nhập/Admin/NV/sai company trong session bị chặn; HR bị khóa 403 rồi 401; đổi tham số tenant/ID, tháng lỗi/tương lai và phân trang lỗi bị từ chối. Request ghi 405, CORS/OPTIONS đạt.
+- 8 test API client đạt, `npm run build` đạt và thực sự biên dịch AttendanceView; PHP lint, Node syntax và diff sạch.
+- Chrome headless với profile kiểm thử riêng: **38 kiểm tra giao diện đạt** tại CSS viewport 1100px và lặp lại **38 kiểm tra đạt** tại 500px. Kiểm tra dữ liệu thật, tháng, trang trước/sau, thiếu giờ ra, rỗng, 401/403, thử lại sau lỗi fetch và bảng cuộn trong khung. Lỗi kết nối ở bước UI được mô phỏng bằng fetch bị từ chối; các ca dữ liệu/quyền gọi PHP/DB thật.
+- Đường dẫn `/#/hr/attendances` trong App đã thử bằng cookie HR qua router kiểm thử riêng. Chưa coi đây là luồng đăng nhập thật của A.
+
+Chưa kiểm chứng: PHP 8.6/Node 26, MySQL 8/MariaDB 10.6 cho API mới, Firefox/Safari, trình đọc màn hình và đăng nhập thật qua màn A. Không suy ra kết quả môi trường khác từ test SQL trước đó.
+
+## Còn lại để hoàn thành #18
+
+- [x] API đọc công và scope HR/công ty bằng helper A, thử được trên DB thật.
+- [x] Màn xem dữ liệu thật, trạng thái tải/rỗng/lỗi, phân trang, đối chiếu phút công.
+- [x] Thử quyền HR hai công ty, Admin/NV/chưa đăng nhập và khóa HR bằng session kiểm thử.
+- [ ] Hiền review lại PR #20 và helper A được merge.
+- [ ] A nối đăng nhập/trang chủ thật với màn C và chuyển về đăng nhập khi hết quyền.
+- [ ] Mạnh review PR C, cả nhóm demo bằng đăng nhập thật trước khi merge/nghiệm thu.
