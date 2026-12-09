@@ -13,9 +13,9 @@ Phụ trách: congtri2103. Review: phamducmanh-k69. Căn cứ bảng No5 trong `
 
 ## Phụ thuộc trước khi merge/nghiệm thu
 
-1. **PR #20 của A:** phải được Hiền review lại và merge trước PR này. Nhánh C không chứa bản sao `auth.php`; giữ trách nhiệm A và hợp đồng `require_hr(true, $pdo)`.
-2. **#14/#15 của A:** có đăng nhập thật và trang chủ HR. Màn C cần cookie session do A cấp, không có endpoint đăng nhập riêng của C.
-3. **#8/PR #22 của B:** header được A gắn vào khung trang chủ, không được nhúng trùng trong màn C.
+1. **PR #20 của A đã merge:** nhánh C đã cập nhật auth chính thức từ `main`, dùng hợp đồng `require_hr(true, $pdo)`, không còn cần bản sao helper để thử.
+2. **#14/#15 của A:** PR #24 đăng nhập/đăng xuất đang chờ Hiền review. Sau khi phần A được duyệt và merge, ghép màn C vào trang chủ HR và thử toàn luồng trước khi chuyển PR #23 sang Ready for review. Màn C dùng cookie session do A cấp, không có endpoint đăng nhập riêng của C.
+3. **#8/PR #22 của B đã merge:** header chính thức có trên `main` và nhánh C; A gắn vào khung trang chủ, không nhúng trùng trong màn C.
 
 Khi A gắn component vào trang chủ, import `AttendanceView` và xử lý `@auth-required` (401/403) để chuyển về luồng đăng nhập của A. Khi kiểm tra độc lập, component hiển thị lỗi quyền rõ ràng; mở URL bằng tài khoản Admin/NV hoặc chưa đăng nhập không lấy được dữ liệu.
 
@@ -48,14 +48,7 @@ Kết nối mặc định `127.0.0.1:3306`, root/password rỗng. Cấu hình lo
 
 Test chỉ đọc bản ghi công; tạm khóa/mở HR TechViet trong **DB test** để kiểm tra phiên bị thu hồi và khôi phục status=1 khi kết thúc. Không chạy trên dữ liệu nghiệp vụ thật. So sánh toàn bộ bản ghi API với DB ở hai tháng/hai công ty và xác nhận bảng công không đổi sau kiểm thử.
 
-Trong thời gian PR #20 chưa merge, chỉ trong bản kiểm tra riêng có thể lấy helper để thử phụ thuộc:
-
-```sh
-git fetch origin
-git show origin/feature/a-auth-helper:final-api/app/common/auth.php > final-api/app/common/auth.php
-```
-
-File này là dependency thử từ PR #20, **không stage/commit vào nhánh C**. Sau khi thử thì bỏ bản sao local trong bản kiểm tra riêng; khi A đã merge, dùng file được theo dõi trên `main`. Không thao tác như trên nếu đang sửa `auth.php` của mình.
+Auth đã được merge qua PR #20. Dùng file được Git theo dõi trên `main`/nhánh C đã cập nhật; không copy helper từ nhánh riêng của A hoặc chỉnh helper trong phần C.
 
 ## Kết quả ngày 09/12/2026
 
@@ -69,11 +62,20 @@ File này là dependency thử từ PR #20, **không stage/commit vào nhánh C*
 
 Chưa kiểm chứng: PHP 8.6/Node 26, MySQL 8/MariaDB 10.6 cho API mới, Firefox/Safari, trình đọc màn hình và đăng nhập thật qua màn A. Không suy ra kết quả môi trường khác từ test SQL trước đó.
 
+## Cập nhật ngày 10/12/2026 — auth và header chính thức
+
+- Đã đồng bộ `main` sau khi PR #20 và PR #22 merge (commit main `6bd1fe8`), giữ nguyên code auth/header do A/B phụ trách.
+- Tạo DB test trống mới `hrm17_c_attendance_test_20261210`, import SQL tổng rồi chạy lại `attendances-http.mjs` bằng helper auth chính thức: **10.828 kiểm tra HTTP đạt**, đối chiếu **976 dòng công** tháng 11/12, gồm ngày công đến 09/12/2026. Khác số dòng ngày 09/12 là do seed tạo thêm ngày công theo ngày import.
+- Môi trường: MariaDB 11.7.2, PHP 8.3.33, Node 24.18.0, Vue 3.5.47; đây chưa là xác nhận PHP 8.6/Node 26 theo yêu cầu thầy.
+- Test chung sau khi có header: **17/17 đạt**, build Vite đạt; PHP lint, Node syntax và diff sạch. Các kết quả Chrome phía trên là lần chạy 09/12, không coi là đã thử đăng nhập qua PR #24.
+- PR #24 vẫn chờ Hiền review. PR #23 giữ dạng draft, chưa merge hoặc tự đánh dấu đã tích hợp trang chủ/đăng nhập thật.
+
 ## Còn lại để hoàn thành #18
 
 - [x] API đọc công và scope HR/công ty bằng helper A, thử được trên DB thật.
 - [x] Màn xem dữ liệu thật, trạng thái tải/rỗng/lỗi, phân trang, đối chiếu phút công.
 - [x] Thử quyền HR hai công ty, Admin/NV/chưa đăng nhập và khóa HR bằng session kiểm thử.
-- [ ] Hiền review lại PR #20 và helper A được merge.
+- [x] Hiền review lại PR #20 và helper A được merge; C đã test lại với helper chính thức.
+- [x] Header PR #22 được review/merge và nhánh C đồng bộ main.
 - [ ] A nối đăng nhập/trang chủ thật với màn C và chuyển về đăng nhập khi hết quyền.
 - [ ] Mạnh review PR C, cả nhóm demo bằng đăng nhập thật trước khi merge/nghiệm thu.
