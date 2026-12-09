@@ -10,7 +10,7 @@ if (PHP_SAPI !== 'cli') {
 $options = getopt('', ['database:']);
 $dbName = $options['database'] ?? '';
 if (!is_string($dbName) || !preg_match('/\Ahrm17_a_test[a-z0-9_]*\z/', $dbName)) {
-    fwrite(STDERR, "Chọn database kiểm thử trống: php tests/auth_test.php --database=hrm17_a_test\n");
+    fwrite(STDERR, "Chọn database kiểm thử trống: php tests/test_auth.php --database=hrm17_a_test\n");
     exit(1);
 }
 
@@ -54,7 +54,7 @@ CREATE TABLE users (
     email VARCHAR(100) NOT NULL UNIQUE,
     password VARCHAR(255) NOT NULL,
     name VARCHAR(50) NOT NULL,
-    avatar VARCHAR(250) NOT NULL DEFAULT '',
+    avatar VARCHAR(250) NULL DEFAULT NULL,
     status TINYINT(1) NOT NULL DEFAULT 1,
     company_id INT UNSIGNED NOT NULL UNIQUE,
     FOREIGN KEY (company_id) REFERENCES companies(id)
@@ -68,7 +68,7 @@ CREATE TABLE employees (
     name VARCHAR(100) NOT NULL,
     email VARCHAR(100) NOT NULL,
     password VARCHAR(255) NULL,
-    avatar VARCHAR(250) NOT NULL DEFAULT '',
+    avatar VARCHAR(250) NULL DEFAULT NULL,
     status TINYINT(1) NOT NULL DEFAULT 1,
     FOREIGN KEY (company_id) REFERENCES companies(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -84,6 +84,7 @@ $stmtComp->execute([20, 'novasoft', 'NovaSoft']);
 
 $stmtAdmin = $pdo->prepare('INSERT INTO admins (id, login_id, password, actived_flag) VALUES (?, ?, ?, ?)');
 $stmtAdmin->execute([1, 'admin001', $adminHash, 1]);
+$stmtAdmin->execute([2, 'admin002', $adminHash, 0]);
 
 $stmtUser = $pdo->prepare('INSERT INTO users (id, email, password, name, avatar, status, company_id) VALUES (?, ?, ?, ?, ?, ?, ?)');
 $stmtUser->execute([100, 'hr1@company1.demo', $hrHash, 'HR TechViet', '', 1, 10]);
@@ -160,6 +161,35 @@ try {
     $_SERVER['HTTP_X_CSRF_TOKEN'] = $hrToken;
     $hrPost = require_hr(true, $pdo);
     assert_true($hrPost['company_id'] === 10, 'POST đúng CSRF token phải hợp lệ');
+
+    foreach (['PUT', 'DELETE'] as $writeMethod) {
+        $_SERVER['REQUEST_METHOD'] = $writeMethod;
+        unset($_SERVER['HTTP_X_CSRF_TOKEN']);
+        expect_api_error(fn() => require_hr(true, $pdo), 403, "$writeMethod thiếu X-CSRF-Token phải bị chặn");
+        $_SERVER['HTTP_X_CSRF_TOKEN'] = $hrToken;
+        $hrWrite = require_hr(true, $pdo);
+        assert_true($hrWrite['company_id'] === 10, "$writeMethod đúng CSRF token phải hợp lệ");
+    }
+
+    // 4b. HR bị khóa trực tiếp (status = 2) -> bị chặn 403 và hủy session
+    $_SERVER['REQUEST_METHOD'] = 'GET';
+    auth_login_session(['role' => 'hr', 'id' => 200, 'company_id' => 20]);
+    expect_api_error(fn() => require_hr(false, $pdo), 403, 'HR bị khóa phải bị chặn trực tiếp');
+    expect_api_error(fn() => require_auth(null, false, $pdo), 401, 'Session HR bị khóa phải bị hủy');
+
+    // 4c. Admin bị vô hiệu hóa (actived_flag = 0) -> bị chặn 403 và hủy session
+    auth_login_session(['role' => 'admin', 'id' => 2]);
+    expect_api_error(fn() => require_admin(false, $pdo), 403, 'Admin actived_flag=0 phải bị chặn');
+
+    // 4d. Session có company_id không khớp với user/employee -> bị chặn 403
+    auth_login_session(['role' => 'hr', 'id' => 100, 'company_id' => 20]);
+    expect_api_error(fn() => require_hr(false, $pdo), 403, 'HR sai company_id phải bị chặn');
+    auth_login_session(['role' => 'employee', 'id' => 1001, 'company_id' => 20]);
+    expect_api_error(fn() => require_employee(false, $pdo), 403, 'NV sai company_id phải bị chặn');
+
+    // 4e. Role lạ trong session -> bị chặn 403
+    $_SESSION['user'] = ['role' => 'guest', 'id' => 100, 'company_id' => 10];
+    expect_api_error(fn() => require_auth(null, false, $pdo), 403, 'Role lạ phải bị chặn');
 
     // 5. Đăng nhập Nhân viên TechViet (đang làm việc)
     $_SERVER['REQUEST_METHOD'] = 'GET';

@@ -36,7 +36,8 @@ php database/assemble.php --b-schema=database/parts/b_organization.sql --a-schem
 
 - **PHP**: `8.2.12` (XAMPP local; sẽ cập nhật lên PHP `8.6.x` theo yêu cầu sau).
 - **MySQL**: `8.0.43`.
----------------------
+
+---
 
 ## Phần bổ sung: Kiểm tra đăng nhập & phân quyền phía server (Issue #6)
 
@@ -54,12 +55,16 @@ require_once __DIR__ . '/../common/api.php';
 require_once __DIR__ . '/../common/db.php';
 require_once __DIR__ . '/../common/auth.php';
 
-api_init();
+api_init(); // Luôn gọi api_init() trước require_* để xử lý CORS, JSON và ApiException
 
-// 1. Endpoint chỉ dành cho HR đang hoạt động (tự kiểm tra X-CSRF-Token nếu là POST/PUT/DELETE):
+// 1. Endpoint chỉ dành cho HR đang hoạt động (tự kiểm tra X-CSRF-Token nếu là POST/PUT/DELETE; GET/HEAD/OPTIONS không kiểm tra CSRF):
 $auth      = require_hr();
 $companyId = $auth['company_id']; // Luôn lấy từ session, không nhận từ $_GET hay JSON body
 $userId    = $auth['user_id'];
+
+// Ví dụ truy vấn có scope theo company_id (bắt buộc với mọi thao tác theo ID):
+$stmt = db()->prepare('SELECT id, name FROM departments WHERE id = :id AND company_id = :company_id');
+$stmt->execute(['id' => $deptId, 'company_id' => $companyId]);
 
 // 2. Endpoint chỉ dành cho Nhân viên đang làm việc (và HR công ty không bị khóa):
 $auth       = require_employee();
@@ -76,7 +81,7 @@ $auth = require_admin();
 
 ### Quy ước dữ liệu trả về từ `require_auth()` và Session
 
-- Hàm `auth_login_session(array $authData)` khởi tạo lại session ID (`session_regenerate_id(true)`), lưu `$_SESSION['auth']` và sinh `$_SESSION['csrf_token']` (64 ký tự hex).
+- Hàm `auth_login_session(array $authData)` khởi tạo lại session ID (`session_regenerate_id(true)`), lưu vào khóa session tách riêng theo vai trò (`$_SESSION['admin']`, `$_SESSION['user']` cho HR, `$_SESSION['employee']` cho nhân viên) và sinh `$_SESSION['csrf_token']` (64 ký tự hex).
 - Mỗi lần gọi `require_auth()`, hệ thống truy vấn lại trạng thái tài khoản mới nhất từ DB (`admins`, `users`, `employees`):
   - **Admin (`role = 'admin'`):** trả về `id`, `admin_id`, `login_id`, `name`, `company_id = null`, `employee_id = null`, `csrf_token`.
   - **HR (`role = 'hr'`):** trả về `id`, `user_id`, `email`, `name`, `avatar`, `company_id`, `company_code`, `company_name`, `employee_id = null`, `csrf_token`.
@@ -98,8 +103,7 @@ Tạo một database trống có tiền tố `hrm17_a_test` rồi chạy CLI t�
 ```bash
 mysql -u root -p -e "CREATE DATABASE hrm17_a_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
 cd final-api
-php tests/auth_test.php --database=hrm17_a_test
+php tests/test_auth.php --database=hrm17_a_test
 ```
 
 Nếu cấu hình MySQL khác mặc định (`127.0.0.1:3306`, `root`, mật khẩu rỗng), thiết lập biến môi trường `HRM_TEST_HOST`, `HRM_TEST_PORT`, `HRM_TEST_USER`, `HRM_TEST_PASSWORD` trước khi chạy.
-```

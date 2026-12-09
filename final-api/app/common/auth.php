@@ -64,14 +64,24 @@ function auth_verify_csrf(): void
 }
 
 /**
- * Lưu thông tin xác thực vào session mới và cấp CSRF token mới.
+ * Lưu thông tin xác thực vào session tách riêng theo vai trò (admin/user/employee)
+ * và cấp CSRF token mới.
  */
 function auth_login_session(array $authData): string
 {
     auth_start_session();
     session_regenerate_id(true);
+
+    $role = (string) ($authData['role'] ?? '');
+    $sessionKey = match ($role) {
+        'admin' => 'admin',
+        'hr' => 'user',
+        'employee' => 'employee',
+        default => throw new InvalidArgumentException('Vai trò session không hợp lệ.'),
+    };
+
     $_SESSION = [
-        'auth' => $authData,
+        $sessionKey => $authData,
         'csrf_token' => bin2hex(random_bytes(32)),
     ];
     return $_SESSION['csrf_token'];
@@ -111,9 +121,27 @@ function auth_logout_session(): void
 function require_auth(?array $allowedRoles = null, bool $verifyCsrf = true, ?PDO $pdo = null): array
 {
     auth_start_session();
-    $sessionAuth = $_SESSION['auth'] ?? null;
+    $sessionAuth = null;
+
+    if ($allowedRoles === ['admin']) {
+        $sessionAuth = $_SESSION['admin'] ?? null;
+    } elseif ($allowedRoles === ['hr']) {
+        $sessionAuth = $_SESSION['user'] ?? null;
+    } elseif ($allowedRoles === ['employee']) {
+        $sessionAuth = $_SESSION['employee'] ?? null;
+    } else {
+        foreach (['admin', 'user', 'employee'] as $key) {
+            if (!empty($_SESSION[$key]) && is_array($_SESSION[$key])) {
+                $sessionAuth = $_SESSION[$key];
+                break;
+            }
+        }
+    }
 
     if (!is_array($sessionAuth) || empty($sessionAuth['role']) || empty($sessionAuth['id'])) {
+        if ($allowedRoles !== null && (!empty($_SESSION['admin']) || !empty($_SESSION['user']) || !empty($_SESSION['employee']))) {
+            throw new ApiException(403, 'Bạn không có quyền truy cập chức năng này.');
+        }
         throw new ApiException(401, 'Bạn chưa đăng nhập hoặc phiên làm việc đã hết hạn.');
     }
 
@@ -174,7 +202,8 @@ function require_auth(?array $allowedRoles = null, bool $verifyCsrf = true, ?PDO
     } elseif ($role === 'employee') {
         $companyId = (int) ($sessionAuth['company_id'] ?? 0);
         $stmt = $pdo->prepare(
-            'SELECT e.id, e.code, e.name, e.email, e.avatar, e.status, e.password,
+            'SELECT e.id, e.code, e.name, e.email, e.avatar, e.status,
+                    (e.password IS NOT NULL) AS has_password,
                     e.company_id, e.department_id,
                     c.code AS company_code, c.name AS company_name,
                     u.status AS hr_status
@@ -190,7 +219,7 @@ function require_auth(?array $allowedRoles = null, bool $verifyCsrf = true, ?PDO
         // Khóa tài khoản HR = khóa cả công ty; NV nghỉ việc hoặc chưa đặt mật khẩu cũng bị chặn.
         if ($row
             && (int) $row['status'] === 1
-            && $row['password'] !== null
+            && (int) $row['has_password'] === 1
             && (int) $row['hr_status'] === 1
         ) {
             $verified = [
@@ -241,6 +270,10 @@ function require_company_member(bool $verifyCsrf = true, ?PDO $pdo = null): arra
 {
     return require_auth(['hr', 'employee'], $verifyCsrf, $pdo);
 }
+
+/**
+ * Đối chiếu mật khẩu thuần với chuỗi hash lưu trong DB.
+ */
 function auth_verify_password(string $plainPassword, string $storedHash): bool
 {
     return password_verify($plainPassword, $storedHash);
