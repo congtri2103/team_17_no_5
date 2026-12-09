@@ -6,14 +6,14 @@ Phụ trách: congtri2103. Review: phamducmanh-k69. Liên quan Issues #3, #4, #5
 
 | Phần C | Đã chuẩn bị | Cần phối hợp tiếp |
 |---|---|---|
-| #3 công mẫu | Schema/seed, test trên MySQL với fixture riêng | B review hợp đồng khóa/kiểu ID, ghép SQL thật và Mạnh review |
-| #4 SQL chung | Công cụ tập hợp, hướng dẫn, thử ghép bằng fixture | SQL thật từ #1 của B và #2 của A, import/review cả nhóm |
+| #3 công mẫu | Schema/seed, test fixture và SQL thật A/B đã ghép | Mạnh review bản tổng, từng thành viên kiểm tra |
+| #4 SQL chung | Công cụ ghép và hai file tổng thật từ SQL A/B/C đã có trên main | Review, cả ba import và xác nhận trên máy mình |
 | #5 môi trường | Vue, API mẫu có DB thật, hướng dẫn chạy | Mỗi thành viên xác nhận trên máy mình, đúng phiên bản thầy |
 | #7 API client | GET/POST/PUT/DELETE, cookie, lỗi, CSRF hook và tests | Token/endpoint auth thật từ #6 của A; thử quyền/đăng nhập thực |
 
 Không nhận phần auth/mail của A hoặc header/upload của B. Chưa làm No11, check-in/out, sửa công, nghỉ phép, work_time.php hay nghiệp vụ mốc sau. Fixture kiểm thử được ghi rõ riêng, không phải bản SQL bàn giao của A/B.
 
-## Hợp đồng SQL đề xuất để A/B review
+## Hợp đồng SQL A/B/C
 
 B cung cấp bảng `companies`, `employees` và dữ liệu mẫu; A cung cấp `users` cùng dữ liệu tài khoản. Tên cột theo đặc tả. Phần C không giả định ID/mã công ty; seed JOIN dữ liệu thật.
 
@@ -36,7 +36,9 @@ Công được tạo từ đầu tháng trước đến hết hôm qua theo gi�
 
 Bảng công giữ các cột theo đề (kể cả edited_by/reason), nhưng không triển khai thao tác sửa công tại bước này.
 
-## Tập hợp SQL khi A/B bàn giao
+## Tập hợp SQL A/B/C
+
+SQL thật A/B đã vào `main` qua PR #12 và #13. `database/schema.sql`, `database/seed.sql` đã ghép từ các file đó và phần C; xem [hướng dẫn SQL chung T2](sql-chung-t2.md) để import, kiểm tra tài khoản và ghép lại khi có thay đổi. Các kiểm thử fixture bên dưới là kết quả trước đó, không thay kết quả kiểm tra bản tổng thật.
 
 Chuẩn bị bốn file SQL thành phần:
 
@@ -50,7 +52,8 @@ Các phần seed không tự START/COMMIT, không chứa DDL thường; transact
 Từ gốc repo, dùng đường dẫn thật đến các file đã bàn giao:
 
 ```sh
-php database/assemble.php --b-schema=duong-dan-schema-b.sql --a-schema=duong-dan-schema-a.sql --b-seed=duong-dan-seed-b.sql --a-seed=duong-dan-seed-a.sql
+mkdir sql-output
+php database/assemble.php --b-schema=database/parts/b_organization.sql --a-schema=database/parts/a_accounts.sql --b-seed=database/parts/b_organization_seed.sql --a-seed=database/parts/a_accounts_seed.sql --out-dir=sql-output
 ```
 
 Công cụ kiểm tra đủ input trước khi viết, ghép B → A → C, không chạy SQL, không ghi đè file tổng đã có SQL. Có thể dùng `--out-dir=thu-muc-trong` để xuất bản mới, review diff rồi cập nhật hai file tổng. Khi thiếu A/B, dừng với lỗi rõ ràng và giữ file hiện tại.
@@ -64,7 +67,7 @@ mysql -u root -p ten_db_test < database/schema.sql
 mysql -u root -p ten_db_test < database/seed.sql
 ```
 
-Tài khoản demo, tên công ty và ID cuối cùng phải lấy từ seed A/B, chưa công bố mật khẩu giả thay phần A.
+Tài khoản demo lấy từ seed thật A/B, được ghi trong [hướng dẫn SQL chung](sql-chung-t2.md#tài-khoản-demo).
 
 ## Lớp gọi API cho A/B
 
@@ -153,9 +156,10 @@ Backtick identifier chỉ escape dấu backtick bằng cách viết đôi; backs
 
 ## Xác nhận bàn giao còn lại
 
-- [ ] A/B thống nhất kiểu khóa/index và cung cấp SQL thật.
-- [ ] Ghép và import SQL thật trên DB trống, đối chiếu tài khoản và công mẫu.
-- [ ] Mạnh review PR phần C.
+- [x] A/B cung cấp SQL thật, khóa/index ghép được qua PR #12 và #13.
+- [x] Ghép và import SQL thật trên DB kiểm thử trống, đối chiếu hash tài khoản và công mẫu; kết quả trong hướng dẫn SQL chung.
+- [x] Mạnh review phần chuẩn bị C trong PR #11, đã merge.
+- [ ] Mạnh review PR ghép SQL tổng mới trước khi merge.
 - [ ] Mạnh và Hiền tự chạy PHP/Vue/DB trên máy mình.
 - [ ] Chạy lại trên PHP 8.6.x, Node 26.x theo phiên bản thầy yêu cầu.
 - [ ] A cấp token/auth thật và nhóm thử session/quyền HR/NV hai công ty.
