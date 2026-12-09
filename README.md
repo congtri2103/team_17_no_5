@@ -64,7 +64,7 @@ Backend mặc định `http://127.0.0.1:8000`. Nếu cần đổi, copy `final-f
 
 ## SQL phần C và tích hợp API
 
-Xem [docs/phan-c-t2.md](docs/phan-c-t2.md) để biết hợp đồng SQL với A/B, lệnh tập hợp SQL, cách gọi `apiRequest`, kiểm thử và các việc chờ bàn giao. SQL tổ chức/nhân sự của B và ID đã chốt: [docs/phan-b-t2.md](docs/phan-b-t2.md).
+Xem [docs/phan-c-t2.md](docs/phan-c-t2.md) để biết hợp đồng SQL với A/B, lệnh tập hợp SQL, cách gọi `apiRequest`, kiểm thử và các việc chờ bàn giao. SQL tổ chức/nhân sự của B và ID đã chốt: [docs/phan-b-t2.md](docs/phan-b-t2.md). Header Vue dùng chung (props, sự kiện, dữ liệu cần từ A): [docs/phan-b-header.md](docs/phan-b-header.md).
 
 ```text
 team_17_no_5/
@@ -83,6 +83,7 @@ team_17_no_5/
 │   └── tests/                     # Fixture C chỉ để kiểm thử, không thay SQL A/B
 ├── final-frontend/
 │   ├── src/services/api.js
+│   ├── src/components/AppHeader.vue   # Header dùng chung (Issue #8)
 │   ├── src/App.vue                # Chỉ màn kiểm tra kết nối
 │   ├── tests/
 │   ├── package.json
