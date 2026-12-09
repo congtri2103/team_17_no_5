@@ -188,6 +188,7 @@ try {
     expect_api_error(fn() => require_employee(false, $pdo), 403, 'NV sai company_id phải bị chặn');
 
     // 4e. Role lạ trong session -> bị chặn 403
+    auth_login_session(['role' => 'hr', 'id' => 100, 'company_id' => 10]);
     $_SESSION['user'] = ['role' => 'guest', 'id' => 100, 'company_id' => 10];
     expect_api_error(fn() => require_auth(null, false, $pdo), 403, 'Role lạ phải bị chặn');
 
