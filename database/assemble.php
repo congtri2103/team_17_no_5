@@ -38,6 +38,7 @@ try {
     }
     $schema = "-- SQL tổng: B (tổ chức) -> A (tài khoản) -> C (công). Review vòng tham chiếu A/B trước khi import.\nSET NAMES utf8mb4;\n\n";
     foreach (['b-schema', 'a-schema', 'c-schema'] as $key) { $schema .= "-- ===== $key =====\n" . $parts[$key] . "\n\n"; }
+    $schema = rtrim($schema) . "\n";
     $seed = "-- Chỉ import trên database phát triển trống sau schema.sql.\nSET NAMES utf8mb4;\nSET time_zone = '+07:00';\nSTART TRANSACTION;\n\n";
     foreach (['b-seed', 'a-seed', 'c-seed'] as $key) { $seed .= "-- ===== $key =====\n" . $parts[$key] . "\n\n"; }
     $seed .= "COMMIT;\n";
