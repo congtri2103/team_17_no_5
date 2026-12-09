@@ -67,9 +67,9 @@ Backend mặc định `http://127.0.0.1:8000`. Nếu cần đổi, copy `final-f
 
 ## SQL phần C và tích hợp API
 
-Màn HR xem công mẫu T2 (Issue #18): [bàn giao No11](docs/phan-c-no11-t2.md), đường dẫn `/#/hr/attendances`. Phụ thuộc helper auth của A (PR #20) và đăng nhập/trang chủ #14/#15; xem phần phụ thuộc trước khi chạy/merge. API đọc dữ liệu thật, chưa có thao tác sửa công hoặc check-in/out.
+Màn HR xem công mẫu T2 (Issue #18): [bàn giao No11](docs/phan-c-no11-t2.md), đường dẫn `/#/hr/attendances`. Auth và header đã có trên main; phần đăng nhập/trang chủ #14/#15 còn chờ review/tích hợp. API đọc dữ liệu thật trong phạm vi T2.
 
-Xem [docs/phan-c-t2.md](docs/phan-c-t2.md) để biết hợp đồng SQL với A/B, cách gọi `apiRequest`, kiểm thử và các việc chờ bàn giao. Chi tiết SQL của từng phần: [A](docs/phan-a-t2.md), [B](docs/phan-b-t2.md), [bản tổng A/B/C](docs/sql-chung-t2.md).
+Xem [docs/phan-c-t2.md](docs/phan-c-t2.md) để biết hợp đồng SQL với A/B, cách gọi `apiRequest`, kiểm thử và các việc chờ bàn giao. Chi tiết SQL của từng phần: [A](docs/phan-a-t2.md), [B](docs/phan-b-t2.md), [bản tổng A/B/C](docs/sql-chung-t2.md). Header Vue dùng chung: [docs/phan-b-header.md](docs/phan-b-header.md).
 
 ```text
 team_17_no_5/
@@ -91,6 +91,7 @@ team_17_no_5/
 │   └── tests/                     # Fixture C chỉ để kiểm thử, không thay SQL A/B
 ├── final-frontend/
 │   ├── src/services/api.js
+│   ├── src/components/AppHeader.vue   # Header dùng chung (Issue #8)
 │   ├── src/App.vue                # Chỉ màn kiểm tra kết nối
 │   ├── tests/
 │   ├── package.json
