@@ -1,6 +1,13 @@
 <script setup>
-import { ref } from 'vue'
+import { onBeforeUnmount, ref } from 'vue'
 import { ApiError, apiRequest } from './services/api.js'
+import DepartmentView from './views/DepartmentView.vue'
+
+// Điểm mở màn Phòng ban (#16); A gắn vào khung trang chủ HR ở #15 sau khi có đăng nhập.
+const route = ref(window.location.hash)
+const syncRoute = () => { route.value = window.location.hash }
+window.addEventListener('hashchange', syncRoute)
+onBeforeUnmount(() => window.removeEventListener('hashchange', syncRoute))
 
 const busy = ref(false)
 const connected = ref(false)
@@ -23,7 +30,11 @@ async function checkConnection() {
 </script>
 
 <template>
-  <main>
+  <main v-if="route === '#/departments'">
+    <p class="eyebrow">NHÓM 17 · ĐỀ NO5 HRM</p>
+    <DepartmentView />
+  </main>
+  <main v-else>
     <p class="eyebrow">NHÓM 17 · ĐỀ NO5 HRM</p>
     <h1>Kiểm tra bộ khung dự án</h1>
     <p class="intro">Dùng API mẫu của giảng viên để xác nhận Vue, PHP và MySQL đã kết nối.</p>
