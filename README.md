@@ -67,7 +67,7 @@ Backend mặc định `http://127.0.0.1:8000`. Nếu cần đổi, copy `final-f
 
 ## SQL phần C và tích hợp API
 
-Xem [docs/phan-c-t2.md](docs/phan-c-t2.md) để biết hợp đồng SQL với A/B, cách gọi `apiRequest`, kiểm thử và các việc chờ bàn giao. Chi tiết SQL của từng phần: [A](docs/phan-a-t2.md), [B](docs/phan-b-t2.md), [bản tổng A/B/C](docs/sql-chung-t2.md). Header Vue dùng chung: [docs/phan-b-header.md](docs/phan-b-header.md).
+Xem [docs/phan-c-t2.md](docs/phan-c-t2.md) để biết hợp đồng SQL với A/B, cách gọi `apiRequest`, kiểm thử và các việc chờ bàn giao. Chi tiết SQL của từng phần: [A](docs/phan-a-t2.md), [B](docs/phan-b-t2.md), [bản tổng A/B/C](docs/sql-chung-t2.md). Header Vue dùng chung: [docs/phan-b-header.md](docs/phan-b-header.md). Danh sách và thêm phòng ban (No7): [docs/phan-b-department.md](docs/phan-b-department.md).
 
 ```text
 team_17_no_5/
@@ -86,11 +86,14 @@ team_17_no_5/
 │   ├── schema.sql                 # Schema tổng B → A → C
 │   └── seed.sql                   # Dữ liệu mẫu tổng B → A → C
 ├── final-api/                     # Bộ khung của thầy giữ nguyên
-│   └── tests/                     # Fixture C chỉ để kiểm thử, không thay SQL A/B
+│   ├── app/controller/department.php   # API phòng ban (Issue #16)
+│   ├── app/model/department.php
+│   └── tests/                     # Fixture C chỉ để kiểm thử; test_department.php chạy trên SQL tổng
 ├── final-frontend/
 │   ├── src/services/api.js
 │   ├── src/components/AppHeader.vue   # Header dùng chung (Issue #8)
-│   ├── src/App.vue                # Chỉ màn kiểm tra kết nối
+│   ├── src/views/DepartmentView.vue   # Màn Phòng ban, mở bằng #/departments (Issue #16)
+│   ├── src/App.vue                # Màn kiểm tra kết nối + điểm mở màn Phòng ban
 │   ├── tests/
 │   ├── package.json
 │   └── package-lock.json
