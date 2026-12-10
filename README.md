@@ -4,9 +4,9 @@
 
 | Thành viên | Phần phụ trách | Người review |
 |---|---|---|
-| phamducmanh-k69 | A — Tài khoản và phân quyền | Hiencaothanhha (B) |
-| Hiencaothanhha | B — Tổ chức và hồ sơ nhân sự | congtri2103 (C) |
-| congtri2103 | C — Chấm công và nghỉ phép | phamducmanh-k69 (A) |
+| Phạm Đức Mạnh | A — Tài khoản và phân quyền | Hiencaothanhha (B) |
+| Cao Ngọc Thanh Hiền | B — Tổ chức và hồ sơ nhân sự | congtri2103 (C) |
+| Nguyễn Công Trí | C — Chấm công và nghỉ phép | phamducmanh-k69 (A) |
 
 ## Phạm vi bản chuẩn bị của C
 
