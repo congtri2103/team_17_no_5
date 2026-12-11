@@ -2,6 +2,8 @@
 
 [GitHub](https://github.com/congtri2103/team_17_no_5) · Nhánh chính `main`.
 
+[Hồ sơ và checklist T2](docs/checkpoint-t2.md): phần C đã chuẩn bị, bằng chứng kiểm thử, tài khoản/demo và các mục còn chờ A/B, review và môi trường.
+
 | Thành viên | Phần phụ trách | Người review |
 |---|---|---|
 | Phạm Đức Mạnh | A — Tài khoản và phân quyền | Hiencaothanhha (B) |

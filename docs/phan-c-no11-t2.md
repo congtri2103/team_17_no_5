@@ -79,3 +79,26 @@ Chưa kiểm chứng: PHP 8.6/Node 26, MySQL 8/MariaDB 10.6 cho API mới, Firef
 - [x] Header PR #22 được review/merge và nhánh C đồng bộ main.
 - [ ] A nối đăng nhập/trang chủ thật với màn C và chuyển về đăng nhập khi hết quyền.
 - [ ] Mạnh review PR C, cả nhóm demo bằng đăng nhập thật trước khi merge/nghiệm thu.
+
+## Kiểm thử endpoint đăng nhập thật ngày 11/12/2026
+
+`final-api/tests/attendance-login-http.mjs` dùng **api.js thật** gọi endpoint PHP đăng nhập của A, sau đó gọi API công của C. Không có route cấp session giả. Script copy app vào webroot tạm, chỉ đổi giá trị cấu hình DB trong bản sao `db.php`, chạy PHP local rồi dọn toàn bộ bản sao/session/server khi xong. Bộ khung và auth trong repo giữ nguyên.
+
+Sau khi endpoint No1 được merge, có thể chạy bằng DB test mới đã import SQL tổng:
+
+```sh
+HRM_TEST_HOST=127.0.0.1 HRM_TEST_PORT=3306 node final-api/tests/attendance-login-http.mjs --database=hrm17_c_attendance_test_login
+```
+
+Trước khi #24 merge, chỉ để kiểm thử kết nối trong bản làm việc riêng:
+
+```sh
+git show 3ff30c42f64a2b36da4c21d3e9298a9cc24d166e:final-api/app/controller/auth.php > /tmp/hrm17-auth-pr24.php
+HRM_TEST_HOST=127.0.0.1 HRM_TEST_PORT=3306 node final-api/tests/attendance-login-http.mjs --database=hrm17_c_attendance_test_login --auth-controller=/tmp/hrm17-auth-pr24.php
+```
+
+Cần tạo DB có tiền tố `hrm17_c_attendance_test` và import `schema.sql`, `seed.sql` trước; các biến user/password/PHP tương tự bộ test công. Test này dùng **TCP**, không dùng `HRM_TEST_SOCKET`. Endpoint A cập nhật `last_login` nên chỉ dùng DB mẫu mới, không dùng DB cần giữ. Tên/mật khẩu demo lấy từ seed thật, không có endpoint đăng nhập mới của C.
+
+Kết quả: **34 kiểm tra đạt** với API No1 ở commit `3ff30c4` (SHA256 file `8c6a7a6612690eec152cc3309830d5a72128dd5a7c102d9bf982a05f6693133b`). Phủ đăng nhập/khôi phục phiên HR hai công ty, xem công, token CSRF sai, lấy lại token, logout, chặn lại sau logout, Admin/NV không xem được công HR và sai mật khẩu. Xác nhận riêng phần client/endpoint; không giải quyết hoặc thay review lỗi đăng xuất UI của A.
+
+Cùng ngày, bộ test công với auth chính thức đạt **11.180 kiểm tra**, **1.008 dòng công**; frontend **17/17** và build đạt. Môi trường PHP 8.3.33, MariaDB 11.7.2, Node 24.18.0, Vue 3.5.47. Source A chỉ nằm trong bản sao test đã dọn, không nằm trong commit C. [Hồ sơ/checklist T2](checkpoint-t2.md) ghi phần đã bàn giao và phần cả nhóm còn chờ.
