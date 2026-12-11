@@ -1,6 +1,13 @@
 <script setup>
-import { ref } from 'vue'
+import { onBeforeUnmount, ref } from 'vue'
 import { ApiError, apiRequest } from './services/api.js'
+import AttendanceView from './views/AttendanceView.vue'
+
+// Điểm mở màn C để A gắn vào khung trang chủ HR ở #15.
+const route = ref(window.location.hash)
+const syncRoute = () => { route.value = window.location.hash }
+window.addEventListener('hashchange', syncRoute)
+onBeforeUnmount(() => window.removeEventListener('hashchange', syncRoute))
 
 const busy = ref(false)
 const connected = ref(false)
@@ -23,7 +30,8 @@ async function checkConnection() {
 </script>
 
 <template>
-  <main>
+  <AttendanceView v-if="route === '#/hr/attendances'" />
+  <main v-else>
     <p class="eyebrow">NHÓM 17 · ĐỀ NO5 HRM</p>
     <h1>Kiểm tra bộ khung dự án</h1>
     <p class="intro">Dùng API mẫu của giảng viên để xác nhận Vue, PHP và MySQL đã kết nối.</p>
