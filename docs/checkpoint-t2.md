@@ -6,7 +6,7 @@
 
 - Repo: https://github.com/congtri2103/team_17_no_5 ; nhánh chính: `main`.
 - Main đối chiếu: `11218528f8fceeb1c0b7b29007570352575023ed` (đã có SQL chung #21, auth #20, header #22).
-- Phần C đang bàn giao ở `feature/c-attendance-t2`, [PR #23](https://github.com/congtri2103/team_17_no_5/pull/23). Chưa merge, cần Mạnh review và ghép đăng nhập/trang chủ.
+- Phần C bàn giao ở `feature/c-attendance-t2`, [PR #23](https://github.com/congtri2103/team_17_no_5/pull/23), sẵn sàng để Mạnh review code C độc lập. Chưa merge/nghiệm thu trước khi A được duyệt và ghép đăng nhập/trang chủ; Ready for review không thay demo toàn luồng.
 - [Bảng phân công](phan-cong.md), [hướng dẫn chạy chung](../README.md), [SQL/tài khoản mẫu](sql-chung-t2.md), [bàn giao No11](phan-c-no11-t2.md).
 
 | Người | Chức năng T2 | Bằng chứng hiện có | Còn lại trước nghiệm thu |

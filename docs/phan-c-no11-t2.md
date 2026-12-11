@@ -14,7 +14,7 @@ Phụ trách: congtri2103. Review: phamducmanh-k69. Căn cứ bảng No5 trong `
 ## Phụ thuộc trước khi merge/nghiệm thu
 
 1. **PR #20 của A đã merge:** nhánh C đã cập nhật auth chính thức từ `main`, dùng hợp đồng `require_hr(true, $pdo)`, không còn cần bản sao helper để thử.
-2. **#14/#15 của A:** PR #24 đăng nhập/đăng xuất đang chờ Hiền review. Sau khi phần A được duyệt và merge, ghép màn C vào trang chủ HR và thử toàn luồng trước khi chuyển PR #23 sang Ready for review. Màn C dùng cookie session do A cấp, không có endpoint đăng nhập riêng của C.
+2. **#14/#15 của A:** PR #24 đăng nhập/đăng xuất cần sửa theo review của Hiền. Sau khi phần A được duyệt và merge, ghép màn C vào trang chủ HR và thử toàn luồng trước khi merge/nghiệm thu PR #23. Phần code C có thể được Mạnh review độc lập bằng các bộ test hiện có; Ready for review không đồng nghĩa đã ghép xong No1. Màn C dùng cookie session do A cấp, không có endpoint đăng nhập riêng của C.
 3. **#8/PR #22 của B đã merge:** header chính thức có trên `main` và nhánh C; A gắn vào khung trang chủ, không nhúng trùng trong màn C.
 
 Khi A gắn component vào trang chủ, import `AttendanceView` và xử lý `@auth-required` (401/403) để chuyển về luồng đăng nhập của A. Khi kiểm tra độc lập, component hiển thị lỗi quyền rõ ràng; mở URL bằng tài khoản Admin/NV hoặc chưa đăng nhập không lấy được dữ liệu.
@@ -102,3 +102,5 @@ Cần tạo DB có tiền tố `hrm17_c_attendance_test` và import `schema.sql`
 Kết quả: **34 kiểm tra đạt** với API No1 ở commit `3ff30c4` (SHA256 file `8c6a7a6612690eec152cc3309830d5a72128dd5a7c102d9bf982a05f6693133b`). Phủ đăng nhập/khôi phục phiên HR hai công ty, xem công, token CSRF sai, lấy lại token, logout, chặn lại sau logout, Admin/NV không xem được công HR và sai mật khẩu. Xác nhận riêng phần client/endpoint; không giải quyết hoặc thay review lỗi đăng xuất UI của A.
 
 Cùng ngày, bộ test công với auth chính thức đạt **11.180 kiểm tra**, **1.008 dòng công**; frontend **17/17** và build đạt. Môi trường PHP 8.3.33, MariaDB 11.7.2, Node 24.18.0, Vue 3.5.47. Source A chỉ nằm trong bản sao test đã dọn, không nằm trong commit C. [Hồ sơ/checklist T2](checkpoint-t2.md) ghi phần đã bàn giao và phần cả nhóm còn chờ.
+
+PR #23 chuyển Ready for review để Mạnh review code C độc lập trong lúc A sửa #24. Giữ #18 mở: chưa merge/nghiệm thu trước khi A được duyệt, nối đường đi từ trang chủ HR và chạy demo thật. Không tự duyệt phần C thay Mạnh hoặc bỏ yêu cầu review A của Hiền.
