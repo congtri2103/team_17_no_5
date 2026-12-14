@@ -4,6 +4,8 @@
 
 [Hồ sơ và checklist T2](docs/checkpoint-t2.md): phần C đã chuẩn bị, bằng chứng kiểm thử, tài khoản/demo và các mục còn chờ A/B, review và môi trường.
 
+Nhánh ghép T2: [trang chủ HR → bảng công, kiểm thử bằng form đăng nhập thật](docs/phan-c-integration-t2.md). Đây là bản ghép để review; PR #24 vẫn cần được sửa/duyệt trước khi nghiệm thu.
+
 | Thành viên | Phần phụ trách | Người review |
 |---|---|---|
 | Phạm Đức Mạnh | A — Tài khoản và phân quyền | Hiencaothanhha (B) |

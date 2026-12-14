@@ -2,6 +2,8 @@
 
 Điều phối: Nguyễn Công Trí (`congtri2103`), Issue #19. Căn cứ [mốc T2 và phân công No5](de-bai/assigne_list.md). Bản theo dõi ngày **11/12/2026**, chưa phải xác nhận cả nhóm hoàn thành checkpoint.
 
+**Bổ sung 14/12/2026:** core C ở PR #23 đã được Mạnh Approve. [Bản ghép No1/C](phan-c-integration-t2.md) đã thử form đăng nhập thật → trang chủ HR → bảng công, khôi phục phiên và callback hết quyền (53 ca UI, 34 ca endpoint). Chưa tick checklist main bên dưới: #24 vẫn cần A sửa/B duyệt, bản ghép còn chờ review và chưa lên main.
+
 ## Bản mã và phạm vi
 
 - Repo: https://github.com/congtri2103/team_17_no_5 ; nhánh chính: `main`.

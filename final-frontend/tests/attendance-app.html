@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kiểm thử ghép No1 và bảng công T2</title><body><p id="test-result" role="status"></p><div id="app"></div>
+<script type="module">
+import { createApp, nextTick } from 'vue'
+import App from '/src/App.vue'
+import { setCsrfToken } from '/src/services/api.js'
+import '/src/style.css'
+
+const base=import.meta.env.VITE_API_BASE_URL
+const originalFetch=window.fetch.bind(window)
+let app, checks=0
+const errors=[]
+window.addEventListener('unhandledrejection',(event)=>{errors.push(String(event.reason))})
+window.addEventListener('error',(event)=>{errors.push(event.message)})
+const check=(ok,message)=>{if(!ok)throw new Error(message);checks++}
+const until=async(fn)=>{for(let i=0;i<400;i++){if(fn())return;await new Promise(done=>setTimeout(done,20))}throw new Error('Timeout: '+fn)}
+const mount=async()=>{app?.unmount();setCsrfToken(null);app=createApp(App);app.mount('#app');await nextTick()}
+const fill=async(id,value)=>{const input=document.getElementById(id);input.value=value;input.dispatchEvent(new Event('input',{bubbles:true}));await nextTick()}
+const submit=async()=>{document.querySelector('.login-form').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));await nextTick()}
+const login=async(username,password,company='')=>{
+  await until(()=>document.querySelector('.login-form'))
+  await fill('company_code',company);await fill('username',username);await fill('password',password);await submit()
+  await until(()=>!document.querySelector('.login-form')&&!document.body.textContent.includes('Đang kiểm tra phiên'))
+}
+const logout=async()=>{
+  document.querySelector('.account-btn').click();await nextTick()
+  const button=[...document.querySelectorAll('[role=menuitem]')].find(item=>item.textContent.trim()==='Đăng xuất')
+  check(!!button,'Thiếu Đăng xuất trong header dùng chung');button.click()
+  await until(()=>document.querySelector('.login-form'))
+  const response=await originalFetch(base+'/app/controller/auth.php',{credentials:'include'})
+  check(response.status===401,'Đăng xuất UI thành công phải kết thúc session server')
+}
+const goAttendance=async()=>{
+  document.querySelector('.hr-nav a[href="#/hr/attendances"]').click()
+  await until(()=>document.querySelector('.attendance-view tbody tr'))
+}
+try {
+  window.location.hash='#/'
+  await mount();await until(()=>document.querySelector('.login-form'))
+  check(!document.querySelector('.hr-nav')&&!document.querySelector('.attendance-view'),'Chưa đăng nhập không thấy dữ liệu/điều hướng HR')
+  await login('hr1@company1.demo','HrDemo@123')
+  check(!!document.querySelector('.account-btn'),'Chưa ghép header chính thức')
+  check(!!document.querySelector('.hr-nav'),'HR phải có điều hướng Bảng công')
+  await goAttendance()
+  check(document.querySelector('.attendance-view h2').textContent.includes('TechViet'),'HR1 không xem đúng công ty')
+  check(document.querySelectorAll('.attendance-view tbody tr').length===20,'Trang đầu có 20 bản ghi thật')
+  check(document.querySelectorAll('main').length===1,'Không được lồng/nhiều landmark main')
+  const data=await (await originalFetch(base+'/app/controller/attendance.php',{credentials:'include'})).json()
+  const first=document.querySelector('.attendance-view tbody tr').textContent
+  check(first.includes(data.data.items[0].employee_name),'UI không khớp dữ liệu API thật')
+  const next=[...document.querySelectorAll('.attendance-view .pagination button')].find(button=>button.textContent==='Trang sau')
+  next.click();await nextTick();await until(()=>document.querySelector('.attendance-panel')?.textContent.includes('Trang 2/'))
+  check(document.querySelector('.attendance-view tbody tr').textContent!==first,'Chuyển trang không đổi dữ liệu')
+  await mount();await until(()=>document.querySelector('.attendance-view tbody tr'))
+  check(window.location.hash==='#/hr/attendances','Khôi phục phiên không giữ đường dẫn công')
+  check(document.querySelector('.attendance-view h2').textContent.includes('TechViet'),'Khôi phục phiên sai công ty')
+  document.querySelector('.hr-nav a[href="#/"]').click();await until(()=>document.querySelector('#home-title'))
+  check(document.querySelector('#home-title').textContent.includes('HR'),'Không trở lại trang chủ HR')
+  await goAttendance();await logout()
+  check(!document.querySelector('.attendance-view')&&!document.querySelector('.hr-nav'),'Logout phải xóa dữ liệu/khung HR')
+  await login('hr2@company2.demo','Hr2Demo@123')
+  // Giữ deep link từ lần đăng xuất, hoặc mở qua menu nếu A đổi về trang chủ.
+  if(!document.querySelector('.attendance-view'))await goAttendance()
+  await until(()=>document.querySelector('.attendance-view tbody tr'))
+  check(document.querySelector('.attendance-view h2').textContent.includes('NovaSoft'),'HR2 không đổi dữ liệu sang công ty 2')
+  const second=await (await originalFetch(base+'/app/controller/attendance.php',{credentials:'include'})).json()
+  check(second.data.company.id===2,'API HR2 trả sai tenant')
+  for(const row of document.querySelectorAll('.attendance-view tbody tr'))check(second.data.items.some(item=>row.textContent.includes(item.employee_name)),'UI không khớp công của HR2')
+
+  // Kết thúc phiên bằng endpoint thật, sau đó thao tác UI để kiểm chứng @auth-required 401.
+  const session=await (await originalFetch(base+'/app/controller/auth.php',{credentials:'include'})).json()
+  const expired=await originalFetch(base+'/app/controller/auth.php?action=logout',{method:'POST',credentials:'include',headers:{'X-CSRF-Token':session.data.csrf_token}})
+  check(expired.status===200,'Không kết thúc được phiên thật cho ca hết phiên')
+  document.querySelector('.month-form').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}))
+  await until(()=>document.querySelector('.login-form'))
+  check(window.location.hash==='#/'&&!document.querySelector('.attendance-view'),'401 phải về luồng đăng nhập và xóa bảng công')
+  check(document.querySelector('[role=alert]')?.textContent.includes('hết hạn'),'Thiếu thông báo hết phiên')
+
+  await login('hr1@company1.demo','HrDemo@123');await goAttendance()
+  // Chỉ ca mapping giao diện 403 được mô phỏng; server khóa HR đã có test HTTP thật riêng.
+  window.fetch=(url,options)=>String(url).includes('/app/controller/attendance.php')
+    ?Promise.resolve(new Response(JSON.stringify({success:false,code:403,message:'Test HR đã bị khóa',data:null,errors:{}}),{status:403,headers:{'Content-Type':'application/json'}}))
+    :originalFetch(url,options)
+  document.querySelector('.month-form').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}))
+  await until(()=>document.querySelector('.login-form'))
+  check(window.location.hash==='#/'&&!document.querySelector('.account-btn'),'403 phải xóa khung HR và về đăng nhập')
+  check(document.querySelector('[role=alert]')?.textContent.includes('không còn quyền'),'Thiếu thông báo thu hồi quyền')
+  window.fetch=originalFetch
+  // Server vẫn giữ session vì ca 403 UI được mô phỏng: login lại bằng endpoint A để thay session.
+  await login('admin001','AdminDemo@123')
+  check(!document.querySelector('.hr-nav'),'Admin không được có menu công HR')
+  window.location.hash='#/hr/attendances';await until(()=>document.querySelector('[role=alert]'))
+  check(!document.querySelector('.attendance-view'),'Admin sửa hash không được thấy bảng công')
+  check((await originalFetch(base+'/app/controller/attendance.php',{credentials:'include'})).status===403,'Server phải chặn Admin')
+  check(document.querySelector('#home-title').textContent.includes('Admin'),'Chặn route không làm mất trang chủ Admin')
+  await logout()
+  await login('nv0002@techviet.example.com','Demo@12345','techviet')
+  check(!document.querySelector('.hr-nav')&&!document.querySelector('.attendance-view'),'NV không có công HR')
+  check((await originalFetch(base+'/app/controller/attendance.php',{credentials:'include'})).status===403,'Server phải chặn NV')
+  await logout()
+  await login('hr1@company1.demo','HrDemo@123')
+  if(!document.querySelector('.attendance-view'))await goAttendance()
+  await until(()=>document.querySelector('.attendance-view tbody tr'))
+  check(document.documentElement.scrollWidth<=window.innerWidth,'Bảng công làm trang tràn ngang')
+  check(errors.length===0,'Có lỗi JavaScript: '+errors.join('; '))
+  document.documentElement.dataset.cStatus='PASS';document.documentElement.dataset.cChecks=String(checks)
+  document.getElementById('test-result').textContent=`PASS: ${checks} kiểm tra App đăng nhập thật → HR → bảng công.`
+} catch(error) {
+  document.documentElement.dataset.cStatus='FAIL'
+  document.getElementById('test-result').textContent=error.stack
+} finally {window.fetch=originalFetch}
+</script></body></html>
