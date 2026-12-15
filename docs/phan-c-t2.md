@@ -12,7 +12,7 @@ Phụ trách: congtri2103. Review: phamducmanh-k69. Liên quan Issues #3, #4, #5
 | #7 API client | Đã review/merge qua #11; issue đã đóng; 34 ca No1 thật đạt | Các nghiệp vụ sau tiếp tục dùng cùng client |
 | #18 No11 | Đã review/merge qua #23, HR xem công thật hai công ty | Hồ sơ/demo xem tài liệu No11 và checkpoint; bản main mới ghép A/B phải kiểm tra lại |
 
-Auth/mail do A, header/upload do B; A nối header vào khung ở #28. Không làm check-in/out, sửa công, nghỉ phép hoặc work_time.php T4 trong T2. Kết quả cũ trong các mục dưới là lịch sử thử nghiệm; [hồ sơ T2](checkpoint-t2.md) và [No11](phan-c-no11-t2.md) ghi trạng thái hiện tại.
+Auth/mail do A, header/upload do B; A đã nối header vào khung qua #28. Không làm check-in/out, sửa công, nghỉ phép hoặc work_time.php T4 trong T2. Kết quả cũ trong các mục dưới là lịch sử thử nghiệm; [hồ sơ T2](checkpoint-t2.md) và [No11](phan-c-no11-t2.md) ghi trạng thái hiện tại.
 
 ## Hợp đồng SQL A/B/C
 

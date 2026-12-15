@@ -4,7 +4,7 @@
 
 [Hồ sơ và checklist T2](docs/checkpoint-t2.md): phần C đã merge qua #23, bằng chứng kiểm thử, tài khoản/demo và các mục chung còn chờ A/B/môi trường.
 
-[Bàn giao tích hợp C T2](docs/phan-c-integration-t2.md): No1 #24 và công mẫu #23 đã merge. PR #26 chỉ chốt hồ sơ; khung/header mới theo #28 của A.
+[Bàn giao tích hợp C T2](docs/phan-c-integration-t2.md): No1 #24 và công mẫu #23 đã merge. Khung/header #28 của A đã merge; PR #26 chốt tích hợp component C, test và hồ sơ trên khung mới.
 
 | Thành viên | Phần phụ trách | Người review |
 |---|---|---|
@@ -19,7 +19,7 @@
 - [#5](https://github.com/congtri2103/team_17_no_5/issues/5): Vue chạy được, hướng dẫn môi trường và luồng Vue → PHP mẫu → MySQL.
 - [#7](https://github.com/congtri2103/team_17_no_5/issues/7): API client đã review/merge qua #11; cookie/CSRF đã kiểm tra qua No1 thật của A.
 
-No11 HR xem công mẫu đã merge qua [PR #23](https://github.com/congtri2103/team_17_no_5/pull/23), dùng đăng nhập/phân quyền chính thức của A. Giữ nguyên 5 file PHP bộ khung của thầy. Header mới tiếp tục theo PR #28 của A; phần C không làm thêm check-in/out, sửa công, nghỉ phép hoặc nghiệp vụ T4/T5. Nhánh cũ `feature/shared-foundation` là bản nháp rộng hơn phạm vi, không ghép nguyên vào T2.
+No11 HR xem công mẫu đã merge qua [PR #23](https://github.com/congtri2103/team_17_no_5/pull/23), dùng đăng nhập/phân quyền chính thức của A. Giữ nguyên 5 file PHP bộ khung của thầy. Header/khung ba vai trò #28 của A đã merge; phần C không làm thêm check-in/out, sửa công, nghỉ phép hoặc nghiệp vụ T4/T5. Nhánh cũ `feature/shared-foundation` là bản nháp rộng hơn phạm vi, không ghép nguyên vào T2.
 
 ## Chạy dự án trên máy từng thành viên
 
@@ -71,7 +71,7 @@ Backend mặc định `http://127.0.0.1:8000`. Nếu cần đổi, copy `final-f
 
 ## SQL phần C và tích hợp API
 
-Màn HR xem công mẫu T2 (Issue #18): [bàn giao No11](docs/phan-c-no11-t2.md), đường dẫn `/#/hr/attendances`. Auth và No1 đã có trên main qua #20/#24; #23 đã ghép đường đi và callback hết phiên. Component header đã có từ B, khung/header mới theo #28 của A. API chỉ đọc công mẫu T2.
+Màn HR xem công mẫu T2 (Issue #18): [bàn giao No11](docs/phan-c-no11-t2.md), đường dẫn `/#/hr/attendances`. Auth và No1 đã có trên main qua #20/#24; #23 đã ghép đường đi và callback hết phiên. Khung/header của A đã merge qua #28; bản đồng bộ component/test C theo #26. API chỉ đọc công mẫu T2.
 
 Xem [docs/phan-c-t2.md](docs/phan-c-t2.md) để biết hợp đồng SQL với A/B, cách gọi `apiRequest`, kiểm thử và các việc chờ bàn giao. Chi tiết SQL của từng phần: [A](docs/phan-a-t2.md), [B](docs/phan-b-t2.md), [bản tổng A/B/C](docs/sql-chung-t2.md). Header Vue dùng chung: [docs/phan-b-header.md](docs/phan-b-header.md).
 

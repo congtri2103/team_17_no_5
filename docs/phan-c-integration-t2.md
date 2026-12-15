@@ -1,6 +1,6 @@
 # C — Bàn giao tích hợp công mẫu T2
 
-Cập nhật **15/12/2026**. Chức năng C đã merge qua #23 vào main `233ccd8bdc951b2880b8b173fec314bcc34e577a`; No1 của A đã merge qua #24. PR #26 được đồng bộ về main để chốt tài liệu bàn giao; không giữ riêng một bản App/header cũ.
+Cập nhật **15/12/2026**. Chức năng C đã merge qua #23 vào main `94031499ac819df6ed1db31c3118a4b7bf63dafc`; No1 của A đã merge qua #24. PR #26 đồng bộ main sau #28, sửa DOM của component C và cập nhật fixture/hồ sơ; App/header của A giữ nguyên.
 
 ## Đường đi đã ghép
 
@@ -10,7 +10,7 @@ Cập nhật **15/12/2026**. Chức năng C đã merge qua #23 vào main `233ccd
 - API công trả 401/403: App xóa user/token phía client, bỏ bảng công, về form đăng nhập và báo lý do.
 - Admin/NV đổi hash không mount công HR; API kiểm tra quyền độc lập.
 
-Header/khung trang chủ mới do A phụ trách ở **PR #28**, đang chờ B review lại. Không ghép lại App.vue/header hoặc handleLogout cũ từ bản nháp #26. Sau khi #25/#27/#28 được ghép, kiểm tra lại cả ba màn HR trên main mới.
+Header/khung trang chủ của A ở **PR #28 đã merge** vào main `9403149`; phần C đã kiểm tra lại tương thích. Không ghép lại App.vue/header hoặc handleLogout cũ từ bản nháp #26. Sau khi #25/#27/#28 được ghép, kiểm tra lại cả ba màn HR trên main mới.
 
 ## Kiểm thử có thể chạy lại
 
@@ -31,14 +31,14 @@ node final-api/tests/attendance-login-http.mjs --database=hrm17_c_attendance_tes
 
 Đổi binary Chrome/Edge theo máy. Cổng Vue 5173 cần trống vì CORS gốc; cấu hình DB test bằng `HRM_TEST_HOST`, `HRM_TEST_PORT`, `HRM_TEST_USER`, `HRM_TEST_PASSWORD`, PHP bằng `HRM_TEST_PHP`. Bộ test tự tạo webroot/session/profile riêng rồi dọn, chỉ đổi giá trị DB trong bản sao; không sửa db.php gốc. Không truyền `--browser` thì chỉ chạy bộ No1/API client.
 
-Fixture UI trong repo dùng form No1 thật; dữ liệu công lấy từ PHP/DB. Bộ UI hiện có 56 kiểm tra trên bản đối chiếu; riêng ca mapping 403 được mô phỏng trong fixture này. Bộ HTTP kiểm tra khóa HR thật trong DB. Kiểm tra bổ sung ngày 15/12 đã thử khóa HR thật qua UI và các ca tháng trước/rỗng/thiếu giờ ra/thử lại; fixture bổ sung lưu ngoài repo, không đổi mã sản phẩm.
+Fixture UI trong repo dùng form No1 thật; dữ liệu công lấy từ PHP/DB. Bộ UI hiện có 65 kiểm tra trên bản đối chiếu; riêng ca mapping 403 được mô phỏng trong fixture này. Bộ HTTP kiểm tra khóa HR thật trong DB. Kiểm tra bổ sung ngày 15/12 đã thử khóa HR thật qua UI và các ca tháng trước/rỗng/thiếu giờ ra/thử lại; fixture bổ sung lưu ngoài repo, không đổi mã sản phẩm.
 
 ## Kết quả và giới hạn
 
 - API công: **12.060 kiểm tra / 1.088 dòng** SQL tổng thật, đạt.
 - No1 PHP thật → API công qua api.js thật: **34 kiểm tra**, đạt, không cấp phiên giả.
-- UI bổ sung trên App thật: **64 kiểm tra**, đạt; chỉ lỗi mạng được mô phỏng, HR bị khóa trực tiếp trong DB test.
-- Frontend/build bản `4c1a89e`: **20/20**, build đạt; tree main `233ccd8` trùng hoàn toàn. SQL guard/CLI **34 kiểm tra** đạt.
+- UI bổ sung trên App thật: **67 kiểm tra**, đạt; chỉ lỗi mạng được mô phỏng, HR bị khóa trực tiếp trong DB test.
+- Frontend/build nhánh C đồng bộ #28: **22/22**, build đạt. SQL guard/CLI **34 kiểm tra** đạt.
 
 Môi trường: PHP 8.3.33/MariaDB 11.7.2/Node 24.18.0/Vue 3.5.47. Chưa chứng minh PHP 8.6/Node 26, MySQL 8/MariaDB 10.6 hoặc trình duyệt khác. Các xác nhận từng máy và demo chung sau khi ghép A/B còn theo #4/#5/#19. Không tự xác nhận người khác đã chạy demo.
 

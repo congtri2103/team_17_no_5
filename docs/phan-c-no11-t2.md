@@ -4,9 +4,9 @@ Phụ trách: `congtri2103`. Review: `phamducmanh-k69`. Căn cứ No11 trong [as
 
 ## Trạng thái bàn giao ngày 15/12/2026
 
-PR #23 đã merge vào main `233ccd8bdc951b2880b8b173fec314bcc34e577a`; Mạnh đã Approve code C tại `5e686c3`. No1 đã được Hiền duyệt và merge qua #24. Chức năng C và đường đăng nhập → bảng công T2 đã bàn giao.
+PR #23 đã merge vào main `94031499ac819df6ed1db31c3118a4b7bf63dafc`; Mạnh đã Approve code C tại `5e686c3`. No1 đã được Hiền duyệt và merge qua #24. Chức năng C và đường đăng nhập → bảng công T2 đã bàn giao.
 
-PR #26 đồng bộ main và chốt hồ sơ; không ghép lại header/handler cũ. Header/khung mới do A làm ở #28. Phần B, môi trường từng máy và demo main đầy đủ còn theo #4/#5/#19; xem [hồ sơ T2](checkpoint-t2.md).
+PR #26 đồng bộ main, sửa DOM component C, cập nhật test và chốt hồ sơ; không ghép lại header/handler cũ. Header/khung mới của A ở #28 đã merge. Phần B, môi trường từng máy và demo main đầy đủ còn theo #4/#5/#19; xem [hồ sơ T2](checkpoint-t2.md).
 
 ## Phạm vi mã nguồn
 
@@ -63,13 +63,13 @@ Ngày 15/12/2026, SQL tổng mới: 2 công ty, 36 NV, **1.088 dòng công**. S�
 |---|---|
 | API công / đối chiếu SQL thật | 12.060 kiểm tra đạt |
 | api.js → No1 PHP thật → công C | 34 kiểm tra đạt |
-| UI bổ sung trên App thật | 64 kiểm tra đạt |
-| Frontend/build bản `4c1a89e`, tree trùng main `233ccd8` | 20/20 và build đạt |
+| UI bổ sung trên App thật | 67 kiểm tra đạt |
+| Frontend/build nhánh C sau đồng bộ #28 | 22/22 và build đạt |
 | SQL guard/CLI | 34 kiểm tra đạt |
 
 Ca UI bổ sung: HR1/HR2, mở công từ trang chủ, tháng trước, phân trang, thiếu giờ ra, tháng rỗng, lỗi tải/Thử lại, khôi phục phiên bằng remount sau xóa token client, logout đúng/sai CSRF/lỗi mạng, hết phiên thật, khóa HR trực tiếp trong DB khiến UI về đăng nhập sau 403 và request kế tiếp 401; Admin/NV bị chặn. Chỉ lỗi mạng được mô phỏng trong lần bổ sung này; không giả response 403 cho ca khóa HR.
 
-Fixture UI trong repo có 56 kiểm tra (ca mapping 403 mô phỏng), còn fixture kiểm tra bổ sung và ảnh/DOM lưu ngoài repo ở `/private/tmp/hrm17-c-t2-final-20261215`. Không coi artifact local là file đã nộp lên GitHub. Có thể demo lại ca khóa HR bằng DB test theo luồng bên dưới. Không tuyên bố đã thử mọi chế độ reload của trình duyệt.
+Fixture UI trong repo có 65 kiểm tra (ca mapping 403 mô phỏng), còn fixture kiểm tra bổ sung và ảnh/DOM lưu ngoài repo ở `/private/tmp/hrm17-c-t2-main28-lock-ui-20261215`. Không coi artifact local là file đã nộp lên GitHub. Có thể demo lại ca khóa HR bằng DB test theo luồng bên dưới. Không tuyên bố đã thử mọi chế độ reload của trình duyệt.
 
 Môi trường: PHP 8.3.33/MariaDB 11.7.2/Node 24.18.0/Vue 3.5.47. Chưa xác nhận PHP 8.6/Node 26 theo thầy, MySQL 8/MariaDB 10.6 và các trình duyệt khác. Bằng chứng cũ trước khi ghép No1 nằm trong lịch sử PR #23; không dùng kết quả router cấp phiên thử để thay demo đăng nhập thật.
 
