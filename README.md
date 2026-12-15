@@ -67,7 +67,7 @@ Backend mặc định `http://127.0.0.1:8000`. Nếu cần đổi, copy `final-f
 
 ## SQL phần C và tích hợp API
 
-Xem [docs/phan-c-t2.md](docs/phan-c-t2.md) để biết hợp đồng SQL với A/B, cách gọi `apiRequest`, kiểm thử và các việc chờ bàn giao. Chi tiết SQL của từng phần: [A](docs/phan-a-t2.md), [B](docs/phan-b-t2.md), [bản tổng A/B/C](docs/sql-chung-t2.md). Header Vue dùng chung: [docs/phan-b-header.md](docs/phan-b-header.md).
+Xem [docs/phan-c-t2.md](docs/phan-c-t2.md) để biết hợp đồng SQL với A/B, cách gọi `apiRequest`, kiểm thử và các việc chờ bàn giao. Chi tiết SQL của từng phần: [A](docs/phan-a-t2.md), [B](docs/phan-b-t2.md), [bản tổng A/B/C](docs/sql-chung-t2.md). Header Vue dùng chung: [docs/phan-b-header.md](docs/phan-b-header.md). Danh sách nhân viên cơ bản (No8): [docs/phan-b-employee.md](docs/phan-b-employee.md).
 
 ```text
 team_17_no_5/
@@ -86,11 +86,14 @@ team_17_no_5/
 │   ├── schema.sql                 # Schema tổng B → A → C
 │   └── seed.sql                   # Dữ liệu mẫu tổng B → A → C
 ├── final-api/                     # Bộ khung của thầy giữ nguyên
-│   └── tests/                     # Fixture C chỉ để kiểm thử, không thay SQL A/B
+│   ├── app/common/define.php      # Danh mục mã cố định (chức danh, cấp bậc, hợp đồng, trạng thái)
+│   ├── app/controller/employee.php, app/model/employee.php   # API danh sách nhân viên (Issue #17)
+│   └── tests/                     # Fixture C chỉ để kiểm thử; test_employee.php chạy trên SQL tổng
 ├── final-frontend/
 │   ├── src/services/api.js
 │   ├── src/components/AppHeader.vue   # Header dùng chung (Issue #8)
-│   ├── src/App.vue                # Chỉ màn kiểm tra kết nối
+│   ├── src/views/EmployeeView.vue     # Màn Nhân viên, mở bằng #/employees (Issue #17)
+│   ├── src/App.vue                # Màn kiểm tra kết nối + điểm mở màn Nhân viên
 │   ├── tests/
 │   ├── package.json
 │   └── package-lock.json
