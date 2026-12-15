@@ -96,6 +96,29 @@ $auth = require_admin();
 - Khi endpoint đăng nhập hoặc kiểm tra phiên trả về `data.csrf_token`, frontend gọi `setCsrfToken(data.csrf_token)`.
 - Khi đăng xuất hoặc nhận lỗi `401`/`403`, gọi `setCsrfToken(null)` (đã được xử lý tự động trong `api.js` khi gặp `401`/`403`).
 
+### Endpoint `final-api/app/controller/auth.php` (Issue #14)
+
+- **`GET /app/controller/auth.php`**: Kiểm tra session hiện tại qua `require_auth(null, false)` và trả về thông tin user kèm `csrf_token`.
+  - Thành công (`200`): `{ "success": true, "code": 200, "message": "Phiên đăng nhập hợp lệ.", "data": { "role": "hr", "id": 1, "company_id": 1, "csrf_token": "..." }, "errors": {} }`
+  - Chưa đăng nhập (`401`): `{ "success": false, "code": 401, "message": "...", "data": null, "errors": {} }`
+- **`POST /app/controller/auth.php?action=login`** (hoặc `POST /app/controller/auth.php`):
+  - Tham số JSON: `{ "company_code": "(tùy chọn)", "username": "...", "password": "..." }`.
+  - Thiếu `username` hoặc `password`: trả `422` kèm `errors` theo từng trường (`errors.username`, `errors.password`).
+  - Có `company_code`: chỉ tìm nhân viên trong `employees` thuộc công ty có `code` đó (`employees.status = 1`, `password IS NOT NULL`, `users.status = 1`). Sai trả `401`.
+  - Không có `company_code`: tìm `users` (HR) theo `email` trước, nếu không thấy mới tìm `admins` theo `login_id`. Tài khoản chưa kích hoạt/bị khóa trả `403`, sai mật khẩu trả `401`.
+  - Thành công (`200`): đổi Session ID (`auth_login_session`), cập nhật `last_login` cho `users`/`employees`, trả về thông tin user và `csrf_token`.
+- **`POST /app/controller/auth.php?action=logout`**:
+  - Yêu cầu header `X-CSRF-Token`. Thành công (`200`): hủy session và trả `data: null`. Nếu lỗi mạng hoặc `403`, frontend giữ nguyên trang chủ, đồng bộ lại CSRF qua `GET` nếu cần và báo `"Đăng xuất chưa thành công, thử lại"`.
+
+### Kết quả kiểm thử Issue #14
+
+| Hạng mục kiểm tra | Môi trường | Kết quả |
+|---|---|---|
+| `php -l final-api/app/controller/auth.php` | PHP `8.2.12` | Đạt (không lỗi cú pháp) |
+| `npm test` (`api.test.js` + `auth-flow.test.js`) | Node `v26.14.0` | Đạt (11/11 test) |
+| `npm run build` (Vite) | Vite `8.4.1` | Đạt |
+| `php tests/test_auth.php --database=hrm17_a_test` | PHP `8.2.12`, MySQL `8.0.43` | Cần cấu hình `HRM_TEST_PASSWORD` theo máy local |
+
 ### Chạy kiểm thử `auth.php`
 
 Tạo một database trống có tiền tố `hrm17_a_test` rồi chạy CLI từ thư mục `final-api`:
