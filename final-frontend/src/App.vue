@@ -1,15 +1,18 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import AppHeader from './components/AppHeader.vue'
+import { toHeaderUser } from './components/headerMenu.js'
 import { ApiError, apiRequest, setCsrfToken } from './services/api.js'
+import { canAccessHash, defaultHashForRole, isKnownHash } from './services/roleShell.js'
 import AttendanceView from './views/AttendanceView.vue'
 
-const route = ref(window.location.hash)
-const attendanceRoute = computed(() => route.value === '#/hr/attendances')
-const syncRoute = () => { route.value = window.location.hash }
+const route = ref(window.location.hash || '#/')
+const syncRoute = () => { route.value = window.location.hash || '#/' }
 window.addEventListener('hashchange', syncRoute)
 onBeforeUnmount(() => window.removeEventListener('hashchange', syncRoute))
 
 const checkingSession = ref(true)
+const sessionNetworkError = ref('')
 const busy = ref(false)
 const currentUser = ref(null)
 
@@ -19,7 +22,16 @@ const password = ref('')
 const errorMessage = ref('')
 const fieldErrors = ref({})
 
-// Phiên/quyền bị thu hồi: bỏ bảng công và trở lại form đăng nhập của A.
+const headerUser = computed(() => toHeaderUser(currentUser.value))
+const routeKnown = computed(() => isKnownHash(route.value))
+const routeAllowed = computed(() => !currentUser.value || canAccessHash(currentUser.value.role, route.value))
+const isHrAttendances = computed(() => currentUser.value?.role === 'hr' && route.value === '#/hr/attendances')
+
+function navigate(hash) {
+  window.location.hash = hash
+  route.value = hash
+}
+
 function onAttendanceAuthRequired(status) {
   currentUser.value = null
   setCsrfToken(null)
@@ -28,18 +40,27 @@ function onAttendanceAuthRequired(status) {
   errorMessage.value = status === 401
     ? 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.'
     : 'Tài khoản không còn quyền xem bảng công. Vui lòng đăng nhập lại.'
-  window.location.hash = '#/'
+  navigate('#/')
 }
 
 async function restoreSession() {
   checkingSession.value = true
+  sessionNetworkError.value = ''
   try {
     const data = await apiRequest('/app/controller/auth.php')
     currentUser.value = data
     setCsrfToken(data?.csrf_token ?? null)
-  } catch {
+    if (!route.value || route.value === '#' || route.value === '#/') {
+      navigate(defaultHashForRole(data?.role))
+    }
+  } catch (err) {
     currentUser.value = null
     setCsrfToken(null)
+    if (err instanceof ApiError && err.status === 0) {
+      sessionNetworkError.value = err.message
+    } else if (err instanceof ApiError && err.status === 401 && route.value !== '#/' && route.value !== '') {
+      errorMessage.value = 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.'
+    }
   } finally {
     checkingSession.value = false
   }
@@ -63,6 +84,7 @@ async function handleLogin() {
     })
     currentUser.value = data
     setCsrfToken(data?.csrf_token ?? null)
+    navigate(defaultHashForRole(data?.role))
   } catch (err) {
     if (err instanceof ApiError) {
       errorMessage.value = err.message
@@ -83,11 +105,13 @@ async function handleLogout() {
     currentUser.value = null
     setCsrfToken(null)
     password.value = ''
+    navigate('#/')
   } catch (err) {
     if (err instanceof ApiError && err.status === 401) {
       currentUser.value = null
       setCsrfToken(null)
       password.value = ''
+      navigate('#/')
       return
     }
     if (err instanceof ApiError && err.status === 403) {
@@ -100,6 +124,7 @@ async function handleLogout() {
           currentUser.value = null
           setCsrfToken(null)
           password.value = ''
+          navigate('#/')
           return
         }
       }
@@ -116,23 +141,22 @@ onMounted(() => {
 </script>
 
 <template>
-  <nav v-if="!checkingSession && currentUser?.role === 'hr'" class="hr-nav" aria-label="Điều hướng HR">
-    <a href="#/" :aria-current="!attendanceRoute ? 'page' : undefined">Trang chủ</a>
-    <a href="#/hr/attendances" :aria-current="attendanceRoute ? 'page' : undefined">Bảng công</a>
-    <button v-if="attendanceRoute" type="button" :disabled="busy" @click="handleLogout">
-      {{ busy ? 'Đang xử lý…' : 'Đăng xuất' }}
-    </button>
-  </nav>
-  <p v-if="!checkingSession && currentUser?.role === 'hr' && attendanceRoute && errorMessage" class="attendance-auth-error error" role="alert">{{ errorMessage }}</p>
-  <AttendanceView
-    v-if="!checkingSession && currentUser?.role === 'hr' && attendanceRoute"
-    @auth-required="onAttendanceAuthRequired"
-  />
-  <main v-else>
-    <p class="eyebrow">NHÓM 17 · ĐỀ NO5 HRM</p>
+  <AppHeader :user="headerUser" @logout="handleLogout">
+    <template #start>
+      <strong>HRM · Nhóm 17</strong>
+    </template>
+  </AppHeader>
+
+  <main>
+    <p v-if="errorMessage && currentUser" class="error global-error" role="alert">{{ errorMessage }}</p>
 
     <section v-if="checkingSession" class="panel">
       <p role="status">Đang kiểm tra phiên đăng nhập…</p>
+    </section>
+
+    <section v-else-if="sessionNetworkError" class="panel" role="alert">
+      <p class="error">{{ sessionNetworkError }}</p>
+      <button type="button" @click="restoreSession">Thử lại</button>
     </section>
 
     <section v-else-if="!currentUser" class="panel" aria-labelledby="login-title">
@@ -185,8 +209,30 @@ onMounted(() => {
       </form>
     </section>
 
+    <section v-else-if="!routeKnown" class="panel" role="alert">
+      <h1>Không tìm thấy trang (404)</h1>
+      <p class="error">Đường dẫn hiện tại không tồn tại.</p>
+      <button type="button" @click="navigate(defaultHashForRole(currentUser.role))">
+        Về trang chủ của tôi
+      </button>
+    </section>
+
+    <section v-else-if="!routeAllowed" class="panel" role="alert">
+      <h1>Không có quyền truy cập (403)</h1>
+      <p class="error">Tài khoản hiện tại không có quyền mở đường dẫn này.</p>
+      <button type="button" @click="navigate(defaultHashForRole(currentUser.role))">
+        Về trang chủ của tôi
+      </button>
+    </section>
+
+    <section v-else-if="isHrAttendances" class="panel">
+      <div class="subview-bar">
+        <button type="button" @click="navigate('#/hr')">← Về trang chủ HR</button>
+      </div>
+      <AttendanceView @auth-required="onAttendanceAuthRequired" />
+    </section>
+
     <section v-else class="panel" aria-labelledby="home-title">
-      <p v-if="attendanceRoute && currentUser.role !== 'hr'" class="error" role="alert">Bảng công chỉ dành cho HR. Bạn vẫn có thể sử dụng trang chủ của mình.</p>
       <div class="home-header">
         <div>
           <h1 id="home-title">
@@ -203,40 +249,35 @@ onMounted(() => {
             <span v-if="currentUser.company_name"> · {{ currentUser.company_name }} ({{ currentUser.company_code }})</span>
           </p>
         </div>
-        <button type="button" :disabled="busy" @click="handleLogout">
-          {{ busy ? 'Đang xử lý…' : 'Đăng xuất' }}
-        </button>
       </div>
-
-      <p v-if="errorMessage" class="error" role="alert">{{ errorMessage }}</p>
 
       <div v-if="currentUser.role === 'admin'" class="role-box">
         <h2>Khu vực Quản trị hệ thống</h2>
         <p>Tài khoản: <code>{{ currentUser.login_id }}</code></p>
-        <p>Chức năng: Quản lý tài khoản công ty (No2).</p>
+        <p>Phạm vi T2: Khung trang chủ Admin và đăng nhập/đăng xuất.</p>
       </div>
 
       <div v-else-if="currentUser.role === 'hr'" class="role-box">
         <h2>Khu vực Quản trị nhân sự (HR)</h2>
         <p>Email: <code>{{ currentUser.email }}</code></p>
-        <p>Chức năng: Cấu hình công ty, Phòng ban, Nhân viên, Bảng công, Duyệt nghỉ phép.</p>
+        <div class="hr-actions">
+          <a class="nav-link" href="#/hr/attendances">Xem bảng công mẫu</a>
+        </div>
       </div>
 
       <div v-else class="role-box">
         <h2>Khu vực Nhân viên</h2>
         <p>Mã NV: <code>{{ currentUser.code }}</code> · Email: <code>{{ currentUser.email }}</code></p>
-        <p>Chức năng: Chấm công, Đơn nghỉ của tôi, Hồ sơ cá nhân.</p>
+        <p>Phạm vi T2: Khung trang chủ Nhân viên và đăng nhập/đăng xuất.</p>
       </div>
     </section>
   </main>
 </template>
 
 <style scoped>
-.hr-nav { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; max-width: 1200px; margin: 16px auto; padding: 0 24px; }
-.hr-nav a { padding: 8px 12px; color: #17324d; border-radius: 6px; text-decoration: none; }
-.hr-nav a[aria-current='page'] { background: #176db3; color: #fff; }
-.attendance-auth-error { max-width: 1152px; margin: 16px auto; }
-@media (max-width: 520px) { .hr-nav { padding: 0 16px; } .attendance-auth-error { margin: 16px; } }
+.global-error {
+  margin-bottom: 16px;
+}
 
 .login-form {
   display: flex;
@@ -280,5 +321,23 @@ onMounted(() => {
   background: #f5f9fc;
   border: 1px solid #d5e6f3;
   border-radius: 8px;
+}
+
+.hr-actions {
+  margin-top: 12px;
+}
+
+.nav-link {
+  display: inline-block;
+  padding: 8px 14px;
+  background: #17324d;
+  color: #fff;
+  text-decoration: none;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+.subview-bar {
+  margin-bottom: 16px;
 }
 </style>
