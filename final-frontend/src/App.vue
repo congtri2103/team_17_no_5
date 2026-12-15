@@ -1,8 +1,17 @@
 <script setup>
-import { onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import AppHeader from './components/AppHeader.vue'
+import { toHeaderUser } from './components/headerMenu.js'
 import { ApiError, apiRequest, setCsrfToken } from './services/api.js'
+import { canAccessHash, defaultHashForRole } from './services/roleShell.js'
+
+const route = ref(window.location.hash || '#/')
+const syncRoute = () => { route.value = window.location.hash || '#/' }
+window.addEventListener('hashchange', syncRoute)
+onBeforeUnmount(() => window.removeEventListener('hashchange', syncRoute))
 
 const checkingSession = ref(true)
+const sessionNetworkError = ref('')
 const busy = ref(false)
 const currentUser = ref(null)
 
@@ -12,15 +21,32 @@ const password = ref('')
 const errorMessage = ref('')
 const fieldErrors = ref({})
 
+const headerUser = computed(() => toHeaderUser(currentUser.value))
+const routeAllowed = computed(() => !currentUser.value || canAccessHash(currentUser.value.role, route.value))
+
+function navigate(hash) {
+  window.location.hash = hash
+  route.value = hash
+}
+
 async function restoreSession() {
   checkingSession.value = true
+  sessionNetworkError.value = ''
   try {
     const data = await apiRequest('/app/controller/auth.php')
     currentUser.value = data
     setCsrfToken(data?.csrf_token ?? null)
-  } catch {
+    if (!route.value || route.value === '#' || route.value === '#/') {
+      navigate(defaultHashForRole(data?.role))
+    }
+  } catch (err) {
     currentUser.value = null
     setCsrfToken(null)
+    if (err instanceof ApiError && err.status === 0) {
+      sessionNetworkError.value = err.message
+    } else if (err instanceof ApiError && err.status === 401 && route.value !== '#/' && route.value !== '') {
+      errorMessage.value = 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.'
+    }
   } finally {
     checkingSession.value = false
   }
@@ -44,6 +70,7 @@ async function handleLogin() {
     })
     currentUser.value = data
     setCsrfToken(data?.csrf_token ?? null)
+    navigate(defaultHashForRole(data?.role))
   } catch (err) {
     if (err instanceof ApiError) {
       errorMessage.value = err.message
@@ -64,11 +91,13 @@ async function handleLogout() {
     currentUser.value = null
     setCsrfToken(null)
     password.value = ''
+    navigate('#/')
   } catch (err) {
     if (err instanceof ApiError && err.status === 401) {
       currentUser.value = null
       setCsrfToken(null)
       password.value = ''
+      navigate('#/')
       return
     }
     if (err instanceof ApiError && err.status === 403) {
@@ -81,6 +110,7 @@ async function handleLogout() {
           currentUser.value = null
           setCsrfToken(null)
           password.value = ''
+          navigate('#/')
           return
         }
       }
@@ -97,11 +127,20 @@ onMounted(() => {
 </script>
 
 <template>
-  <main>
-    <p class="eyebrow">NHÓM 17 · ĐỀ NO5 HRM</p>
+  <AppHeader :user="headerUser" @logout="handleLogout">
+    <template #start>
+      <strong>HRM · Nhóm 17</strong>
+    </template>
+  </AppHeader>
 
+  <main>
     <section v-if="checkingSession" class="panel">
       <p role="status">Đang kiểm tra phiên đăng nhập…</p>
+    </section>
+
+    <section v-else-if="sessionNetworkError" class="panel" role="alert">
+      <p class="error">{{ sessionNetworkError }}</p>
+      <button type="button" @click="restoreSession">Thử lại</button>
     </section>
 
     <section v-else-if="!currentUser" class="panel" aria-labelledby="login-title">
@@ -154,6 +193,14 @@ onMounted(() => {
       </form>
     </section>
 
+    <section v-else-if="!routeAllowed" class="panel" role="alert">
+      <h1>Không có quyền truy cập (403)</h1>
+      <p class="error">Tài khoản hiện tại không có quyền mở đường dẫn này.</p>
+      <button type="button" @click="navigate(defaultHashForRole(currentUser.role))">
+        Về trang chủ của tôi
+      </button>
+    </section>
+
     <section v-else class="panel" aria-labelledby="home-title">
       <div class="home-header">
         <div>
@@ -171,9 +218,6 @@ onMounted(() => {
             <span v-if="currentUser.company_name"> · {{ currentUser.company_name }} ({{ currentUser.company_code }})</span>
           </p>
         </div>
-        <button type="button" :disabled="busy" @click="handleLogout">
-          {{ busy ? 'Đang xử lý…' : 'Đăng xuất' }}
-        </button>
       </div>
 
       <p v-if="errorMessage" class="error" role="alert">{{ errorMessage }}</p>
@@ -181,19 +225,19 @@ onMounted(() => {
       <div v-if="currentUser.role === 'admin'" class="role-box">
         <h2>Khu vực Quản trị hệ thống</h2>
         <p>Tài khoản: <code>{{ currentUser.login_id }}</code></p>
-        <p>Chức năng: Quản lý tài khoản công ty (No2).</p>
+        <p>Phạm vi T2: Khung trang chủ Admin và đăng nhập/đăng xuất.</p>
       </div>
 
       <div v-else-if="currentUser.role === 'hr'" class="role-box">
         <h2>Khu vực Quản trị nhân sự (HR)</h2>
         <p>Email: <code>{{ currentUser.email }}</code></p>
-        <p>Chức năng: Cấu hình công ty, Phòng ban, Nhân viên, Bảng công, Duyệt nghỉ phép.</p>
+        <p>Phạm vi T2: Khung trang chủ HR (các màn Phòng ban, Nhân viên, Bảng công được nối sau khi ghép nhánh).</p>
       </div>
 
       <div v-else class="role-box">
         <h2>Khu vực Nhân viên</h2>
         <p>Mã NV: <code>{{ currentUser.code }}</code> · Email: <code>{{ currentUser.email }}</code></p>
-        <p>Chức năng: Chấm công, Đơn nghỉ của tôi, Hồ sơ cá nhân.</p>
+        <p>Phạm vi T2: Khung trang chủ Nhân viên và đăng nhập/đăng xuất.</p>
       </div>
     </section>
   </main>

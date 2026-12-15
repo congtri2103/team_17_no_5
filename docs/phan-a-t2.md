@@ -130,3 +130,9 @@ php tests/test_auth.php --database=hrm17_a_test
 ```
 
 Nếu cấu hình MySQL khác mặc định (`127.0.0.1:3306`, `root`, mật khẩu rỗng), thiết lập biến môi trường `HRM_TEST_HOST`, `HRM_TEST_PORT`, `HRM_TEST_USER`, `HRM_TEST_PASSWORD` trước khi chạy.
+
+### Tích hợp `AppHeader` & Khung trang chủ 3 vai trò (Issue #15)
+
+- `auth.php` (`GET` và `POST ?action=login`) trả thêm `login_at` (định dạng `Y-m-d H:i` theo `Asia/Ho_Chi_Minh`, lưu trong session) và `avatar_url` (`null` ở T2) đúng hợp đồng `docs/phan-b-header.md`.
+- `App.vue` tích hợp `AppHeader.vue` qua `toHeaderUser(currentUser)`, điều hướng hash `#/admin`, `#/hr`, `#/employee`, chặn sai vai trò (`403`), xử lý đang tải / mất kết nối / hết phiên (`401`) và giữ nguyên `handleLogout` an toàn.
+- Kiểm thử `npm test` (`22/22` test đạt, gồm `role-shell.test.js`) và `npm run build` (Vite `8.4.1`) đạt trên Node `v26.14.0`.

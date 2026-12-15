@@ -89,6 +89,7 @@ if ($companyCode !== '') {
         'role' => 'employee',
         'id' => (int) $row['id'],
         'company_id' => (int) $row['company_id'],
+        'login_at' => date('Y-m-d H:i'),
     ]);
 
     $verified = require_employee(false, $pdo);
@@ -124,6 +125,7 @@ if ($userRow) {
         'role' => 'hr',
         'id' => (int) $userRow['id'],
         'company_id' => (int) $userRow['company_id'],
+        'login_at' => date('Y-m-d H:i'),
     ]);
 
     $verified = require_hr(false, $pdo);
@@ -151,6 +153,7 @@ if ((int) $adminRow['actived_flag'] !== 1) {
 auth_login_session([
     'role' => 'admin',
     'id' => (int) $adminRow['id'],
+    'login_at' => date('Y-m-d H:i'),
 ]);
 
 $verified = require_admin(false, $pdo);
