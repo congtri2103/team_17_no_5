@@ -1,5 +1,7 @@
 # C — Bàn giao tích hợp công mẫu T2
 
+**Cập nhật 16/12:** #23/#24/#25/#26/#27/#28 đã merge; main `f30990a` đã kiểm chứng bằng PHP 8.6.0/Node 26.14.0 LTS/Vue 3.5.47/MariaDB 11.7.2. Kết quả mới: 12.414 API công, 34 No1, 35 frontend/build và 80 ca demo App đủ T2 đạt. Xác nhận máy A/B còn chờ. [Kết quả chung](ket-qua-kiem-thu-t2.md), [hồ sơ hiện tại](checkpoint-t2.md). Các kết quả ngày 15/12 bên dưới là lịch sử.
+
 Cập nhật **15/12/2026**. Chức năng C đã merge qua #23 vào main `94031499ac819df6ed1db31c3118a4b7bf63dafc`; No1 của A đã merge qua #24. PR #26 đồng bộ main sau #28, sửa DOM của component C và cập nhật fixture/hồ sơ; App/header của A giữ nguyên.
 
 ## Đường đi đã ghép
@@ -10,7 +12,7 @@ Cập nhật **15/12/2026**. Chức năng C đã merge qua #23 vào main `940314
 - API công trả 401/403: App xóa user/token phía client, bỏ bảng công, về form đăng nhập và báo lý do.
 - Admin/NV đổi hash không mount công HR; API kiểm tra quyền độc lập.
 
-Header/khung trang chủ của A ở **PR #28 đã merge** vào main `9403149`; phần C đã kiểm tra lại tương thích. Không ghép lại App.vue/header hoặc handleLogout cũ từ bản nháp #26. Sau khi #25/#27/#28 được ghép, kiểm tra lại cả ba màn HR trên main mới.
+Header/khung trang chủ của A ở **PR #28 đã merge** vào main `9403149`; phần C đã kiểm tra lại tương thích. Không ghép lại App.vue/header hoặc handleLogout cũ từ bản nháp #26. #25/#27/#28 đã ghép và ba màn HR đã được kiểm tra chung trên main ngày 16/12.
 
 ## Kiểm thử có thể chạy lại
 

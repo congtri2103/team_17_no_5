@@ -12,12 +12,14 @@ Nguồn: [assigne_list.md](de-bai/assigne_list.md), mục No5. Đây là bảng 
 
 Mỗi người phụ trách cả DB → PHP → Vue cho nhóm chức năng của mình. Điểm là khối lượng công việc, không phải điểm chấm bài.
 
+Cập nhật T2 ngày **16/12/2026**: No1/No7/No8/No11 đã merge, demo tự động trên main đạt. Xác nhận môi trường và demo từng máy vẫn theo #5/#19; xem [hồ sơ T2](checkpoint-t2.md).
+
 ## Chuẩn bị chung trong 1–2 buổi đầu
 
 - [x] Chốt A/B/C và người phụ trách phần chung trên Issues #1–#10.
 - [ ] Chạy bộ khung PHP/Vue trên từng máy.
-- [ ] Có SQL tạo bảng và dữ liệu mẫu dùng chung.
-- [ ] Thống nhất cách gọi API, trả lỗi và sử dụng session.
+- [x] Có SQL tạo bảng và dữ liệu mẫu dùng chung.
+- [x] Thống nhất cách gọi API, trả lỗi và sử dụng session.
 - [ ] Thống nhất token mời nhân viên giữa B (gửi email) và A (màn đặt mật khẩu), hạn 72 giờ.
 
 Phân công phần chung đã ghi ở Issues #1–#10. Mail/upload chỉ chốt người phụ trách trước, thực hiện theo mốc chức năng. Xem [bàn giao phần C](phan-c-t2.md); chuẩn bị code không thay thế review hoặc xác nhận chạy trên máy cả nhóm.
@@ -35,12 +37,12 @@ Không tạo file PHP rỗng để thay thế chức năng phân quyền hoặc 
 
 ## Bắt buộc cuối tuần 2
 
-- [ ] A — No1: đăng nhập/đăng xuất ba vai trò bằng tài khoản mẫu, kiểm tra quyền phía server và khung trang chủ.
-- [ ] B — No7: danh sách và thêm phòng ban.
-- [ ] B — No8: danh sách nhân viên cơ bản.
-- [ ] C — No11: HR xem được dữ liệu chấm công mẫu.
-- [ ] Chức năng đến hạn chạy từ Vue → PHP → DB; không thay bằng dữ liệu viết cứng trên giao diện.
-- [ ] Chuẩn bị mã nguồn, SQL mẫu, bảng phân công và demo.
+- [x] A — No1: đăng nhập/đăng xuất ba vai trò bằng tài khoản mẫu, kiểm tra quyền phía server và khung trang chủ.
+- [x] B — No7: danh sách và thêm phòng ban.
+- [x] B — No8: danh sách nhân viên cơ bản.
+- [x] C — No11: HR xem được dữ liệu chấm công mẫu.
+- [x] Chức năng đến hạn chạy từ Vue → PHP → DB; không thay bằng dữ liệu viết cứng trên giao diện.
+- [x] Chuẩn bị mã nguồn, SQL mẫu, bảng phân công và demo.
 
 ## Bắt buộc bổ sung cuối tuần 4
 

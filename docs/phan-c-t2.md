@@ -2,15 +2,15 @@
 
 Phụ trách: congtri2103. Review: phamducmanh-k69. Liên quan Issues #3, #4, #5, #7.
 
-## Trạng thái bàn giao ngày 15/12/2026
+## Trạng thái bàn giao ngày 16/12/2026
 
 | Phần C | Đã bàn giao | Còn phối hợp |
 |---|---|---|
 | #3 SQL công | Đã review/merge qua #11; issue đã đóng | Giữ SQL cùng hợp đồng A/B khi mốc sau thay đổi |
 | #4 SQL chung | Hai file tổng thật đã review/merge qua #21; cả ba có bằng chứng import | Môi trường đúng yêu cầu từng máy theo #5; không xác nhận thay A/B |
-| #5 bộ khung/môi trường | Vue, hướng dẫn và kiểm thử Vue → PHP → DB trên máy Trí | PHP/Node đúng yêu cầu và xác nhận từng máy còn mở |
+| #5 bộ khung/môi trường | Vue, hướng dẫn và kiểm thử Vue → PHP → DB trên máy Trí | Trí đã đạt PHP 8.6/Node 26 LTS trên runtime dự án; chờ báo cáo mới A/B |
 | #7 API client | Đã review/merge qua #11; issue đã đóng; 34 ca No1 thật đạt | Các nghiệp vụ sau tiếp tục dùng cùng client |
-| #18 No11 | Đã review/merge qua #23, HR xem công thật hai công ty | Hồ sơ/demo xem tài liệu No11 và checkpoint; bản main mới ghép A/B phải kiểm tra lại |
+| #18 No11 | Đã review/merge qua #23, HR xem công thật hai công ty | Hồ sơ/demo xem tài liệu No11 và checkpoint; main chung đã demo tự động ngày 16/12; xem hồ sơ T2 |
 
 Auth/mail do A, header/upload do B; A đã nối header vào khung qua #28. Không làm check-in/out, sửa công, nghỉ phép hoặc work_time.php T4 trong T2. Kết quả cũ trong các mục dưới là lịch sử thử nghiệm; [hồ sơ T2](checkpoint-t2.md) và [No11](phan-c-no11-t2.md) ghi trạng thái hiện tại.
 
@@ -163,5 +163,5 @@ Backtick identifier chỉ escape dấu backtick bằng cách viết đôi; backs
 - [x] Mạnh review và merge SQL tổng qua #21.
 - [x] Hiền có xác nhận Vue/PHP/DB trong #4/#5; phiên bản thực tế ghi rõ ở checkpoint.
 - [ ] Mạnh xác nhận đầy đủ Vue/PHP/DB trên máy mình; không tick thay bằng kết quả SQL/PHP.
-- [ ] Chạy lại trên PHP 8.6.x, Node 26.x theo phiên bản thầy yêu cầu.
+- [x] Trí chạy lại trên PHP 8.6.0/Node 26.14.0 LTS; không xác nhận thay môi trường A/B.
 - [x] A cấp auth/token chính thức qua #20/#24; C thử No1 thật và quyền HR/NV hai công ty. Không đồng nghĩa tất cả thành viên đã demo trên máy mình.
