@@ -1,8 +1,6 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { ApiError, apiRequest, setCsrfToken } from './services/api.js'
-import AppHeader from './components/AppHeader.vue'
-import { toHeaderUser } from './components/headerMenu.js'
 import AttendanceView from './views/AttendanceView.vue'
 
 const route = ref(window.location.hash)
@@ -21,7 +19,7 @@ const password = ref('')
 const errorMessage = ref('')
 const fieldErrors = ref({})
 
-// C chỉ ghép màn công với phiên của A; mất quyền thì không giữ dữ liệu/khung HR cũ.
+// Phiên/quyền bị thu hồi: bỏ bảng công và trở lại form đăng nhập của A.
 function onAttendanceAuthRequired(status) {
   currentUser.value = null
   setCsrfToken(null)
@@ -82,10 +80,32 @@ async function handleLogout() {
   errorMessage.value = ''
   try {
     await apiRequest('/app/controller/auth.php?action=logout', { method: 'POST' })
-  } finally {
     currentUser.value = null
     setCsrfToken(null)
     password.value = ''
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 401) {
+      currentUser.value = null
+      setCsrfToken(null)
+      password.value = ''
+      return
+    }
+    if (err instanceof ApiError && err.status === 403) {
+      try {
+        const data = await apiRequest('/app/controller/auth.php')
+        currentUser.value = data
+        setCsrfToken(data?.csrf_token ?? null)
+      } catch (syncErr) {
+        if (syncErr instanceof ApiError && syncErr.status === 401) {
+          currentUser.value = null
+          setCsrfToken(null)
+          password.value = ''
+          return
+        }
+      }
+    }
+    errorMessage.value = 'Đăng xuất chưa thành công, thử lại'
+  } finally {
     busy.value = false
   }
 }
@@ -96,13 +116,14 @@ onMounted(() => {
 </script>
 
 <template>
-  <AppHeader v-if="!checkingSession && currentUser" :user="toHeaderUser(currentUser)" @logout="handleLogout">
-    <template #start><a class="brand" href="#/">HRM · Nhóm 17</a></template>
-  </AppHeader>
   <nav v-if="!checkingSession && currentUser?.role === 'hr'" class="hr-nav" aria-label="Điều hướng HR">
     <a href="#/" :aria-current="!attendanceRoute ? 'page' : undefined">Trang chủ</a>
     <a href="#/hr/attendances" :aria-current="attendanceRoute ? 'page' : undefined">Bảng công</a>
+    <button v-if="attendanceRoute" type="button" :disabled="busy" @click="handleLogout">
+      {{ busy ? 'Đang xử lý…' : 'Đăng xuất' }}
+    </button>
   </nav>
+  <p v-if="!checkingSession && currentUser?.role === 'hr' && attendanceRoute && errorMessage" class="attendance-auth-error error" role="alert">{{ errorMessage }}</p>
   <AttendanceView
     v-if="!checkingSession && currentUser?.role === 'hr' && attendanceRoute"
     @auth-required="onAttendanceAuthRequired"
@@ -182,7 +203,12 @@ onMounted(() => {
             <span v-if="currentUser.company_name"> · {{ currentUser.company_name }} ({{ currentUser.company_code }})</span>
           </p>
         </div>
+        <button type="button" :disabled="busy" @click="handleLogout">
+          {{ busy ? 'Đang xử lý…' : 'Đăng xuất' }}
+        </button>
       </div>
+
+      <p v-if="errorMessage" class="error" role="alert">{{ errorMessage }}</p>
 
       <div v-if="currentUser.role === 'admin'" class="role-box">
         <h2>Khu vực Quản trị hệ thống</h2>
@@ -206,9 +232,53 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.brand { color: #17324d; font-weight: 700; text-decoration: none; }
-.hr-nav { display: flex; gap: 12px; max-width: 1200px; margin: 16px auto; padding: 0 24px; }
+.hr-nav { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; max-width: 1200px; margin: 16px auto; padding: 0 24px; }
 .hr-nav a { padding: 8px 12px; color: #17324d; border-radius: 6px; text-decoration: none; }
 .hr-nav a[aria-current='page'] { background: #176db3; color: #fff; }
-@media (max-width: 520px) { .hr-nav { padding: 0 16px; } }
+.attendance-auth-error { max-width: 1152px; margin: 16px auto; }
+@media (max-width: 520px) { .hr-nav { padding: 0 16px; } .attendance-auth-error { margin: 16px; } }
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field label {
+  font-weight: 600;
+  color: #17324d;
+}
+
+.field input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid #8fa8be;
+  border-radius: 6px;
+  font: inherit;
+}
+
+.home-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.role-box {
+  margin-top: 16px;
+  padding: 16px;
+  background: #f5f9fc;
+  border: 1px solid #d5e6f3;
+  border-radius: 8px;
+}
 </style>

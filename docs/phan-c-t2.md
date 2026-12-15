@@ -2,16 +2,17 @@
 
 Phụ trách: congtri2103. Review: phamducmanh-k69. Liên quan Issues #3, #4, #5, #7.
 
-## Phạm vi và việc đang chờ
+## Trạng thái bàn giao ngày 15/12/2026
 
-| Phần C | Đã chuẩn bị | Cần phối hợp tiếp |
+| Phần C | Đã bàn giao | Còn phối hợp |
 |---|---|---|
-| #3 công mẫu | Schema/seed, test fixture và SQL thật A/B đã ghép | Mạnh review bản tổng, từng thành viên kiểm tra |
-| #4 SQL chung | Công cụ ghép và hai file tổng thật từ SQL A/B/C đã có trên main | Review, cả ba import và xác nhận trên máy mình |
-| #5 môi trường | Vue, API mẫu có DB thật, hướng dẫn chạy | Mỗi thành viên xác nhận trên máy mình, đúng phiên bản thầy |
-| #7 API client | GET/POST/PUT/DELETE, cookie, lỗi, CSRF hook và tests | Token/endpoint auth thật từ #6 của A; thử quyền/đăng nhập thực |
+| #3 SQL công | Đã review/merge qua #11; issue đã đóng | Giữ SQL cùng hợp đồng A/B khi mốc sau thay đổi |
+| #4 SQL chung | Hai file tổng thật đã review/merge qua #21; cả ba có bằng chứng import | Môi trường đúng yêu cầu từng máy theo #5; không xác nhận thay A/B |
+| #5 bộ khung/môi trường | Vue, hướng dẫn và kiểm thử Vue → PHP → DB trên máy Trí | PHP/Node đúng yêu cầu và xác nhận từng máy còn mở |
+| #7 API client | Đã review/merge qua #11; issue đã đóng; 34 ca No1 thật đạt | Các nghiệp vụ sau tiếp tục dùng cùng client |
+| #18 No11 | Đã review/merge qua #23, HR xem công thật hai công ty | Hồ sơ/demo xem tài liệu No11 và checkpoint; bản main mới ghép A/B phải kiểm tra lại |
 
-Không nhận phần auth/mail của A hoặc header/upload của B. Chưa làm No11, check-in/out, sửa công, nghỉ phép, work_time.php hay nghiệp vụ mốc sau. Fixture kiểm thử được ghi rõ riêng, không phải bản SQL bàn giao của A/B.
+Auth/mail do A, header/upload do B; A nối header vào khung ở #28. Không làm check-in/out, sửa công, nghỉ phép hoặc work_time.php T4 trong T2. Kết quả cũ trong các mục dưới là lịch sử thử nghiệm; [hồ sơ T2](checkpoint-t2.md) và [No11](phan-c-no11-t2.md) ghi trạng thái hiện tại.
 
 ## Hợp đồng SQL A/B/C
 
@@ -84,7 +85,7 @@ await apiRequest('/app/controller/announcement.php', {
   method: 'POST', body: { title: 'Tiêu đề', content: 'Nội dung' },
 })
 
-// Sau này A cung cấp token thật từ endpoint auth:
+// Token thật do endpoint No1 của A trả sau đăng nhập/khôi phục phiên:
 setCsrfToken(tokenThatTuServer)
 // Đăng xuất hoặc session hết hạn:
 setCsrfToken(null)
@@ -99,7 +100,7 @@ setCsrfToken(null)
 
 Tên controller cho phép chữ thường, số, `_` và `-` (ví dụ `leave_v2.php`, `time-off.php`); vẫn chặn thư mục con, traversal và URL ngoài. Hủy request giữ nguyên lỗi/reason thực tế, kể cả hủy khi đang đọc response body, để không hiển thị nhầm thành lỗi mạng hoặc JSON.
 
-Hỗ trợ FormData chỉ là khả năng của client, không triển khai upload hoặc hồ sơ mốc sau. Endpoint auth chưa có, nên kiểm tra quyền thật còn phụ thuộc #6; các test 401/403 hiện dùng giả lập response để kiểm tra cách client báo lỗi.
+Hỗ trợ FormData chỉ là khả năng của client, không triển khai upload hoặc hồ sơ mốc sau. Endpoint auth chính thức đã có qua #24; bộ `attendance-login-http.mjs` kiểm tra cookie/CSRF và quyền bằng endpoint thật, không cấp phiên giả. Unit test client vẫn dùng response giả để kiểm tra từng nhánh lỗi.
 
 ## Kiểm thử có thể chạy lại
 
@@ -159,7 +160,8 @@ Backtick identifier chỉ escape dấu backtick bằng cách viết đôi; backs
 - [x] A/B cung cấp SQL thật, khóa/index ghép được qua PR #12 và #13.
 - [x] Ghép và import SQL thật trên DB kiểm thử trống, đối chiếu hash tài khoản và công mẫu; kết quả trong hướng dẫn SQL chung.
 - [x] Mạnh review phần chuẩn bị C trong PR #11, đã merge.
-- [ ] Mạnh review PR ghép SQL tổng mới trước khi merge.
-- [ ] Mạnh và Hiền tự chạy PHP/Vue/DB trên máy mình.
+- [x] Mạnh review và merge SQL tổng qua #21.
+- [x] Hiền có xác nhận Vue/PHP/DB trong #4/#5; phiên bản thực tế ghi rõ ở checkpoint.
+- [ ] Mạnh xác nhận đầy đủ Vue/PHP/DB trên máy mình; không tick thay bằng kết quả SQL/PHP.
 - [ ] Chạy lại trên PHP 8.6.x, Node 26.x theo phiên bản thầy yêu cầu.
-- [ ] A cấp token/auth thật và nhóm thử session/quyền HR/NV hai công ty.
+- [x] A cấp auth/token chính thức qua #20/#24; C thử No1 thật và quyền HR/NV hai công ty. Không đồng nghĩa tất cả thành viên đã demo trên máy mình.
