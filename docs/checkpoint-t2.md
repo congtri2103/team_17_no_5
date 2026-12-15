@@ -2,6 +2,14 @@
 
 Điều phối: Nguyễn Công Trí (`congtri2103`), Issue #19. Căn cứ [mốc T2 và phân công No5](de-bai/assigne_list.md). Bản theo dõi ngày **11/12/2026**, chưa phải xác nhận cả nhóm hoàn thành checkpoint.
 
+## Cập nhật phần A/C ngày 15/12/2026
+
+PR #24 đã được Hiền duyệt và merge (`bd345ce`). Nhánh PR #23 đã ghép main này, xử lý xung đột `App.vue` với nguyên logic phiên/đăng nhập/đăng xuất của A; HR có đường vào bảng công và callback 401/403 về đăng nhập. Mạnh đã duyệt phần C tại `5e686c3`; bản đồng bộ mới có bằng chứng kiểm thử bên dưới và trong [bàn giao No11](phan-c-no11-t2.md).
+
+Kiểm tra bản ghép: 12.060 API công / 1.088 dòng thật, 34 login/API thật, 56 ca giao diện App (có lỗi mạng/CSRF logout), 20 frontend, build và 34 SQL guard đều đạt. PHP 8.3.33/MariaDB 11.7.2/Node 24.18.0/Vue 3.5.47; chưa thay xác nhận đúng môi trường theo thầy. Phần B và các ô nghiệm thu toàn nhóm trong bản theo dõi 11/12 dưới đây chưa được xác nhận lại ở lần sửa xung đột này. PR #26 cần đồng bộ main mới trước khi ghép header.
+
+## Bản theo dõi tại ngày 11/12/2026
+
 ## Bản mã và phạm vi
 
 - Repo: https://github.com/congtri2103/team_17_no_5 ; nhánh chính: `main`.

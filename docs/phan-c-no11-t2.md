@@ -7,17 +7,17 @@ Phụ trách: congtri2103. Review: phamducmanh-k69. Căn cứ bảng No5 trong `
 - `final-api/app/model/attendance.php`: truy vấn dữ liệu đã lưu, JOIN nhân viên và scope công ty trong cả COUNT và SELECT, phân trang ổn định.
 - `final-api/app/controller/attendance.php`: GET dành riêng HR, dùng `require_hr()` của A, kiểm tra tháng/phân trang và trả JSON theo bộ khung thầy. Các request ghi trả 405.
 - `final-frontend/src/views/AttendanceView.vue`: xem theo tháng, mặc định tháng hiện tại; bảng mã/tên NV, ngày, giờ vào/ra, phút muộn/sớm/làm việc. Có phân trang, nhãn thiếu giờ ra, tải/rỗng/lỗi và thử lại. Dữ liệu đọc qua `api.js`, không viết cứng bản ghi trên giao diện.
-- `App.vue`: thêm điểm mở `#/hr/attendances` để chạy màn C; giữ màn kiểm tra kết nối hiện có ở đường dẫn mặc định. A nối đường đi từ trang chủ HR ở #15.
+- `App.vue`: giữ form/trang chủ và các hàm phiên/đăng nhập/đăng xuất đã duyệt của A; HR mở `#/hr/attendances` bằng điều hướng, quay về đăng nhập khi API công trả 401/403. Admin/NV không mount màn công khi sửa hash.
 
 Đây là bảng liệt kê bản ghi công, 20 bản ghi/trang. Chưa làm lưới nhân viên × ngày, phân trang theo nhân viên, bộ lọc phòng ban/từ khóa, tổng ngày công/nghỉ phép, sửa công, check-in/out, export CSV hay popup. Không viết lại 5 file PHP bộ khung, `auth.php` của A hoặc header của B.
 
 ## Phụ thuộc trước khi merge/nghiệm thu
 
 1. **PR #20 của A đã merge:** nhánh C đã cập nhật auth chính thức từ `main`, dùng hợp đồng `require_hr(true, $pdo)`, không còn cần bản sao helper để thử.
-2. **#14/#15 của A:** PR #24 đăng nhập/đăng xuất cần sửa theo review của Hiền. Sau khi phần A được duyệt và merge, ghép màn C vào trang chủ HR và thử toàn luồng trước khi merge/nghiệm thu PR #23. Phần code C có thể được Mạnh review độc lập bằng các bộ test hiện có; Ready for review không đồng nghĩa đã ghép xong No1. Màn C dùng cookie session do A cấp, không có endpoint đăng nhập riêng của C.
+2. **#14/#15 của A:** PR #24 đã được Hiền duyệt bản `05a9bba` và merge vào main `bd345ce`. Lần đồng bộ 15/12 giữ nguyên ba hàm restoreSession/handleLogin/handleLogout của A, thêm điều hướng HR và callback 401/403; đã kiểm tra luồng đăng nhập thật → bảng công. Màn C dùng cookie do A cấp, không có endpoint đăng nhập riêng.
 3. **#8/PR #22 của B đã merge:** header chính thức có trên `main` và nhánh C; A gắn vào khung trang chủ, không nhúng trùng trong màn C.
 
-Khi A gắn component vào trang chủ, import `AttendanceView` và xử lý `@auth-required` (401/403) để chuyển về luồng đăng nhập của A. Khi kiểm tra độc lập, component hiển thị lỗi quyền rõ ràng; mở URL bằng tài khoản Admin/NV hoặc chưa đăng nhập không lấy được dữ liệu.
+`App.vue` đã gắn `AttendanceView` và xử lý `@auth-required` (401/403) để chuyển về luồng đăng nhập của A. Khi kiểm tra độc lập, component hiển thị lỗi quyền rõ ràng; mở URL bằng tài khoản Admin/NV hoặc chưa đăng nhập không lấy được dữ liệu.
 
 ## API
 
@@ -104,3 +104,21 @@ Kết quả: **34 kiểm tra đạt** với API No1 ở commit `3ff30c4` (SHA256
 Cùng ngày, bộ test công với auth chính thức đạt **11.180 kiểm tra**, **1.008 dòng công**; frontend **17/17** và build đạt. Môi trường PHP 8.3.33, MariaDB 11.7.2, Node 24.18.0, Vue 3.5.47. Source A chỉ nằm trong bản sao test đã dọn, không nằm trong commit C. [Hồ sơ/checklist T2](checkpoint-t2.md) ghi phần đã bàn giao và phần cả nhóm còn chờ.
 
 PR #23 chuyển Ready for review để Mạnh review code C độc lập trong lúc A sửa #24. Giữ #18 mở: chưa merge/nghiệm thu trước khi A được duyệt, nối đường đi từ trang chủ HR và chạy demo thật. Không tự duyệt phần C thay Mạnh hoặc bỏ yêu cầu review A của Hiền.
+
+
+## Đồng bộ main sau PR #24 — 15/12/2026
+
+- Giải quyết xung đột duy nhất ở `App.vue`, giữ nguyên logic A đã được Hiền duyệt; không thay 5 file PHP bộ khung, helper auth, endpoint A hoặc SQL.
+- HR có điều hướng Trang chủ/Bảng công và đăng xuất ngay khi đang xem công. Admin/NV sửa hash vẫn ở khung trang chủ của vai trò mình; API tiếp tục chặn phía server.
+- Bản ghép đạt **12.060 kiểm tra API công / 1.088 dòng công**, **34 kiểm tra qua endpoint đăng nhập thật**, **56 kiểm tra App thật bằng Chrome**, **20 kiểm thử frontend**, build, PHP lint và **34 kiểm tra SQL guard/CLI**.
+- Ca Chrome dùng lại fixture PR #26, điều chỉnh theo nút đăng xuất hiện tại và thêm lỗi mạng/sai CSRF trên App thật: giữ phiên/bảng công, hiển thị lỗi, lấy lại token và thử lại thành công. Chỉ ca callback 403 giao diện và lỗi mạng được mô phỏng; vai trò/tenant, login/logout và 401 dùng PHP/DB thật.
+- Bộ kiểm thử giao diện nằm ở `final-frontend/tests/attendance-app.html` và `attendance-browser.mjs`. Chạy lại với DB test mới đã import SQL bằng lệnh dưới. Profile/server/webroot test được dọn tự động; không dùng dữ liệu phát triển.
+
+```sh
+HRM_TEST_PORT=33317 node final-api/tests/attendance-login-http.mjs \
+  --database=hrm17_c_attendance_test_merge23 \
+  --browser="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
+  --artifacts-dir=/private/tmp/hrm17-pr23-merge-ui
+```
+
+Môi trường lần này: PHP 8.3.33, MariaDB 11.7.2, Node 24.18.0, Vue 3.5.47; chưa chứng minh các phiên bản yêu cầu khác của thầy. PR #26 vẫn là bản nháp ghép header, phải đồng bộ main mới trước khi dùng; không dùng lại handleLogout cũ trong bản nháp đó. Kết quả này không thay nghiệm thu T2 toàn nhóm hoặc xác nhận phần B/môi trường.

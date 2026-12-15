@@ -5,7 +5,7 @@ import { cp, mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { createServer } from 'node:net'
 import { createApiClient, ApiError } from '../../final-frontend/src/services/api.js'
 
@@ -118,7 +118,12 @@ try {
   const client = browser()
   await rejects(client, auth+'?action=login', 401, { method:'POST', body:{ username:'hr1@company1.demo',password:'incorrect' } })
   await rejects(client, attendance, 401)
-  console.log(JSON.stringify({ checks, database, auth_controller_sha256:authDigest,
+  let ui
+  if (option('browser')) {
+    const {testAttendanceApp}=await import(pathToFileURL(join(root,'final-frontend/tests/attendance-browser.mjs')).href)
+    ui=await testAttendanceApp({phpBase:base,temporary,binary:option('browser'),artifacts:option('artifacts-dir')})
+  }
+  console.log(JSON.stringify({ checks, database, auth_controller_sha256:authDigest, ui,
     source:'Endpoint đăng nhập thật của A + api.js thật của C, không tạo session giả', php:process.env.HRM_TEST_PHP || 'php' }, null, 2))
 } catch (error) {
   error.message += '\nPHP log:\n' + logs
