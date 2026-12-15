@@ -73,7 +73,7 @@ Backend mặc định `http://127.0.0.1:8000`. Nếu cần đổi, copy `final-f
 
 Màn HR xem công mẫu T2 (Issue #18): [bàn giao No11](docs/phan-c-no11-t2.md), đường dẫn `/#/hr/attendances`. Auth và No1 đã có trên main qua #20/#24; #23 đã ghép đường đi và callback hết phiên. Khung/header của A đã merge qua #28; bản đồng bộ component/test C theo #26. API chỉ đọc công mẫu T2.
 
-Xem [docs/phan-c-t2.md](docs/phan-c-t2.md) để biết hợp đồng SQL với A/B, cách gọi `apiRequest`, kiểm thử và các việc chờ bàn giao. Chi tiết SQL của từng phần: [A](docs/phan-a-t2.md), [B](docs/phan-b-t2.md), [bản tổng A/B/C](docs/sql-chung-t2.md). Header Vue dùng chung: [docs/phan-b-header.md](docs/phan-b-header.md).
+Xem [docs/phan-c-t2.md](docs/phan-c-t2.md) để biết hợp đồng SQL với A/B, cách gọi `apiRequest`, kiểm thử và các việc chờ bàn giao. Chi tiết SQL của từng phần: [A](docs/phan-a-t2.md), [B](docs/phan-b-t2.md), [bản tổng A/B/C](docs/sql-chung-t2.md). Header Vue dùng chung: [docs/phan-b-header.md](docs/phan-b-header.md). Danh sách và thêm phòng ban (No7): [docs/phan-b-department.md](docs/phan-b-department.md).
 
 ```text
 team_17_no_5/
@@ -92,11 +92,14 @@ team_17_no_5/
 │   ├── schema.sql                 # Schema tổng B → A → C
 │   └── seed.sql                   # Dữ liệu mẫu tổng B → A → C
 ├── final-api/                     # Bộ khung của thầy giữ nguyên
-│   └── tests/                     # Fixture C chỉ để kiểm thử, không thay SQL A/B
+│   ├── app/controller/department.php   # API phòng ban (Issue #16)
+│   ├── app/model/department.php
+│   └── tests/                     # Fixture C chỉ để kiểm thử; test_department.php chạy trên SQL tổng
 ├── final-frontend/
 │   ├── src/services/api.js
 │   ├── src/components/AppHeader.vue   # Header dùng chung (Issue #8)
-│   ├── src/App.vue                # Form No1 + trang chủ + đường vào công T2
+│   ├── src/views/DepartmentView.vue   # Màn Phòng ban, mở bằng #/hr/departments (Issue #16)
+│   ├── src/App.vue                # Form No1 + trang chủ + đường vào công T2 và màn Phòng ban
 │   ├── tests/
 │   ├── package.json
 │   └── package-lock.json

@@ -9,6 +9,10 @@ test('phân luồng route theo 3 vai trò và chặn truy cập sai vai trò', (
   assert.equal(defaultHashForRole('employee'), '#/employee')
 
   assert.equal(isKnownHash('#/hr/attendances'), true)
+  assert.equal(isKnownHash('#/hr/departments'), true)
+  assert.equal(canAccessHash('hr', '#/hr/departments'), true)
+  assert.equal(canAccessHash('employee', '#/hr/departments'), false)
+  assert.equal(canAccessHash('admin', '#/hr/departments'), false)
   assert.equal(isKnownHash('#/abc'), false)
 
   assert.equal(canAccessHash('admin', '#/admin'), true)
