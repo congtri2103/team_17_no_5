@@ -29,7 +29,7 @@ Mã không có trong danh mục hiển thị "—". Kỹ năng lấy từ bảng
 
 ## Màn hình Vue
 
-`final-frontend/src/views/EmployeeView.vue`, mở bằng `http://127.0.0.1:5173/#/employees` sau khi HR đăng nhập (thanh điều hướng của khung HR hoặc liên kết "Mở màn Nhân viên" ở trang chủ HR). `App.vue` chỉ hiển thị màn này cho vai trò HR đã đăng nhập; khi API trả 401/403 (hết phiên, HR bị khóa) màn phát sự kiện `session-lost` để `App.vue` đưa về form đăng nhập kèm thông báo. Có ô từ khóa, chọn 10/20 dòng, phân trang, "Số nhân viên tìm thấy", STT nối tiếp qua trang; cột Mã, Họ và tên, Phòng ban, Chức danh, Cấp bậc, Kỹ năng, Hợp đồng, Ngày vào làm, Trạng thái; trạng thái đang tải, rỗng, lỗi có nút Thử lại. Bảng rộng hơn khung 860 px của trang nên cuộn ngang trong khung bảng. Chưa có cột Thao tác, link sang màn Sửa hay bộ lọc (T4).
+`final-frontend/src/views/EmployeeView.vue`, mở bằng `http://127.0.0.1:5173/#/hr/employees` sau khi HR đăng nhập (nút "Nhân viên" ở trang chủ HR hoặc thanh điều hướng trong màn HR). `App.vue` chỉ hiển thị màn này cho vai trò HR đã đăng nhập; khi API trả 401/403 (hết phiên, HR bị khóa) màn phát sự kiện `session-lost` để `App.vue` đưa về form đăng nhập kèm thông báo. Có ô từ khóa, chọn 10/20 dòng, phân trang, "Số nhân viên tìm thấy", STT nối tiếp qua trang; cột Mã, Họ và tên, Phòng ban, Chức danh, Cấp bậc, Kỹ năng, Hợp đồng, Ngày vào làm, Trạng thái; trạng thái đang tải, rỗng, lỗi có nút Thử lại. Bảng rộng hơn khung 860 px của trang nên cuộn ngang trong khung bảng. Chưa có cột Thao tác, link sang màn Sửa hay bộ lọc (T4).
 
 ## Kiểm thử
 
@@ -51,13 +51,13 @@ Kết quả trên máy B (PHP 8.2.12, MariaDB 10.4.32, Node 26.14.0, Vue 3.5.47)
 
 Chưa kiểm chứng trên PHP 8.6.x và MySQL 8 / MariaDB 10.6+ theo yêu cầu của thầy.
 
-## Tích hợp với đăng nhập (#24) và màn Phòng ban (#16)
+## Tích hợp với đăng nhập (#24), khung trang chủ (#28) và màn Phòng ban (#16)
 
-Nhánh này gộp `main` (đã có #24) và nhánh #25, dùng chung khung HR trong `App.vue`: thanh điều hướng "Trang chủ / Phòng ban / Nhân viên / Đăng xuất". Thử bằng đăng nhập thật từ form (Edge headless, CSRF và cookie thật, không dùng endpoint tạm):
+Màn Nhân viên nằm trong khung của A (`AppHeader`, `roleShell.js`) cùng Phòng ban và Bảng công: đường dẫn `#/hr/employees` thuộc nhóm `#/hr/*` nên chỉ HR vào được; Admin/Nhân viên mở thì thấy màn "Không có quyền truy cập (403)". Thanh "Về trang chủ HR / Phòng ban / Nhân viên / Bảng công" nằm trong màn; đăng xuất dùng menu header. Thử bằng đăng nhập thật từ form (Edge headless, CSRF và cookie thật):
 
-- Chưa đăng nhập mở `#/employees`: hiện form đăng nhập, không lộ dữ liệu; đăng nhập xong ở lại đúng màn.
-- HR công ty 1: 18 nhân viên, 10 dòng, NV0018 "Đã nghỉ việc" ở đầu danh sách; điều hướng qua lại Phòng ban và Nhân viên cùng một phiên; tải lại trang giữ phiên và màn.
+- Chưa đăng nhập mở `#/hr/employees`: hiện form đăng nhập, không lộ dữ liệu (đăng nhập xong vào trang chủ vai trò, theo luồng của A).
+- HR công ty 1: 18 nhân viên, 10 dòng, NV0018 "Đã nghỉ việc" ở đầu danh sách; chuyển qua lại Phòng ban/Nhân viên/Bảng công cùng một phiên; tải lại trang giữ phiên và màn.
 - HR bị khóa giữa chừng (đổi `users.status` trong DB rồi bấm Tìm kiếm): API trả 403, màn tự về form đăng nhập kèm thông báo.
-- HR công ty 2 thấy 18 nhân viên công ty 2; nhân viên mở `#/employees` chỉ thấy trang chủ Nhân viên và gọi thẳng API bị 403.
+- HR công ty 2 thấy 18 nhân viên công ty 2; Nhân viên/Admin mở `#/hr/employees` thấy màn 403 và gọi thẳng API bị 403.
 
 PR này xây trên #25: khi #25 được merge, phần trùng sẽ biến mất khỏi diff của PR này.

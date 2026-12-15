@@ -25,7 +25,7 @@ Cùng mã ở hai công ty được phép. Trùng mã do hai request gần như 
 
 ## Màn hình Vue
 
-`final-frontend/src/views/DepartmentView.vue`, mở bằng `http://127.0.0.1:5173/#/departments` sau khi HR đăng nhập (hoặc bấm "Mở màn Phòng ban" ở trang chủ HR). `App.vue` chỉ hiển thị màn này cho vai trò HR đã đăng nhập: chưa đăng nhập thì hiện form đăng nhập, Admin/nhân viên không thấy màn. Khi API trả 401/403 (hết phiên, HR bị khóa) màn phát sự kiện `session-lost` để `App.vue` đưa về form đăng nhập kèm thông báo. Có ô từ khóa, chọn 10/20 dòng, phân trang, "Số phòng ban tìm thấy", STT nối tiếp qua trang, trưởng phòng rỗng hiển thị "—". Form thêm hiển thị ngay trên trang (đặc tả ghi popup là nâng cao nên chưa làm), lỗi dưới từng ô, lưu xong đọc lại danh sách từ DB. Có trạng thái đang tải, rỗng, lỗi và nút Thử lại. Không có dữ liệu phòng ban viết cứng.
+`final-frontend/src/views/DepartmentView.vue`, mở bằng `http://127.0.0.1:5173/#/hr/departments` sau khi HR đăng nhập (hoặc bấm "Mở màn Phòng ban" ở trang chủ HR). `App.vue` chỉ hiển thị màn này cho vai trò HR đã đăng nhập: chưa đăng nhập thì hiện form đăng nhập, Admin/nhân viên không thấy màn. Khi API trả 401/403 (hết phiên, HR bị khóa) màn phát sự kiện `session-lost` để `App.vue` đưa về form đăng nhập kèm thông báo. Có ô từ khóa, chọn 10/20 dòng, phân trang, "Số phòng ban tìm thấy", STT nối tiếp qua trang, trưởng phòng rỗng hiển thị "—". Form thêm hiển thị ngay trên trang (đặc tả ghi popup là nâng cao nên chưa làm), lỗi dưới từng ô, lưu xong đọc lại danh sách từ DB. Có trạng thái đang tải, rỗng, lỗi và nút Thử lại. Không có dữ liệu phòng ban viết cứng.
 
 ## Kiểm thử
 
@@ -47,11 +47,12 @@ Kết quả trên máy B (PHP 8.2.12, MariaDB 10.4.32, Node 26.14.0, Vue 3.5.47)
 
 Chưa kiểm chứng trên PHP 8.6.x và MySQL 8 / MariaDB 10.6+ theo yêu cầu của thầy.
 
-## Tích hợp với đăng nhập (#24)
+## Tích hợp với đăng nhập (#24) và khung trang chủ (#28)
 
-Sau khi #24 vào `main`, `App.vue` giữ luồng đăng nhập của A và thêm màn Phòng ban bên trong khung HR đã đăng nhập: thanh điều hướng "Trang chủ / Phòng ban / Đăng xuất", liên kết "Mở màn Phòng ban" ở trang chủ HR. Thử bằng đăng nhập thật từ form (Chrome/Edge headless, CSRF và cookie thật, không dùng endpoint tạm):
+Màn Phòng ban nằm trong khung của A (`AppHeader`, `roleShell.js`): đường dẫn `#/hr/departments` thuộc nhóm `#/hr/*` nên chỉ HR vào được; Admin/Nhân viên mở thì thấy màn "Không có quyền truy cập (403)" của khung. Trang chủ HR có nút "Phòng ban"; trong màn có thanh "Về trang chủ HR / Phòng ban / Bảng công"; đăng xuất dùng menu header. Thử bằng đăng nhập thật từ form (Edge headless, CSRF và cookie thật):
 
-- Chưa đăng nhập mở `#/departments`: hiện form đăng nhập, không lộ dữ liệu; đăng nhập xong ở lại đúng màn.
+- Chưa đăng nhập mở `#/hr/departments`: hiện form đăng nhập, không lộ dữ liệu (đăng nhập xong vào trang chủ vai trò, theo luồng của A).
 - HR công ty 1 thêm phòng ban với CSRF thật, tải lại trang vẫn giữ phiên và màn; HR công ty 2 chỉ thấy phòng ban công ty 2.
 - HR bị khóa giữa chừng (đổi `users.status` trong DB rồi bấm Tìm kiếm): API trả 403, màn tự về form đăng nhập kèm thông báo "Phiên làm việc đã kết thúc hoặc tài khoản đã bị khóa…".
-- Nhân viên mở `#/departments` chỉ thấy trang chủ Nhân viên; Nhân viên và Admin gọi thẳng API đều 403.
+- Nhân viên/Admin mở `#/hr/departments` thấy màn 403 của khung và không tải dữ liệu; gọi thẳng API đều 403.
+

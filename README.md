@@ -97,9 +97,9 @@ team_17_no_5/
 ├── final-frontend/
 │   ├── src/services/api.js
 │   ├── src/components/AppHeader.vue   # Header dùng chung (Issue #8)
-│   ├── src/views/DepartmentView.vue   # Màn Phòng ban, mở bằng #/departments (Issue #16)
-│   ├── src/views/EmployeeView.vue     # Màn Nhân viên, mở bằng #/employees (Issue #17)
-│   ├── src/App.vue                # Đăng nhập/đăng xuất ba vai trò + khung HR (Phòng ban, Nhân viên)
+│   ├── src/views/DepartmentView.vue   # Màn Phòng ban, mở bằng #/hr/departments (Issue #16)
+│   ├── src/views/EmployeeView.vue     # Màn Nhân viên, mở bằng #/hr/employees (Issue #17)
+│   ├── src/App.vue                # Khung đăng nhập 3 vai trò (A) + màn HR: Phòng ban, Nhân viên, Bảng công
 │   ├── tests/
 │   ├── package.json
 │   └── package-lock.json
