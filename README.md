@@ -96,7 +96,7 @@ team_17_no_5/
 ├── final-frontend/
 │   ├── src/services/api.js
 │   ├── src/components/AppHeader.vue   # Header dùng chung (Issue #8)
-│   ├── src/views/DepartmentView.vue   # Màn Phòng ban, mở bằng #/departments (Issue #16)
+│   ├── src/views/DepartmentView.vue   # Màn Phòng ban, mở bằng #/hr/departments (Issue #16)
 │   ├── src/App.vue                # Màn kiểm tra kết nối + điểm mở màn Phòng ban
 │   ├── tests/
 │   ├── package.json

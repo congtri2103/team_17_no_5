@@ -80,6 +80,10 @@ function auth_login_session(array $authData): string
         default => throw new InvalidArgumentException('Vai trò session không hợp lệ.'),
     };
 
+    if (empty($authData['login_at'])) {
+        $authData['login_at'] = date('Y-m-d H:i');
+    }
+
     $_SESSION = [
         $sessionKey => $authData,
         'csrf_token' => bin2hex(random_bytes(32)),
@@ -247,6 +251,8 @@ function require_auth(?array $allowedRoles = null, bool $verifyCsrf = true, ?PDO
         throw new ApiException(403, 'Bạn không có quyền truy cập chức năng này.');
     }
 
+    $verified['avatar_url'] = null;
+    $verified['login_at'] = isset($sessionAuth['login_at']) ? (string) $sessionAuth['login_at'] : null;
     $verified['csrf_token'] = auth_csrf_token();
     return $verified;
 }
