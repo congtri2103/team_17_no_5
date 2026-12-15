@@ -1,6 +1,13 @@
 <script setup>
-import { onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { ApiError, apiRequest, setCsrfToken } from './services/api.js'
+import AttendanceView from './views/AttendanceView.vue'
+
+const route = ref(window.location.hash)
+const attendanceRoute = computed(() => route.value === '#/hr/attendances')
+const syncRoute = () => { route.value = window.location.hash }
+window.addEventListener('hashchange', syncRoute)
+onBeforeUnmount(() => window.removeEventListener('hashchange', syncRoute))
 
 const checkingSession = ref(true)
 const busy = ref(false)
@@ -11,6 +18,18 @@ const username = ref('')
 const password = ref('')
 const errorMessage = ref('')
 const fieldErrors = ref({})
+
+// Phiên/quyền bị thu hồi: bỏ bảng công và trở lại form đăng nhập của A.
+function onAttendanceAuthRequired(status) {
+  currentUser.value = null
+  setCsrfToken(null)
+  password.value = ''
+  fieldErrors.value = {}
+  errorMessage.value = status === 401
+    ? 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.'
+    : 'Tài khoản không còn quyền xem bảng công. Vui lòng đăng nhập lại.'
+  window.location.hash = '#/'
+}
 
 async function restoreSession() {
   checkingSession.value = true
@@ -97,7 +116,19 @@ onMounted(() => {
 </script>
 
 <template>
-  <main>
+  <nav v-if="!checkingSession && currentUser?.role === 'hr'" class="hr-nav" aria-label="Điều hướng HR">
+    <a href="#/" :aria-current="!attendanceRoute ? 'page' : undefined">Trang chủ</a>
+    <a href="#/hr/attendances" :aria-current="attendanceRoute ? 'page' : undefined">Bảng công</a>
+    <button v-if="attendanceRoute" type="button" :disabled="busy" @click="handleLogout">
+      {{ busy ? 'Đang xử lý…' : 'Đăng xuất' }}
+    </button>
+  </nav>
+  <p v-if="!checkingSession && currentUser?.role === 'hr' && attendanceRoute && errorMessage" class="attendance-auth-error error" role="alert">{{ errorMessage }}</p>
+  <AttendanceView
+    v-if="!checkingSession && currentUser?.role === 'hr' && attendanceRoute"
+    @auth-required="onAttendanceAuthRequired"
+  />
+  <main v-else>
     <p class="eyebrow">NHÓM 17 · ĐỀ NO5 HRM</p>
 
     <section v-if="checkingSession" class="panel">
@@ -155,6 +186,7 @@ onMounted(() => {
     </section>
 
     <section v-else class="panel" aria-labelledby="home-title">
+      <p v-if="attendanceRoute && currentUser.role !== 'hr'" class="error" role="alert">Bảng công chỉ dành cho HR. Bạn vẫn có thể sử dụng trang chủ của mình.</p>
       <div class="home-header">
         <div>
           <h1 id="home-title">
@@ -200,6 +232,12 @@ onMounted(() => {
 </template>
 
 <style scoped>
+.hr-nav { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; max-width: 1200px; margin: 16px auto; padding: 0 24px; }
+.hr-nav a { padding: 8px 12px; color: #17324d; border-radius: 6px; text-decoration: none; }
+.hr-nav a[aria-current='page'] { background: #176db3; color: #fff; }
+.attendance-auth-error { max-width: 1152px; margin: 16px auto; }
+@media (max-width: 520px) { .hr-nav { padding: 0 16px; } .attendance-auth-error { margin: 16px; } }
+
 .login-form {
   display: flex;
   flex-direction: column;
