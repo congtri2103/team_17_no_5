@@ -3,7 +3,8 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import AppHeader from './components/AppHeader.vue'
 import { toHeaderUser } from './components/headerMenu.js'
 import { ApiError, apiRequest, setCsrfToken } from './services/api.js'
-import { canAccessHash, defaultHashForRole } from './services/roleShell.js'
+import { canAccessHash, defaultHashForRole, isKnownHash } from './services/roleShell.js'
+import AttendanceView from './views/AttendanceView.vue'
 
 const route = ref(window.location.hash || '#/')
 const syncRoute = () => { route.value = window.location.hash || '#/' }
@@ -22,11 +23,24 @@ const errorMessage = ref('')
 const fieldErrors = ref({})
 
 const headerUser = computed(() => toHeaderUser(currentUser.value))
+const routeKnown = computed(() => isKnownHash(route.value))
 const routeAllowed = computed(() => !currentUser.value || canAccessHash(currentUser.value.role, route.value))
+const isHrAttendances = computed(() => currentUser.value?.role === 'hr' && route.value === '#/hr/attendances')
 
 function navigate(hash) {
   window.location.hash = hash
   route.value = hash
+}
+
+function onAttendanceAuthRequired(status) {
+  currentUser.value = null
+  setCsrfToken(null)
+  password.value = ''
+  fieldErrors.value = {}
+  errorMessage.value = status === 401
+    ? 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.'
+    : 'Tài khoản không còn quyền xem bảng công. Vui lòng đăng nhập lại.'
+  navigate('#/')
 }
 
 async function restoreSession() {
@@ -134,6 +148,8 @@ onMounted(() => {
   </AppHeader>
 
   <main>
+    <p v-if="errorMessage && currentUser" class="error global-error" role="alert">{{ errorMessage }}</p>
+
     <section v-if="checkingSession" class="panel">
       <p role="status">Đang kiểm tra phiên đăng nhập…</p>
     </section>
@@ -193,12 +209,27 @@ onMounted(() => {
       </form>
     </section>
 
+    <section v-else-if="!routeKnown" class="panel" role="alert">
+      <h1>Không tìm thấy trang (404)</h1>
+      <p class="error">Đường dẫn hiện tại không tồn tại.</p>
+      <button type="button" @click="navigate(defaultHashForRole(currentUser.role))">
+        Về trang chủ của tôi
+      </button>
+    </section>
+
     <section v-else-if="!routeAllowed" class="panel" role="alert">
       <h1>Không có quyền truy cập (403)</h1>
       <p class="error">Tài khoản hiện tại không có quyền mở đường dẫn này.</p>
       <button type="button" @click="navigate(defaultHashForRole(currentUser.role))">
         Về trang chủ của tôi
       </button>
+    </section>
+
+    <section v-else-if="isHrAttendances" class="panel">
+      <div class="subview-bar">
+        <button type="button" @click="navigate('#/hr')">← Về trang chủ HR</button>
+      </div>
+      <AttendanceView @auth-required="onAttendanceAuthRequired" />
     </section>
 
     <section v-else class="panel" aria-labelledby="home-title">
@@ -220,8 +251,6 @@ onMounted(() => {
         </div>
       </div>
 
-      <p v-if="errorMessage" class="error" role="alert">{{ errorMessage }}</p>
-
       <div v-if="currentUser.role === 'admin'" class="role-box">
         <h2>Khu vực Quản trị hệ thống</h2>
         <p>Tài khoản: <code>{{ currentUser.login_id }}</code></p>
@@ -231,7 +260,9 @@ onMounted(() => {
       <div v-else-if="currentUser.role === 'hr'" class="role-box">
         <h2>Khu vực Quản trị nhân sự (HR)</h2>
         <p>Email: <code>{{ currentUser.email }}</code></p>
-        <p>Phạm vi T2: Khung trang chủ HR (các màn Phòng ban, Nhân viên, Bảng công được nối sau khi ghép nhánh).</p>
+        <div class="hr-actions">
+          <a class="nav-link" href="#/hr/attendances">Xem bảng công mẫu</a>
+        </div>
       </div>
 
       <div v-else class="role-box">
@@ -244,6 +275,10 @@ onMounted(() => {
 </template>
 
 <style scoped>
+.global-error {
+  margin-bottom: 16px;
+}
+
 .login-form {
   display: flex;
   flex-direction: column;
@@ -286,5 +321,23 @@ onMounted(() => {
   background: #f5f9fc;
   border: 1px solid #d5e6f3;
   border-radius: 8px;
+}
+
+.hr-actions {
+  margin-top: 12px;
+}
+
+.nav-link {
+  display: inline-block;
+  padding: 8px 14px;
+  background: #17324d;
+  color: #fff;
+  text-decoration: none;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+.subview-bar {
+  margin-bottom: 16px;
 }
 </style>

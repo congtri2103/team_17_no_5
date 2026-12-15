@@ -136,3 +136,11 @@ Nếu cấu hình MySQL khác mặc định (`127.0.0.1:3306`, `root`, mật kh�
 - `auth.php` (`GET` và `POST ?action=login`) trả thêm `login_at` (định dạng `Y-m-d H:i` theo `Asia/Ho_Chi_Minh`, lưu trong session) và `avatar_url` (`null` ở T2) đúng hợp đồng `docs/phan-b-header.md`.
 - `App.vue` tích hợp `AppHeader.vue` qua `toHeaderUser(currentUser)`, điều hướng hash `#/admin`, `#/hr`, `#/employee`, chặn sai vai trò (`403`), xử lý đang tải / mất kết nối / hết phiên (`401`) và giữ nguyên `handleLogout` an toàn.
 - Kiểm thử `npm test` (`22/22` test đạt, gồm `role-shell.test.js`) và `npm run build` (Vite `8.4.1`) đạt trên Node `v26.14.0`.
+
+### Kiểm thử tay trên trình duyệt (Issue #15)
+
+1. **Truy cập sai vai trò (`403`)**: Đăng nhập bằng tài khoản Nhân viên (`nv0002@techviet.example.com`), đổi URL thành `#/hr` hoặc `#/admin` → hiện thông báo `Không có quyền truy cập (403)` và nút `Về trang chủ của tôi`.
+2. **Hash lạ (`404`)**: Đã đăng nhập, đổi URL thành `#/abc` → hiện `Không tìm thấy trang (404)` và nút quay về trang chủ đúng vai trò.
+3. **Hết phiên (`401`)**: Xóa cookie `PHPSESSID` trong DevTools rồi tải lại trang → tự động quay về form đăng nhập kèm thông báo hết phiên.
+4. **Đăng xuất lỗi mạng**: Bật Offline trong DevTools rồi bấm `Đăng xuất` ở `AppHeader` → giữ nguyên trang hiện tại và hiện `"Đăng xuất chưa thành công, thử lại"`.
+5. **Luồng HR xem công mẫu**: Đăng nhập `hr1@company1.demo` → bấm `Xem bảng công mẫu` (`#/hr/attendances`) → kiểm tra dữ liệu công và bấm `← Về trang chủ HR` hoặc `Đăng xuất`.

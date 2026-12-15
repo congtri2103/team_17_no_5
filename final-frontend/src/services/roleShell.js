@@ -4,8 +4,14 @@ export const ROLE_HOME_HASH = {
   employee: '#/employee',
 }
 
+export const KNOWN_HASHES = ['#/', '#/admin', '#/hr', '#/hr/attendances', '#/employee']
+
 export function defaultHashForRole(role) {
   return ROLE_HOME_HASH[role] || '#/'
+}
+
+export function isKnownHash(hash) {
+  return !hash || hash === '#' || KNOWN_HASHES.includes(hash)
 }
 
 export function requiredRoleForHash(hash) {

@@ -2,6 +2,8 @@
 
 [GitHub](https://github.com/congtri2103/team_17_no_5) · Nhánh chính `main`.
 
+[Hồ sơ và checklist T2](docs/checkpoint-t2.md): phần C đã chuẩn bị, bằng chứng kiểm thử, tài khoản/demo và các mục còn chờ A/B, review và môi trường.
+
 | Thành viên | Phần phụ trách | Người review |
 |---|---|---|
 | Phạm Đức Mạnh | A — Tài khoản và phân quyền | Hiencaothanhha (B) |
@@ -66,6 +68,8 @@ Mở **http://127.0.0.1:5173**, bấm **Kiểm tra PHP và database**. Thông b�
 Backend mặc định `http://127.0.0.1:8000`. Nếu cần đổi, copy `final-frontend/.env.example` thành `.env.local` rồi sửa `VITE_API_BASE_URL`, khởi động lại Vite. Dùng cùng hostname cho PHP/Vue để cookie hoạt động khi A nối đăng nhập. CORS gốc cho cổng Vue 5173, Vite dùng strictPort để không tự chuyển cổng.
 
 ## SQL phần C và tích hợp API
+
+Màn HR xem công mẫu T2 (Issue #18): [bàn giao No11](docs/phan-c-no11-t2.md), đường dẫn `/#/hr/attendances`. Auth và header đã có trên main; phần đăng nhập/trang chủ #14/#15 còn chờ review/tích hợp. API đọc dữ liệu thật trong phạm vi T2.
 
 Xem [docs/phan-c-t2.md](docs/phan-c-t2.md) để biết hợp đồng SQL với A/B, cách gọi `apiRequest`, kiểm thử và các việc chờ bàn giao. Chi tiết SQL của từng phần: [A](docs/phan-a-t2.md), [B](docs/phan-b-t2.md), [bản tổng A/B/C](docs/sql-chung-t2.md). Header Vue dùng chung: [docs/phan-b-header.md](docs/phan-b-header.md).
 

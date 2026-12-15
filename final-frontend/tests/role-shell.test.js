@@ -1,12 +1,15 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { displayName, menuHeading, menuItems, toHeaderUser } from '../src/components/headerMenu.js'
-import { canAccessHash, defaultHashForRole } from '../src/services/roleShell.js'
+import { canAccessHash, defaultHashForRole, isKnownHash } from '../src/services/roleShell.js'
 
 test('phân luồng route theo 3 vai trò và chặn truy cập sai vai trò', () => {
   assert.equal(defaultHashForRole('admin'), '#/admin')
   assert.equal(defaultHashForRole('hr'), '#/hr')
   assert.equal(defaultHashForRole('employee'), '#/employee')
+
+  assert.equal(isKnownHash('#/hr/attendances'), true)
+  assert.equal(isKnownHash('#/abc'), false)
 
   assert.equal(canAccessHash('admin', '#/admin'), true)
   assert.equal(canAccessHash('admin', '#/hr'), false)
