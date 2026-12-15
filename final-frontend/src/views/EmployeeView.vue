@@ -5,6 +5,8 @@ import {
   PER_PAGE_OPTIONS, dateText, labelText, pageWindow, rowNumber, skillsText, statusClass,
 } from './employeeList.js'
 
+const emit = defineEmits(['session-lost'])
+
 const ENDPOINT = '/app/controller/employee.php'
 
 const items = ref([])
@@ -34,6 +36,11 @@ async function loadList(page = 1) {
     pagination.value = data.pagination
   } catch (err) {
     if (seq !== requestSeq) return
+    // 401/403 = hết phiên, HR bị khóa hoặc sai quyền: báo cho khung ứng dụng đưa về đăng nhập.
+    if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
+      emit('session-lost')
+      return
+    }
     items.value = []
     loadError.value = err?.message || 'Không tải được danh sách nhân viên.'
   } finally {

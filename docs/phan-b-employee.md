@@ -29,7 +29,7 @@ Mã không có trong danh mục hiển thị "—". Kỹ năng lấy từ bảng
 
 ## Màn hình Vue
 
-`final-frontend/src/views/EmployeeView.vue`, mở bằng `http://127.0.0.1:5173/#/employees` (điểm mở trong `App.vue`; A gắn vào khung trang chủ HR ở Issue #15). Có ô từ khóa, chọn 10/20 dòng, phân trang, "Số nhân viên tìm thấy", STT nối tiếp qua trang; cột Mã, Họ và tên, Phòng ban, Chức danh, Cấp bậc, Kỹ năng, Hợp đồng, Ngày vào làm, Trạng thái; trạng thái đang tải, rỗng, lỗi có nút Thử lại. Bảng rộng hơn khung 860 px của trang nên cuộn ngang trong khung bảng. Chưa có cột Thao tác, link sang màn Sửa hay bộ lọc (T4).
+`final-frontend/src/views/EmployeeView.vue`, mở bằng `http://127.0.0.1:5173/#/employees` sau khi HR đăng nhập (thanh điều hướng của khung HR hoặc liên kết "Mở màn Nhân viên" ở trang chủ HR). `App.vue` chỉ hiển thị màn này cho vai trò HR đã đăng nhập; khi API trả 401/403 (hết phiên, HR bị khóa) màn phát sự kiện `session-lost` để `App.vue` đưa về form đăng nhập kèm thông báo. Có ô từ khóa, chọn 10/20 dòng, phân trang, "Số nhân viên tìm thấy", STT nối tiếp qua trang; cột Mã, Họ và tên, Phòng ban, Chức danh, Cấp bậc, Kỹ năng, Hợp đồng, Ngày vào làm, Trạng thái; trạng thái đang tải, rỗng, lỗi có nút Thử lại. Bảng rộng hơn khung 860 px của trang nên cuộn ngang trong khung bảng. Chưa có cột Thao tác, link sang màn Sửa hay bộ lọc (T4).
 
 ## Kiểm thử
 
@@ -47,6 +47,17 @@ npm test
 
 `test_employee.php` dùng schema và seed thật, tự bật `php -S` với `tests/employee_router.php` (router chỉ dùng cho test) và dọn dữ liệu tạm khi xong. Cần PHP có extension curl. Phủ: đối chiếu với SQL chung (mỗi công ty 18 nhân viên, 17 đang làm và 1 đã nghỉ việc, ID giảm dần, từng dòng khớp DB về mã, tên, phòng ban đúng công ty, ngày vào làm, nhãn danh mục, tổng số kỹ năng khớp `employee_skills`), NV0017 và NV0018, danh sách khóa trả về (không lộ cột nhạy cảm), email và mã trùng giữa hai công ty, tham số `company_id` giả, tìm kiếm, phân trang, method sai, Origin lạ, phân quyền (chưa đăng nhập, Admin, nhân viên, session sai công ty, HR bị khóa với session cũ, chưa kích hoạt), công ty chưa có nhân viên, nhân viên không có kỹ năng. Thử đảo logic (bỏ điều kiện công ty, thêm cột token, đổi nhãn, đổi thứ tự, cho phép `company_id`, bỏ kiểm tra vai trò HR) thì test báo lỗi.
 
-Kết quả trên máy B (PHP 8.2.12, MariaDB 10.4.32, Node 26.14.0, Vue 3.5.47): `test_employee.php` 285 kiểm tra đạt; `npm test` 23/23; `npm run build` đạt. Thử trong Edge (DevTools Protocol) với HR hai công ty: 18 nhân viên mỗi công ty, 2 trang rồi 20 dòng/trang, STT nối tiếp, tìm kiếm, trạng thái rỗng, nhãn và kỹ năng khớp DB, Admin/nhân viên bị chặn, chưa đăng nhập và PHP tắt hiện lỗi rõ ràng. Lúc thử trình duyệt, #24 (đăng nhập thật) chưa merge nên phiên HR được tạo bằng một endpoint tạm nằm ngoài repo; cần thử lại luồng đăng nhập thật sau khi #24 vào `main`.
+Kết quả trên máy B (PHP 8.2.12, MariaDB 10.4.32, Node 26.14.0, Vue 3.5.47): `test_employee.php` 285 kiểm tra đạt; `npm test` 23/23; `npm run build` đạt. Thử trong Edge (DevTools Protocol) với HR hai công ty: 18 nhân viên mỗi công ty, 2 trang rồi 20 dòng/trang, STT nối tiếp, tìm kiếm, trạng thái rỗng, nhãn và kỹ năng khớp DB, Admin/nhân viên bị chặn, chưa đăng nhập và PHP tắt hiện lỗi rõ ràng. Sau khi #24 vào `main`, luồng được thử lại với đăng nhập thật từ form (xem phần bên dưới).
 
 Chưa kiểm chứng trên PHP 8.6.x và MySQL 8 / MariaDB 10.6+ theo yêu cầu của thầy.
+
+## Tích hợp với đăng nhập (#24) và màn Phòng ban (#16)
+
+Nhánh này gộp `main` (đã có #24) và nhánh #25, dùng chung khung HR trong `App.vue`: thanh điều hướng "Trang chủ / Phòng ban / Nhân viên / Đăng xuất". Thử bằng đăng nhập thật từ form (Edge headless, CSRF và cookie thật, không dùng endpoint tạm):
+
+- Chưa đăng nhập mở `#/employees`: hiện form đăng nhập, không lộ dữ liệu; đăng nhập xong ở lại đúng màn.
+- HR công ty 1: 18 nhân viên, 10 dòng, NV0018 "Đã nghỉ việc" ở đầu danh sách; điều hướng qua lại Phòng ban và Nhân viên cùng một phiên; tải lại trang giữ phiên và màn.
+- HR bị khóa giữa chừng (đổi `users.status` trong DB rồi bấm Tìm kiếm): API trả 403, màn tự về form đăng nhập kèm thông báo.
+- HR công ty 2 thấy 18 nhân viên công ty 2; nhân viên mở `#/employees` chỉ thấy trang chủ Nhân viên và gọi thẳng API bị 403.
+
+PR này xây trên #25: khi #25 được merge, phần trùng sẽ biến mất khỏi diff của PR này.
