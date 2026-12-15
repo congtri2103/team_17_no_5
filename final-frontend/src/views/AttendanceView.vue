@@ -48,7 +48,7 @@ onBeforeUnmount(() => request?.abort())
 </script>
 
 <template>
-  <main class="attendance-view" aria-labelledby="attendance-title">
+  <section class="attendance-view" aria-labelledby="attendance-title">
     <h1 id="attendance-title">Bảng công</h1>
     <form class="month-form" @submit.prevent="load(1, monthInput)">
       <label for="attendance-month">Tháng</label>
@@ -89,7 +89,7 @@ onBeforeUnmount(() => request?.abort())
         </nav>
       </template>
     </section>
-  </main>
+  </section>
 </template>
 
 <style scoped>
