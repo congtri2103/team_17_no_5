@@ -61,10 +61,32 @@ async function handleLogout() {
   errorMessage.value = ''
   try {
     await apiRequest('/app/controller/auth.php?action=logout', { method: 'POST' })
-  } finally {
     currentUser.value = null
     setCsrfToken(null)
     password.value = ''
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 401) {
+      currentUser.value = null
+      setCsrfToken(null)
+      password.value = ''
+      return
+    }
+    if (err instanceof ApiError && err.status === 403) {
+      try {
+        const data = await apiRequest('/app/controller/auth.php')
+        currentUser.value = data
+        setCsrfToken(data?.csrf_token ?? null)
+      } catch (syncErr) {
+        if (syncErr instanceof ApiError && syncErr.status === 401) {
+          currentUser.value = null
+          setCsrfToken(null)
+          password.value = ''
+          return
+        }
+      }
+    }
+    errorMessage.value = 'Đăng xuất chưa thành công, thử lại'
+  } finally {
     busy.value = false
   }
 }
@@ -154,6 +176,8 @@ onMounted(() => {
         </button>
       </div>
 
+      <p v-if="errorMessage" class="error" role="alert">{{ errorMessage }}</p>
+
       <div v-if="currentUser.role === 'admin'" class="role-box">
         <h2>Khu vực Quản trị hệ thống</h2>
         <p>Tài khoản: <code>{{ currentUser.login_id }}</code></p>
@@ -174,3 +198,49 @@ onMounted(() => {
     </section>
   </main>
 </template>
+
+<style scoped>
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field label {
+  font-weight: 600;
+  color: #17324d;
+}
+
+.field input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid #8fa8be;
+  border-radius: 6px;
+  font: inherit;
+}
+
+.home-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.role-box {
+  margin-top: 16px;
+  padding: 16px;
+  background: #f5f9fc;
+  border: 1px solid #d5e6f3;
+  border-radius: 8px;
+}
+</style>

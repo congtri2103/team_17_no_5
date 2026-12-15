@@ -30,9 +30,10 @@ if ($action !== '' && $action !== 'login') {
 }
 
 $body = read_json_body();
-$companyCode = trim((string) ($body['company_code'] ?? ''));
+$companyCode = strtolower(trim((string) ($body['company_code'] ?? '')));
 $username = trim((string) ($body['username'] ?? ''));
 $password = (string) ($body['password'] ?? '');
+$dummyHash = '$2y$10$abcdefghijklmnopqrstuvABCDEFGHIJKLMNOPQRSTUVWXYZ01234';
 
 $errors = [];
 if ($username === '') {
@@ -66,15 +67,20 @@ if ($companyCode !== '') {
         || (int) $row['status'] !== 1
         || $row['password'] === null
         || (int) $row['hr_status'] !== 1
-        || !auth_verify_password($password, (string) $row['password'])
     ) {
+        auth_verify_password($password, $dummyHash);
+        throw new ApiException(401, 'Mã công ty, email hoặc mật khẩu không đúng.');
+    }
+
+    if (!auth_verify_password($password, (string) $row['password'])) {
         throw new ApiException(401, 'Mã công ty, email hoặc mật khẩu không đúng.');
     }
 
     $update = $pdo->prepare(
-        'UPDATE employees SET last_login = NOW() WHERE id = :id AND company_id = :company_id'
+        'UPDATE employees SET last_login = :last_login WHERE id = :id AND company_id = :company_id'
     );
     $update->execute([
+        'last_login' => date('Y-m-d H:i:s'),
         'id' => (int) $row['id'],
         'company_id' => (int) $row['company_id'],
     ]);
@@ -108,8 +114,11 @@ if ($userRow) {
         throw new ApiException(403, 'Tài khoản HR đã bị khóa.');
     }
 
-    $update = $pdo->prepare('UPDATE users SET last_login = NOW() WHERE id = :id');
-    $update->execute(['id' => (int) $userRow['id']]);
+    $update = $pdo->prepare('UPDATE users SET last_login = :last_login WHERE id = :id');
+    $update->execute([
+        'last_login' => date('Y-m-d H:i:s'),
+        'id' => (int) $userRow['id'],
+    ]);
 
     auth_login_session([
         'role' => 'hr',
@@ -128,7 +137,11 @@ $stmtAdmin = $pdo->prepare(
 $stmtAdmin->execute(['login_id' => $username]);
 $adminRow = $stmtAdmin->fetch();
 
-if (!$adminRow || !auth_verify_password($password, (string) $adminRow['password'])) {
+if (!$adminRow) {
+    auth_verify_password($password, $dummyHash);
+    throw new ApiException(401, 'Tài khoản hoặc mật khẩu không đúng.');
+}
+if (!auth_verify_password($password, (string) $adminRow['password'])) {
     throw new ApiException(401, 'Tài khoản hoặc mật khẩu không đúng.');
 }
 if ((int) $adminRow['actived_flag'] !== 1) {
