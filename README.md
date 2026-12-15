@@ -2,7 +2,9 @@
 
 [GitHub](https://github.com/congtri2103/team_17_no_5) · Nhánh chính `main`.
 
-[Hồ sơ và checklist T2](docs/checkpoint-t2.md): phần C đã chuẩn bị, bằng chứng kiểm thử, tài khoản/demo và các mục còn chờ A/B, review và môi trường.
+[Hồ sơ và checklist T2](docs/checkpoint-t2.md): phần C đã merge qua #23, bằng chứng kiểm thử, tài khoản/demo và các mục chung còn chờ A/B/môi trường.
+
+[Bàn giao tích hợp C T2](docs/phan-c-integration-t2.md): No1 #24 và công mẫu #23 đã merge. Khung/header #28 của A đã merge; PR #26 chốt tích hợp component C, test và hồ sơ trên khung mới.
 
 | Thành viên | Phần phụ trách | Người review |
 |---|---|---|
@@ -10,14 +12,14 @@
 | Cao Ngọc Thanh Hiền | B — Tổ chức và hồ sơ nhân sự | congtri2103 (C) |
 | Nguyễn Công Trí | C — Chấm công và nghỉ phép | phamducmanh-k69 (A) |
 
-## Phạm vi bản chuẩn bị của C
+## Phần C trong hai tuần đầu
 
 - [#3](https://github.com/congtri2103/team_17_no_5/issues/3): schema công và seed lấy nhân viên/cấu hình công ty từ DB.
-- [#4](https://github.com/congtri2103/team_17_no_5/issues/4): đã ghép SQL thật A/B/C, có kiểm tra import và tài khoản mẫu; chờ review và xác nhận từng máy.
+- [#4](https://github.com/congtri2103/team_17_no_5/issues/4): SQL thật A/B/C đã review/merge qua #21, có kiểm tra import và tài khoản mẫu; còn xác nhận môi trường từng máy theo #5.
 - [#5](https://github.com/congtri2103/team_17_no_5/issues/5): Vue chạy được, hướng dẫn môi trường và luồng Vue → PHP mẫu → MySQL.
-- [#7](https://github.com/congtri2103/team_17_no_5/issues/7): lớp gọi API với cookie, JSON/FormData, lỗi validation và chỗ nối CSRF của A.
+- [#7](https://github.com/congtri2103/team_17_no_5/issues/7): API client đã review/merge qua #11; cookie/CSRF đã kiểm tra qua No1 thật của A.
 
-Giữ nguyên 5 file PHP bộ khung của thầy. Chưa triển khai API đăng nhập/quyền của A, header/upload của B, màn xem công No11 hoặc nghiệp vụ T4/T5. Bản cũ `feature/shared-foundation` local là nháp rộng hơn phạm vi, không được ghép nguyên vào phần C này.
+No11 HR xem công mẫu đã merge qua [PR #23](https://github.com/congtri2103/team_17_no_5/pull/23), dùng đăng nhập/phân quyền chính thức của A. Giữ nguyên 5 file PHP bộ khung của thầy. Header/khung ba vai trò #28 của A đã merge; phần C không làm thêm check-in/out, sửa công, nghỉ phép hoặc nghiệp vụ T4/T5. Nhánh cũ `feature/shared-foundation` là bản nháp rộng hơn phạm vi, không ghép nguyên vào T2.
 
 ## Chạy dự án trên máy từng thành viên
 
@@ -42,7 +44,7 @@ mysql -u root -p final_course < database/smoke/announcements.sql
 
 `schema.sql` và `seed.sql` là bản tổng thật B → A → C. Chỉ chạy chuỗi lệnh trên khi tạo DB phát triển mới/trống; nếu đã có DB, chọn tên mới và chỉnh cấu hình local tương ứng. Không import lại hoặc xóa DB cũ. `announcements.sql` thêm bảng cho API mẫu của giảng viên, độc lập dữ liệu HRM.
 
-Xem [hướng dẫn SQL chung T2](docs/sql-chung-t2.md) để biết tài khoản demo, ID, tháng công, cách ghép lại SQL và xác nhận trên từng máy. Mật khẩu mẫu có trong DB; màn đăng nhập còn do A thực hiện theo T2.
+Xem [hướng dẫn SQL chung T2](docs/sql-chung-t2.md) để biết tài khoản demo, ID, tháng công, cách ghép lại SQL và xác nhận trên từng máy. Tài khoản mẫu để đăng nhập No1 của A và demo C có trong [hồ sơ T2](docs/checkpoint-t2.md#tài-khoản-demo).
 
 Cấu hình MySQL mẫu của thầy trong `final-api/app/common/db.php`: `127.0.0.1:3306`, DB `final_course`, user `root`, password rỗng. Nếu máy khác, chỉ điều chỉnh giá trị cấu hình trên máy mình, giữ nguyên logic bộ khung và không commit credential thật.
 
@@ -63,13 +65,13 @@ npm ci
 npm run dev
 ```
 
-Mở **http://127.0.0.1:5173**, bấm **Kiểm tra PHP và database**. Thông báo hiển thị phải được đọc từ DB qua PHP, không có bản ghi nghiệp vụ viết cứng trong Vue.
+Mở **http://127.0.0.1:5173**, đăng nhập HR TechViet bằng `hr1@company1.demo` / `HrDemo@123`, để trống Mã công ty. Chọn **Bảng công** để đọc dữ liệu thật qua Vue → PHP → DB. HR NovaSoft dùng `hr2@company2.demo` / `Hr2Demo@123`; chỉ thấy công ty mình. Nút kiểm tra kết nối của bản khung cũ đã được thay bằng form No1.
 
-Backend mặc định `http://127.0.0.1:8000`. Nếu cần đổi, copy `final-frontend/.env.example` thành `.env.local` rồi sửa `VITE_API_BASE_URL`, khởi động lại Vite. Dùng cùng hostname cho PHP/Vue để cookie hoạt động khi A nối đăng nhập. CORS gốc cho cổng Vue 5173, Vite dùng strictPort để không tự chuyển cổng.
+Backend mặc định `http://127.0.0.1:8000`. Nếu cần đổi, copy `final-frontend/.env.example` thành `.env.local` rồi sửa `VITE_API_BASE_URL`, khởi động lại Vite. Dùng cùng hostname cho PHP/Vue để cookie phiên hoạt động. CORS gốc cho cổng Vue 5173, Vite dùng strictPort để không tự chuyển cổng.
 
 ## SQL phần C và tích hợp API
 
-Màn HR xem công mẫu T2 (Issue #18): [bàn giao No11](docs/phan-c-no11-t2.md), đường dẫn `/#/hr/attendances`. Auth và header đã có trên main; phần đăng nhập/trang chủ #14/#15 còn chờ review/tích hợp. API đọc dữ liệu thật trong phạm vi T2.
+Màn HR xem công mẫu T2 (Issue #18): [bàn giao No11](docs/phan-c-no11-t2.md), đường dẫn `/#/hr/attendances`. Auth và No1 đã có trên main qua #20/#24; #23 đã ghép đường đi và callback hết phiên. Khung/header của A đã merge qua #28; bản đồng bộ component/test C theo #26. API chỉ đọc công mẫu T2.
 
 Xem [docs/phan-c-t2.md](docs/phan-c-t2.md) để biết hợp đồng SQL với A/B, cách gọi `apiRequest`, kiểm thử và các việc chờ bàn giao. Chi tiết SQL của từng phần: [A](docs/phan-a-t2.md), [B](docs/phan-b-t2.md), [bản tổng A/B/C](docs/sql-chung-t2.md). Header Vue dùng chung: [docs/phan-b-header.md](docs/phan-b-header.md). Danh sách và thêm phòng ban (No7): [docs/phan-b-department.md](docs/phan-b-department.md).
 
@@ -97,7 +99,7 @@ team_17_no_5/
 │   ├── src/services/api.js
 │   ├── src/components/AppHeader.vue   # Header dùng chung (Issue #8)
 │   ├── src/views/DepartmentView.vue   # Màn Phòng ban, mở bằng #/hr/departments (Issue #16)
-│   ├── src/App.vue                # Màn kiểm tra kết nối + điểm mở màn Phòng ban
+│   ├── src/App.vue                # Form No1 + trang chủ + đường vào công T2 và màn Phòng ban
 │   ├── tests/
 │   ├── package.json
 │   └── package-lock.json
@@ -125,7 +127,7 @@ npm run test:php
 
 Test HTTP chỉ tạo/sửa/xóa bản ghi announcement của chính test. Không chạy lên DB thật.
 
-Kiểm thử riêng SQL C dùng fixture trong DB trống tên bắt đầu `hrm17_c_test`; kiểm tra bản tổng thật dùng DB mới tên bắt đầu `hrm17_integrated_test`. Xem hướng dẫn tương ứng. Chưa đóng Issues chỉ vì có code: còn review của Mạnh và xác nhận chạy trên máy cả ba.
+Kiểm thử riêng SQL C dùng fixture trong DB trống tên bắt đầu `hrm17_c_test`; kiểm tra bản tổng thật dùng DB mới tên bắt đầu `hrm17_integrated_test`. Xem hướng dẫn tương ứng. Review/merge và bằng chứng phần C xem [checklist T2](docs/checkpoint-t2.md). Các xác nhận môi trường từng máy và demo chung A/B/C vẫn theo #4/#5/#19.
 
 ## Tài liệu gốc
 
@@ -134,4 +136,4 @@ Kiểm thử riêng SQL C dùng fixture trong DB trống tên bắt đầu `hrm1
 - [HTML tham khảo giao diện](docs/de-bai/No5_quan_ly_nhan_su_hrm.html).
 - [Bảng phân công nhóm](docs/phan-cong.md).
 
-T2 chỉ hoàn thành các phần ghi T2; T4/T5 triển khai sau theo bảng thầy. Mọi PR phần C do Mạnh/A review, chưa tự merge vào `main`.
+T2 chỉ hoàn thành các phần ghi T2; T4/T5 triển khai sau theo bảng thầy. Phần C do Mạnh/A review; các bản đã merge và bản hồ sơ đang chờ review được ghi rõ trong checklist T2.
