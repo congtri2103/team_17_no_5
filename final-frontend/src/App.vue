@@ -6,6 +6,7 @@ import { ApiError, apiRequest, setCsrfToken } from './services/api.js'
 import { canAccessHash, defaultHashForRole, isKnownHash } from './services/roleShell.js'
 import AttendanceView from './views/AttendanceView.vue'
 import DepartmentView from './views/DepartmentView.vue'
+import EmployeeView from './views/EmployeeView.vue'
 
 const route = ref(window.location.hash || '#/')
 const syncRoute = () => { route.value = window.location.hash || '#/' }
@@ -28,6 +29,7 @@ const routeKnown = computed(() => isKnownHash(route.value))
 const routeAllowed = computed(() => !currentUser.value || canAccessHash(currentUser.value.role, route.value))
 const isHrAttendances = computed(() => currentUser.value?.role === 'hr' && route.value === '#/hr/attendances')
 const isHrDepartments = computed(() => currentUser.value?.role === 'hr' && route.value === '#/hr/departments')
+const isHrEmployees = computed(() => currentUser.value?.role === 'hr' && route.value === '#/hr/employees')
 
 function navigate(hash) {
   window.location.hash = hash
@@ -237,14 +239,16 @@ onMounted(() => {
       </button>
     </section>
 
-    <section v-else-if="isHrAttendances || isHrDepartments" class="panel">
+    <section v-else-if="isHrAttendances || isHrDepartments || isHrEmployees" class="panel">
       <nav class="subview-bar" aria-label="Điều hướng HR">
         <button type="button" @click="navigate('#/hr')">← Về trang chủ HR</button>
         <a href="#/hr/departments" :aria-current="isHrDepartments ? 'page' : undefined">Phòng ban</a>
+        <a href="#/hr/employees" :aria-current="isHrEmployees ? 'page' : undefined">Nhân viên</a>
         <a href="#/hr/attendances" :aria-current="isHrAttendances ? 'page' : undefined">Bảng công</a>
       </nav>
       <AttendanceView v-if="isHrAttendances" @auth-required="onAttendanceAuthRequired" />
-      <DepartmentView v-else @session-lost="onViewSessionLost" />
+      <DepartmentView v-else-if="isHrDepartments" @session-lost="onViewSessionLost" />
+      <EmployeeView v-else @session-lost="onViewSessionLost" />
     </section>
 
     <section v-else class="panel" aria-labelledby="home-title">
@@ -277,6 +281,7 @@ onMounted(() => {
         <p>Email: <code>{{ currentUser.email }}</code></p>
         <div class="hr-actions">
           <a class="nav-link" href="#/hr/departments">Phòng ban</a>
+          <a class="nav-link" href="#/hr/employees">Nhân viên</a>
           <a class="nav-link" href="#/hr/attendances">Xem bảng công mẫu</a>
         </div>
       </div>
