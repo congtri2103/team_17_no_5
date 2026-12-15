@@ -21,11 +21,11 @@ Kiểm tra dữ liệu (lỗi 422, `errors` theo từng trường, thông báo t
 | `manager_id` | không bắt buộc (`null` hoặc rỗng = chưa chọn); nếu có phải là nhân viên `status = 1` cùng công ty | Trưởng phòng không hợp lệ. |
 | `description` | không bắt buộc; tối đa 500 ký tự; rỗng lưu `NULL` | Không nhập quá 500 ký tự. |
 
-Cùng mã ở hai công ty được phép. Trùng mã do hai request đồng thời được DB chặn bằng `UNIQUE (company_id, code)` (MySQL 1062) và vẫn trả lỗi theo trường `code`.
+Cùng mã ở hai công ty được phép. Trùng mã do hai request gần như đồng thời được DB chặn bằng `UNIQUE (company_id, code)` (MySQL 1062) và vẫn trả lỗi theo trường `code`. Test mô phỏng tranh chấp này bằng hai kết nối DB riêng (`php -S` xử lý từng request một nên không chạy song song thật).
 
 ## Màn hình Vue
 
-`final-frontend/src/views/DepartmentView.vue`, mở bằng `http://127.0.0.1:5173/#/departments` (điểm mở trong `App.vue`; A gắn vào khung trang chủ HR ở Issue #15). Có ô từ khóa, chọn 10/20 dòng, phân trang, "Số phòng ban tìm thấy", STT nối tiếp qua trang, trưởng phòng rỗng hiển thị "—". Form thêm hiển thị ngay trên trang (đặc tả ghi popup là nâng cao nên chưa làm), lỗi dưới từng ô, lưu xong đọc lại danh sách từ DB. Có trạng thái đang tải, rỗng, lỗi và nút Thử lại. Không có dữ liệu phòng ban viết cứng.
+`final-frontend/src/views/DepartmentView.vue`, mở bằng `http://127.0.0.1:5173/#/departments` sau khi HR đăng nhập (hoặc bấm "Mở màn Phòng ban" ở trang chủ HR). `App.vue` chỉ hiển thị màn này cho vai trò HR đã đăng nhập: chưa đăng nhập thì hiện form đăng nhập, Admin/nhân viên không thấy màn. Khi API trả 401/403 (hết phiên, HR bị khóa) màn phát sự kiện `session-lost` để `App.vue` đưa về form đăng nhập kèm thông báo. Có ô từ khóa, chọn 10/20 dòng, phân trang, "Số phòng ban tìm thấy", STT nối tiếp qua trang, trưởng phòng rỗng hiển thị "—". Form thêm hiển thị ngay trên trang (đặc tả ghi popup là nâng cao nên chưa làm), lỗi dưới từng ô, lưu xong đọc lại danh sách từ DB. Có trạng thái đang tải, rỗng, lỗi và nút Thử lại. Không có dữ liệu phòng ban viết cứng.
 
 ## Kiểm thử
 
@@ -41,8 +41,17 @@ cd ../final-frontend
 npm test
 ```
 
-`test_department.php` dùng schema và seed thật, tự bật `php -S` với `tests/department_router.php` (router chỉ dùng cho test, từ chối nếu không có `HRM_TEST_DB`) và dọn dữ liệu tạm khi xong. Cần PHP có extension curl. Phủ: lọc theo công ty, sắp xếp, tìm kiếm và ký tự `%` `_`, phân trang, danh sách trưởng phòng, mọi điều kiện validate (kể cả kiểu dữ liệu sai và độ dài đa byte), trưởng phòng khác công ty/đã nghỉ việc, `company_id` và `id` giả từ client, cùng mã ở hai công ty, công ty chưa có nhân viên, thêm đồng thời cùng mã, phân quyền (chưa đăng nhập, admin, nhân viên, session sai công ty, HR bị khóa), CSRF, Origin lạ, method và định dạng sai.
+`test_department.php` dùng schema và seed thật, tự bật `php -S` với `tests/department_router.php` (router chỉ dùng cho test, từ chối nếu không có `HRM_TEST_DB`) và dọn dữ liệu tạm khi xong. Cần PHP có extension curl. Phủ: lọc theo công ty, sắp xếp, tìm kiếm và ký tự `%` `_`, phân trang, danh sách trưởng phòng, mọi điều kiện validate (kể cả kiểu dữ liệu sai và độ dài đa byte), trưởng phòng khác công ty/đã nghỉ việc, `company_id` và `id` giả từ client, cùng mã ở hai công ty, công ty chưa có nhân viên, gửi dồn và tranh chấp hai kết nối cùng mã, phân quyền (chưa đăng nhập, admin, nhân viên, session sai công ty, HR bị khóa), CSRF, Origin lạ, method và định dạng sai.
 
-Kết quả trên máy B (PHP 8.2.12, MariaDB 10.4.32, Node 26.14.0, Vue 3.5.47): `test_department.php` 131 kiểm tra đạt; `npm test` 24/24; `npm run build` đạt. Thử trong Edge (DevTools Protocol) với HR hai công ty: danh sách, tìm kiếm, trạng thái rỗng, lỗi từng ô, thêm hợp lệ có trưởng phòng, phân trang (STT nối tiếp), cùng mã `HR` ở công ty 2, Admin/nhân viên bị chặn, chưa đăng nhập và PHP tắt hiện lỗi rõ ràng. Lúc thử trình duyệt, #24 (đăng nhập thật) chưa merge nên phiên HR được tạo bằng một endpoint tạm nằm ngoài repo; cần thử lại luồng đăng nhập thật sau khi #24 vào `main`.
+Kết quả trên máy B (PHP 8.2.12, MariaDB 10.4.32, Node 26.14.0, Vue 3.5.47): `test_department.php` 131 kiểm tra đạt; `npm test` 24/24; `npm run build` đạt. Thử trong Edge (DevTools Protocol) với HR hai công ty: danh sách, tìm kiếm, trạng thái rỗng, lỗi từng ô, thêm hợp lệ có trưởng phòng, phân trang (STT nối tiếp), cùng mã `HR` ở công ty 2, Admin/nhân viên bị chặn, chưa đăng nhập và PHP tắt hiện lỗi rõ ràng. Sau khi #24 vào `main`, luồng được thử lại với đăng nhập thật từ form (xem phần Tích hợp với đăng nhập bên dưới).
 
 Chưa kiểm chứng trên PHP 8.6.x và MySQL 8 / MariaDB 10.6+ theo yêu cầu của thầy.
+
+## Tích hợp với đăng nhập (#24)
+
+Sau khi #24 vào `main`, `App.vue` giữ luồng đăng nhập của A và thêm màn Phòng ban bên trong khung HR đã đăng nhập: thanh điều hướng "Trang chủ / Phòng ban / Đăng xuất", liên kết "Mở màn Phòng ban" ở trang chủ HR. Thử bằng đăng nhập thật từ form (Chrome/Edge headless, CSRF và cookie thật, không dùng endpoint tạm):
+
+- Chưa đăng nhập mở `#/departments`: hiện form đăng nhập, không lộ dữ liệu; đăng nhập xong ở lại đúng màn.
+- HR công ty 1 thêm phòng ban với CSRF thật, tải lại trang vẫn giữ phiên và màn; HR công ty 2 chỉ thấy phòng ban công ty 2.
+- HR bị khóa giữa chừng (đổi `users.status` trong DB rồi bấm Tìm kiếm): API trả 403, màn tự về form đăng nhập kèm thông báo "Phiên làm việc đã kết thúc hoặc tài khoản đã bị khóa…".
+- Nhân viên mở `#/departments` chỉ thấy trang chủ Nhân viên; Nhân viên và Admin gọi thẳng API đều 403.

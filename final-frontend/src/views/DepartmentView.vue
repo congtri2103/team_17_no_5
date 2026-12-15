@@ -5,7 +5,18 @@ import {
   PER_PAGE_OPTIONS, emptyForm, managerOptionLabel, managerText, pageWindow, rowNumber, splitErrors, toPayload,
 } from './departmentForm.js'
 
+const emit = defineEmits(['session-lost'])
+
 const ENDPOINT = '/app/controller/department.php'
+
+// 401/403 = hết phiên, HR bị khóa hoặc sai quyền: báo cho khung ứng dụng đưa về đăng nhập.
+function sessionLost(err) {
+  if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
+    emit('session-lost')
+    return true
+  }
+  return false
+}
 
 const items = ref([])
 const pagination = ref({ page: 1, per_page: PER_PAGE_OPTIONS[0], total: 0, total_pages: 1 })
@@ -43,6 +54,7 @@ async function loadList(page = 1) {
     pagination.value = data.pagination
   } catch (err) {
     if (seq !== requestSeq) return
+    if (sessionLost(err)) return
     items.value = []
     loadError.value = err?.message || 'Không tải được danh sách phòng ban.'
   } finally {
@@ -56,6 +68,7 @@ async function loadManagers() {
     const data = await apiRequest(ENDPOINT, { query: { resource: 'managers' } })
     managers.value = Array.isArray(data?.items) ? data.items : []
   } catch (err) {
+    if (sessionLost(err)) return
     managers.value = []
     managersError.value = err?.message || 'Không tải được danh sách nhân viên.'
   }
@@ -96,6 +109,7 @@ async function save() {
     appliedKeyword.value = ''
     await loadList(1)
   } catch (err) {
+    if (sessionLost(err)) return
     if (err instanceof ApiError && err.status === 422) {
       const { byField, general } = splitErrors(err.errors)
       fieldErrors.value = byField

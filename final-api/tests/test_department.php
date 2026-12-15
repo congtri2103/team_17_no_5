@@ -250,7 +250,8 @@ try {
     check($r[0] === 201 && $r[1]['data']['manager_id'] === null && $r[1]['data']['employee_count'] === 0, 'Thêm được khi chưa có nhân viên');
     expectError($hr3->call('POST', $D, ['code' => 'SECOND', 'name' => 'X', 'manager_id' => 101]), 'manager_id', 'Trưởng phòng không hợp lệ.', 'Công ty trống không chọn được NV công ty khác');
 
-    // 12. Thêm đồng thời cùng mã: chỉ một request thành công (DB UNIQUE là chốt cuối)
+    // 12a. Gửi dồn 6 request cùng mã (php -S xử lý tuần tự nên đây KHÔNG chứng minh chạy song song):
+    //      chỉ một request thành công, còn lại báo lỗi trùng mã.
     $mh = curl_multi_init(); $handles = [];
     $csrf = hr($base, 1, 1);
     for ($i = 0; $i < 6; $i++) {
@@ -263,8 +264,23 @@ try {
     }
     do { curl_multi_exec($mh, $running); curl_multi_select($mh); } while ($running > 0);
     $statuses = array_map(fn($ch) => curl_getinfo($ch, CURLINFO_RESPONSE_CODE), $handles);
-    check(count(array_filter($statuses, fn($s) => $s === 201)) === 1 && count(array_filter($statuses, fn($s) => $s === 422)) === 5, 'Đồng thời: đúng 1 thành công, còn lại 422: ' . implode(',', $statuses));
+    check(count(array_filter($statuses, fn($s) => $s === 201)) === 1 && count(array_filter($statuses, fn($s) => $s === 422)) === 5, 'Gửi dồn: đúng 1 thành công, còn lại 422: ' . implode(',', $statuses));
     check((int) $pdo->query("SELECT COUNT(*) FROM departments WHERE code='RACE'")->fetchColumn() === 1, 'Chỉ một bản ghi RACE');
+
+    // 12b. Tranh chấp thật bằng hai kết nối DB: cả hai cùng kiểm tra "chưa có mã" rồi mới INSERT.
+    //      INSERT thứ nhất thành công; INSERT thứ hai bị UNIQUE (company_id, code) chặn, model trả null.
+    require_once __DIR__ . '/../app/model/department.php';
+    $newPdo = fn() => new PDO("mysql:host=$host;port=$dbPort;dbname=$dbName;charset=utf8mb4",
+        getenv('HRM_TEST_USER') ?: 'root', getenv('HRM_TEST_PASSWORD') ?: '',
+        [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
+    $m1 = new DepartmentModel($newPdo());
+    $m2 = new DepartmentModel($newPdo());
+    check(!$m1->codeExists(1, 'RACE2') && !$m2->codeExists(1, 'RACE2'), 'Hai kết nối cùng thấy chưa có mã RACE2');
+    $row = ['code' => 'RACE2', 'name' => 'Tranh chấp', 'manager_id' => null, 'description' => null];
+    check($m1->create(1, $row) !== null, 'INSERT thứ nhất thành công');
+    check($m2->create(1, $row) === null, 'INSERT thứ hai bị UNIQUE chặn, model trả null');
+    check((int) $pdo->query("SELECT COUNT(*) FROM departments WHERE code='RACE2' AND company_id=1")->fetchColumn() === 1, 'Chỉ một bản ghi RACE2');
+    check($m2->create(2, $row) !== null, 'Cùng mã ở công ty khác vẫn tạo được');
 
     // 13. Phản hồi không lộ cột nhạy cảm
     $item = $hr1->call('GET', $D)[1]['data']['items'][0];
