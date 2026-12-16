@@ -7,8 +7,8 @@ Phụ trách: congtri2103. Review: phamducmanh-k69. Liên quan Issues #3, #4, #5
 | Phần C | Đã bàn giao | Còn phối hợp |
 |---|---|---|
 | #3 SQL công | Đã review/merge qua #11; issue đã đóng | Giữ SQL cùng hợp đồng A/B khi mốc sau thay đổi |
-| #4 SQL chung | Hai file tổng thật đã review/merge qua #21; cả ba có bằng chứng import | Môi trường đúng yêu cầu từng máy theo #5; không xác nhận thay A/B |
-| #5 bộ khung/môi trường | Vue, hướng dẫn và kiểm thử Vue → PHP → DB trên máy Trí | Trí đã đạt PHP 8.6/Node 26 LTS trên runtime dự án; chờ báo cáo mới A/B |
+| #4 SQL chung | Hai file tổng thật đã review/merge qua #21; cả ba có bằng chứng import | Cả ba đã xác nhận; nguồn trong [biên bản T2](chot-t2.md) |
+| #5 bộ khung/môi trường | Vue, hướng dẫn và kiểm thử Vue → PHP → DB trên máy Trí | Cả ba đạt PHP 8.6/Node 26 LTS, có import/demo riêng; [biên bản](chot-t2.md) |
 | #7 API client | Đã review/merge qua #11; issue đã đóng; 34 ca No1 thật đạt | Các nghiệp vụ sau tiếp tục dùng cùng client |
 | #18 No11 | Đã review/merge qua #23, HR xem công thật hai công ty | Hồ sơ/demo xem tài liệu No11 và checkpoint; main chung đã demo tự động ngày 16/12; xem hồ sơ T2 |
 
@@ -162,6 +162,6 @@ Backtick identifier chỉ escape dấu backtick bằng cách viết đôi; backs
 - [x] Mạnh review phần chuẩn bị C trong PR #11, đã merge.
 - [x] Mạnh review và merge SQL tổng qua #21.
 - [x] Hiền có xác nhận Vue/PHP/DB trong #4/#5; phiên bản thực tế ghi rõ ở checkpoint.
-- [ ] Mạnh xác nhận đầy đủ Vue/PHP/DB trên máy mình; không tick thay bằng kết quả SQL/PHP.
+- [x] Mạnh đã xác nhận Vue/PHP/DB và demo lại toàn T2 trên main sau nâng PHP 8.6; [bằng chứng](chot-t2.md).
 - [x] Trí chạy lại trên PHP 8.6.0/Node 26.14.0 LTS; không xác nhận thay môi trường A/B.
 - [x] A cấp auth/token chính thức qua #20/#24; C thử No1 thật và quyền HR/NV hai công ty. Không đồng nghĩa tất cả thành viên đã demo trên máy mình.

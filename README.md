@@ -12,12 +12,12 @@
 | Cao Ngọc Thanh Hiền | B — Tổ chức và hồ sơ nhân sự | congtri2103 (C) |
 | Nguyễn Công Trí | C — Chấm công và nghỉ phép | phamducmanh-k69 (A) |
 
-Ngày 16/12, bản main đã được kiểm chứng bằng **PHP 8.6.0, Node 26.14.0 LTS, Vue 3.5.47, MariaDB 11.7.2** trên runtime dự án của Trí. Các xác nhận mới của Mạnh/Hiền còn chờ, không suy ra từ kết quả máy Trí.
+Ngày 16/12, **hồ sơ T2 đã chốt**: main bàn giao `71ecb46`, cả ba đã có xác nhận môi trường/import/demo. Trí dùng PHP 8.6.0/Node 26.14.0 LTS/Vue 3.5.47/MariaDB 11.7.2; Mạnh dùng MySQL 8.0.43, Hiền dùng MariaDB 11.4.5 cùng PHP 8.6.0. [Biên bản và lưu ý kiểm thử](docs/chot-t2.md) giữ nguồn của từng máy và các hạn chế còn tồn tại.
 
 ## Phần C trong hai tuần đầu
 
 - [#3](https://github.com/congtri2103/team_17_no_5/issues/3): schema công và seed lấy nhân viên/cấu hình công ty từ DB.
-- [#4](https://github.com/congtri2103/team_17_no_5/issues/4): SQL thật A/B/C đã review/merge qua #21, có kiểm tra import và tài khoản mẫu; còn xác nhận môi trường từng máy theo #5.
+- [#4](https://github.com/congtri2103/team_17_no_5/issues/4): SQL thật A/B/C đã review/merge qua #21, có kiểm tra import và tài khoản mẫu; cả ba đã xác nhận tại #4/#5/#19.
 - [#5](https://github.com/congtri2103/team_17_no_5/issues/5): Vue chạy được, hướng dẫn môi trường và luồng Vue → PHP mẫu → MySQL.
 - [#7](https://github.com/congtri2103/team_17_no_5/issues/7): API client đã review/merge qua #11; cookie/CSRF đã kiểm tra qua No1 thật của A.
 
@@ -131,7 +131,7 @@ npm run test:php
 
 Test HTTP chỉ tạo/sửa/xóa bản ghi announcement của chính test. Không chạy lên DB thật.
 
-Kiểm thử riêng SQL C dùng fixture trong DB trống tên bắt đầu `hrm17_c_test`; kiểm tra bản tổng thật dùng DB mới tên bắt đầu `hrm17_integrated_test`. Xem hướng dẫn tương ứng. Review/merge và bằng chứng phần C xem [checklist T2](docs/checkpoint-t2.md). Các xác nhận môi trường từng máy và demo chung A/B/C vẫn theo #4/#5/#19.
+Kiểm thử riêng SQL C dùng fixture trong DB trống tên bắt đầu `hrm17_c_test`; kiểm tra bản tổng thật dùng DB mới tên bắt đầu `hrm17_integrated_test`. Xem hướng dẫn tương ứng. Review/merge và bằng chứng phần C xem [checklist T2](docs/checkpoint-t2.md). Xác nhận môi trường/demo của cả ba và việc chốt #4/#5/#19 được tổng hợp tại [biên bản T2](docs/chot-t2.md).
 
 ## Tài liệu gốc
 

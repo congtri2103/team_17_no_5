@@ -2,7 +2,7 @@
 
 Cập nhật **16/12/2026**. Điều phối: Nguyễn Công Trí (`congtri2103`), Issue #19. Yêu cầu gốc: [assigne_list.md](de-bai/assigne_list.md), mốc T2 và bảng No5.
 
-**Code của cả ba phần A/B/C đã review và merge đầy đủ.** Bản sản phẩm đối chiếu là `main` tại **f30990a78960d2171a22ead6638319206d839ae2**. Demo tự động toàn luồng trên máy Trí đã đạt bằng đúng bộ phiên bản yêu cầu. Chưa tự xác nhận môi trường/demo trên máy Mạnh hoặc Hiền; hai xác nhận đó vẫn cần để chốt toàn bộ checkpoint.
+**Đã chốt hồ sơ checkpoint T2 theo phạm vi yêu cầu.** Bản bàn giao `main` tại **71ecb4624b2a14a9450dcbb43154cd963833a363** đã merge PR #29; source sản phẩm trùng `f30990a` được kiểm thử. Cả ba đã xác nhận môi trường/import/demo, Mạnh đã chạy lại demo sau nâng PHP 8.6. Xem [biên bản chốt và lưu ý còn lại](chot-t2.md). Đây là trạng thái hoàn thành công việc/hồ sơ, không xác nhận thầy đã nhận hoặc chấm bài.
 
 ## Trạng thái chức năng T2
 
@@ -19,13 +19,13 @@ Vòng review: **A review C, B review A, C review B**. SQL chung đã merge qua #
 
 | Mục thầy yêu cầu T2 | Đường dẫn / bằng chứng | Trạng thái |
 |---|---|---|
-| Mã nguồn PHP/Vue đã ghép | `final-api/`, `final-frontend/`, main `f30990a` | Có |
+| Mã nguồn PHP/Vue đã ghép | `final-api/`, `final-frontend/`, main bàn giao `71ecb46` | Có |
 | SQL tạo bảng + dữ liệu mẫu | `database/schema.sql`, `database/seed.sql`, [hướng dẫn](sql-chung-t2.md) | Có; import DB test mới đạt |
 | Bảng phân công | [phan-cong.md](phan-cong.md), Issues/PR theo A/B/C | Có |
 | Hướng dẫn cài/chạy và tài khoản | [README](../README.md), bảng dưới | Có |
-| Demo các chức năng T2 | [demo-t2.md](demo-t2.md) | 80 ca App tự động đạt trên máy Trí; chờ nhóm xác nhận để nộp |
+| Demo các chức năng T2 | [demo-t2.md](demo-t2.md) | Trí đạt 80 ca; Mạnh/Hiền đã xác nhận demo riêng, xem [biên bản](chot-t2.md) |
 | Kết quả kiểm thử | [ket-qua-kiem-thu-t2.md](ket-qua-kiem-thu-t2.md), [JSON](evidence/t2-main-results.json) | Có |
-| Xác nhận môi trường từng máy | [xac-nhan-moi-truong-t2.md](xac-nhan-moi-truong-t2.md), Issue #5 | Trí đạt; chờ báo cáo mới Mạnh/Hiền |
+| Xác nhận môi trường từng máy | [xac-nhan-moi-truong-t2.md](xac-nhan-moi-truong-t2.md), Issue #5 | Cả ba đạt; có nguồn xác nhận trong [biên bản](chot-t2.md) |
 
 Không thêm báo cáo cuối kỳ T5 hoặc nghiệp vụ T4/T5 vào phần nộp T2. Ngày nộp theo thông báo thầy, không tự đặt hạn ngày lịch ở đây.
 
@@ -63,14 +63,14 @@ Demo tự động đăng nhập thật, thêm/validate/trùng mã phòng ban r�
 
 Kết quả C ngày 15/12 (12.060 API, 1.088 dòng, 67 ca UI bổ sung) là lịch sử. Số dòng tăng theo ngày tạo seed; không coi khác số dòng là lỗi. Không suy ra đã thử Firefox/Safari/trình đọc màn hình hoặc máy A/B từ kết quả này.
 
-## Việc cần xác nhận trước khi tuyên bố xong toàn bộ T2
+## Checklist chốt T2
 
 - [x] Code No1/No7/No8/No11 đã review và merge.
 - [x] SQL mẫu, bảng phân công, tài khoản và hướng dẫn đã có.
 - [x] Bản main chung đã được kiểm tra tự động toàn luồng.
 - [x] Máy Trí có báo cáo phiên bản đúng yêu cầu và kết quả chạy thật.
-- [ ] Mạnh gửi xác nhận môi trường/import/demo trên máy mình theo mẫu Issue #5.
-- [ ] Hiền gửi báo cáo môi trường mới đạt yêu cầu, import/demo trên máy mình.
-- [ ] Cả nhóm xác nhận bản demo dùng nộp và lỗi còn lại (nếu có) tại #19.
+- [x] Mạnh xác nhận môi trường đạt, import và demo lại trên PHP 8.6: [phiên bản](https://github.com/congtri2103/team_17_no_5/issues/5#issuecomment-7746069099), [demo](https://github.com/congtri2103/team_17_no_5/issues/19#issuecomment-7766711611).
+- [x] Hiền xác nhận PHP 8.6/MariaDB 11.4.5, import và demo: [báo cáo](https://github.com/congtri2103/team_17_no_5/issues/5#issuecomment-7763808561).
+- [x] Nhóm trưởng chốt bản demo theo bằng chứng cả ba; [lưu ý kiểm thử của Hiền](chot-t2.md#lưu-ý-kiểm-thử-còn-tồn-tại) được ghi rõ để chốt #19.
 
-#4/#5/#19 tiếp tục theo dõi các xác nhận cá nhân/nhóm còn thiếu. Không giữ ô chức năng chưa hoàn thành chỉ vì trạng thái cũ chưa được cập nhật; cũng không tick thay kết quả trên máy thành viên khác. Bản bổ sung script kiểm tra môi trường, hai dòng sửa test và hồ sơ này cần review trước khi ghép.
+#4/#5/#19 được chốt dựa trên xác nhận của thành viên và [biên bản T2](chot-t2.md). PR #29 đã được Mạnh Approve và merge; các bản xác nhận PHP/DB cũ vẫn giữ làm lịch sử. Test auth CLI có cảnh báo và frontend từng chập chờn theo báo cáo Hiền; đã ghi nhận, chưa sửa nguyên nhân. Các nghiệp vụ T4/T5 giữ nguyên mốc.

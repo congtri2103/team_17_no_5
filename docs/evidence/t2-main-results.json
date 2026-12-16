@@ -53,9 +53,32 @@
     }
   },
   "scope": "No1, No7, No8, No11 T2; khong them T4/T5",
-  "pending": [
-    "Xac nhan moi truong va demo tren may Manh",
-    "Xac nhan moi truong va demo tren may Hien",
-    "Cac thanh vien xac nhan ban demo de nop"
-  ]
+  "pending": [],
+  "handoff": {
+    "status": "T2_WORK_AND_HANDOFF_COMPLETE",
+    "date_local": "2026-12-16",
+    "delivery_main_commit": "71ecb4624b2a14a9450dcbb43154cd963833a363",
+    "record": "../chot-t2.md",
+    "members": {
+      "congtri2103": {
+        "environment": "t2-environment-congtri2103.json",
+        "demo": "ui-main results above"
+      },
+      "phamducmanh-k69": {
+        "environment": "https://github.com/congtri2103/team_17_no_5/issues/5#issuecomment-7746069099",
+        "import": "https://github.com/congtri2103/team_17_no_5/issues/4#issuecomment-7745061865",
+        "demo_after_php_upgrade": "https://github.com/congtri2103/team_17_no_5/issues/19#issuecomment-7766711611"
+      },
+      "Hiencaothanhha": {
+        "environment_import_and_demo": "https://github.com/congtri2103/team_17_no_5/issues/5#issuecomment-7763808561"
+      }
+    },
+    "known_test_limitations": [
+      "Hien reports auth CLI session warnings with php.ini-development on PHP 8.6; reported 27/27 with display_errors/log_errors disabled, root cause not fixed; real endpoints passed.",
+      "Hien reports an intermittent initial frontend failure (6/35); 12 reruns 35/35; cause not established.",
+      "No Firefox/Safari/screen-reader confirmation."
+    ],
+    "original_results_unchanged": true,
+    "teacher_submission_or_acceptance_confirmed": false
+  }
 }

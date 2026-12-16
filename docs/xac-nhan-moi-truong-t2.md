@@ -59,7 +59,7 @@ Không gửi mật khẩu DB/SMTP. Tài khoản demo của đề đã có trong 
 | Thành viên | Phiên bản đúng yêu cầu | Chạy chức năng | Xác nhận cuối |
 |---|---|---|---|
 | Trí | Đạt trên runtime dự án 16/12, có JSON | Đã chạy demo tự động toàn T2 trên source main | Đã ghi bằng chứng trong hồ sơ/#5 |
-| Mạnh | Chờ báo cáo mới | Có code/review và bằng chứng SQL/PHP cũ; cần xác nhận trên máy riêng | Chờ thành viên |
-| Hiền | Báo cáo cũ: PHP 8.2.12/MariaDB 10.4.32 chưa đạt; Node/Vue đạt | Có kết quả chức năng cũ; chờ báo cáo môi trường mới | Chờ thành viên |
+| Mạnh | PHP 8.6.0 / Node 26.14.0 LTS / Vue 3.5.47 / MySQL 8.0.43; versions_pass=true | Đã import; đã demo lại toàn T2 trên main sau nâng PHP | [Phiên bản](https://github.com/congtri2103/team_17_no_5/issues/5#issuecomment-7746069099) · [Demo](https://github.com/congtri2103/team_17_no_5/issues/19#issuecomment-7766711611) |
+| Hiền | PHP 8.6.0 / Node 26.14.0 LTS / Vue 3.5.47 / MariaDB 11.4.5; versions_pass=true | Import DB mới, No1/No7/No8/No11 và quyền/tách công ty đạt | [Báo cáo đầy đủ](https://github.com/congtri2103/team_17_no_5/issues/5#issuecomment-7763808561) |
 
-Giữ Issue #5 mở đến khi có xác nhận thật của cả ba. PHP 8.6 được phát hành theo [trang PHP chính thức](https://www.php.net/releases/8.6/en.php); Node portable dùng [phân phối chính thức 26.14.0](https://nodejs.org/dist/v26.14.0/) và được đối chiếu `SHASUMS256.txt` khi chuẩn bị trên máy Trí.
+Cả ba đã có xác nhận thật; chốt Issue #5 theo [biên bản](chot-t2.md). Báo cáo cũ được giữ làm lịch sử, lưu ý kiểm thử của Hiền được ghi riêng. PHP 8.6 được phát hành theo [trang PHP chính thức](https://www.php.net/releases/8.6/en.php); Node portable dùng [phân phối chính thức 26.14.0](https://nodejs.org/dist/v26.14.0/) và được đối chiếu `SHASUMS256.txt` khi chuẩn bị trên máy Trí.

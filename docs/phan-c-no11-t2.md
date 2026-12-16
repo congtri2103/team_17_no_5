@@ -1,6 +1,6 @@
 # C — HR xem công mẫu T2 (No11, Issue #18)
 
-**Cập nhật 16/12:** #23/#24/#25/#26/#27/#28 đã merge; main `f30990a` đã kiểm chứng bằng PHP 8.6.0/Node 26.14.0 LTS/Vue 3.5.47/MariaDB 11.7.2. Kết quả mới: 12.414 API công, 34 No1, 35 frontend/build và 80 ca demo App đủ T2 đạt. Xác nhận máy A/B còn chờ. [Kết quả chung](ket-qua-kiem-thu-t2.md), [hồ sơ hiện tại](checkpoint-t2.md). Các kết quả ngày 15/12 bên dưới là lịch sử.
+**Cập nhật 16/12:** #23/#24/#25/#26/#27/#28 đã merge; main `f30990a` đã kiểm chứng bằng PHP 8.6.0/Node 26.14.0 LTS/Vue 3.5.47/MariaDB 11.7.2. Kết quả mới: 12.414 API công, 34 No1, 35 frontend/build và 80 ca demo App đủ T2 đạt. Mạnh/Hiền đã có xác nhận môi trường/import/demo, Mạnh đã demo lại sau nâng PHP; xem [biên bản chốt T2](chot-t2.md). [Kết quả chung](ket-qua-kiem-thu-t2.md), [hồ sơ hiện tại](checkpoint-t2.md). Các kết quả ngày 15/12 bên dưới là lịch sử.
 
 Phụ trách: `congtri2103`. Review: `phamducmanh-k69`. Căn cứ No11 trong [assigne_list.md](de-bai/assigne_list.md): T2 xem dữ liệu công mẫu; lưới tháng/sửa công thuộc T4.
 

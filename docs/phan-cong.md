@@ -12,12 +12,12 @@ Nguồn: [assigne_list.md](de-bai/assigne_list.md), mục No5. Đây là bảng 
 
 Mỗi người phụ trách cả DB → PHP → Vue cho nhóm chức năng của mình. Điểm là khối lượng công việc, không phải điểm chấm bài.
 
-Cập nhật T2 ngày **16/12/2026**: No1/No7/No8/No11 đã merge, demo tự động trên main đạt. Xác nhận môi trường và demo từng máy vẫn theo #5/#19; xem [hồ sơ T2](checkpoint-t2.md).
+Cập nhật T2 ngày **16/12/2026**: No1/No7/No8/No11 đã merge, demo tự động trên main đạt. Cả ba đã xác nhận môi trường/import/demo, Mạnh đã demo lại sau nâng PHP 8.6. Xem [biên bản chốt T2 và lưu ý](chot-t2.md), [hồ sơ T2](checkpoint-t2.md).
 
 ## Chuẩn bị chung trong 1–2 buổi đầu
 
 - [x] Chốt A/B/C và người phụ trách phần chung trên Issues #1–#10.
-- [ ] Chạy bộ khung PHP/Vue trên từng máy.
+- [x] Chạy bộ khung PHP/Vue trên từng máy; có xác nhận cả ba tại #5/#19.
 - [x] Có SQL tạo bảng và dữ liệu mẫu dùng chung.
 - [x] Thống nhất cách gọi API, trả lỗi và sử dụng session.
 - [ ] Thống nhất token mời nhân viên giữa B (gửi email) và A (màn đặt mật khẩu), hạn 72 giờ.

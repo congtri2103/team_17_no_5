@@ -38,8 +38,8 @@ Máy Trí đang chạy bản demo bằng PHP 8.6.0, Node 26.14.0 LTS, Vue 3.5.47
 
 Chỉ khóa tài khoản trong **DB test** khi thử bước 10, mở lại khi kết thúc. API dùng company_id từ session, không lấy từ ô nhập trên giao diện. Bản T2 của Admin/NV chỉ có chức năng No1 và khung trang chủ; chưa yêu cầu quản lý tài khoản/check-in/out/nghỉ phép mốc sau.
 
-## Bằng chứng đã chạy và việc còn ký nhận
+## Bằng chứng đã chạy và xác nhận cuối
 
 Ngày 16/12, kiểm tra tự động trên source main đạt **80 ca App thật**, có No7 thêm phòng ban rồi tiếp tục No8/No11 trong cùng phiên, hai công ty, ba vai trò và khóa HR thật. URL API được điều phối trong fixture sang PHP/DB test riêng, không giả dữ liệu/response; chỉ lỗi mạng được mô phỏng. Profile trình duyệt tách riêng khỏi người dùng.
 
-[Kết quả chi tiết](ket-qua-kiem-thu-t2.md), [JSON tổng hợp](evidence/t2-main-results.json). Đây là bằng chứng chạy tự động trên máy Trí, không thay chữ xác nhận của Mạnh/Hiền trên máy riêng. Cả nhóm ghi commit và lỗi còn lại vào Issue #19 khi chốt bản demo để nộp.
+[Kết quả chi tiết](ket-qua-kiem-thu-t2.md), [JSON tổng hợp](evidence/t2-main-results.json). Các số liệu trên là kết quả gốc máy Trí. Mạnh đã demo lại main sau nâng PHP 8.6; Hiền đã xác nhận đầy đủ môi trường/import/demo trên PHP 8.6/MariaDB 11.4.5. Nguồn từng máy và các lưu ý kiểm thử nằm trong [biên bản chốt T2](chot-t2.md); #19 được chốt theo các bằng chứng đó.

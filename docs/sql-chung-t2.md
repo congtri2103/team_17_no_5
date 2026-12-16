@@ -1,6 +1,6 @@
 # SQL chung T2 — nhóm 17, đề No5
 
-**Cập nhật 16/12/2026:** SQL chung đã được Mạnh review/merge qua #21. Bản main `f30990a` đã kiểm tra lại bằng PHP 8.6.0/Node 26.14.0 LTS/MariaDB 11.7.2 trên máy Trí: 4.539 kiểm tra SQL tổng, 1.120 dòng công đạt. Xác nhận môi trường mới của Mạnh/Hiền còn chờ ở #5; không thay bằng kết quả máy Trí. [Hồ sơ hiện tại](checkpoint-t2.md), [báo cáo kiểm thử](ket-qua-kiem-thu-t2.md). Các kết quả cũ dưới đây là lịch sử.
+**Cập nhật 16/12/2026:** SQL chung đã được Mạnh review/merge qua #21. Bản main `f30990a` đã kiểm tra lại bằng PHP 8.6.0/Node 26.14.0 LTS/MariaDB 11.7.2 trên máy Trí: 4.539 kiểm tra SQL tổng, 1.120 dòng công đạt. Mạnh/Hiền đã bổ sung xác nhận môi trường đạt, import và demo ở #5/#19; xem [biên bản](chot-t2.md). [Hồ sơ hiện tại](checkpoint-t2.md), [báo cáo kiểm thử](ket-qua-kiem-thu-t2.md). Các kết quả cũ dưới đây là lịch sử.
 
 
 Trí (C) tập hợp SQL; Mạnh (A) review. Liên quan #1–#5. Bản này chỉ chuẩn bị database dùng chung và cách kiểm tra T2, chưa triển khai thao tác nghiệp vụ T4/T5.
@@ -105,8 +105,8 @@ git diff --no-index database/seed.sql sql-output/seed.sql
 
 ## Cả ba xác nhận trước khi đóng #4/#5
 
-- [ ] Mạnh: tự import trên máy mình, kiểm tra tài khoản A, ghi phiên bản và kết quả vào #4/#5.
-- [ ] Hiền: tự import trên máy mình, kiểm tra tổ chức/nhân sự B, ghi phiên bản và kết quả vào #4/#5.
+- [x] Mạnh: đã xác nhận import #4, môi trường đạt #5 và demo lại PHP 8.6 #19; [nguồn tổng hợp](chot-t2.md).
+- [x] Hiền: đã xác nhận import/test phần B và demo trên PHP 8.6/MariaDB 11.4.5 trong #5; [nguồn tổng hợp](chot-t2.md).
 - [x] Trí: kiểm tra SQL tổng thật và công mẫu trên MariaDB/PHP riêng như kết quả trên.
 - [x] Trí: PHP 8.6.0/Node 26.14.0 LTS/Vue 3.5.47/MariaDB 11.7.2, 80 ca App trên main đạt; báo cáo ngày 16/12.
 - [x] Mạnh review PR ghép SQL của C; bản tổng đã merge qua #21.

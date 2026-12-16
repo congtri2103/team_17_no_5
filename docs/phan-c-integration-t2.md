@@ -1,6 +1,6 @@
 # C — Bàn giao tích hợp công mẫu T2
 
-**Cập nhật 16/12:** #23/#24/#25/#26/#27/#28 đã merge; main `f30990a` đã kiểm chứng bằng PHP 8.6.0/Node 26.14.0 LTS/Vue 3.5.47/MariaDB 11.7.2. Kết quả mới: 12.414 API công, 34 No1, 35 frontend/build và 80 ca demo App đủ T2 đạt. Xác nhận máy A/B còn chờ. [Kết quả chung](ket-qua-kiem-thu-t2.md), [hồ sơ hiện tại](checkpoint-t2.md). Các kết quả ngày 15/12 bên dưới là lịch sử.
+**Cập nhật 16/12:** #23/#24/#25/#26/#27/#28 đã merge; main `f30990a` đã kiểm chứng bằng PHP 8.6.0/Node 26.14.0 LTS/Vue 3.5.47/MariaDB 11.7.2. Kết quả mới: 12.414 API công, 34 No1, 35 frontend/build và 80 ca demo App đủ T2 đạt. Mạnh/Hiền đã có xác nhận môi trường/import/demo, Mạnh đã demo lại sau nâng PHP; xem [biên bản chốt T2](chot-t2.md). [Kết quả chung](ket-qua-kiem-thu-t2.md), [hồ sơ hiện tại](checkpoint-t2.md). Các kết quả ngày 15/12 bên dưới là lịch sử.
 
 Cập nhật **15/12/2026**. Chức năng C đã merge qua #23 vào main `94031499ac819df6ed1db31c3118a4b7bf63dafc`; No1 của A đã merge qua #24. PR #26 đồng bộ main sau #28, sửa DOM của component C và cập nhật fixture/hồ sơ; App/header của A giữ nguyên.
 
