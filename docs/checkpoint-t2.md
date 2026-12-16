@@ -1,105 +1,76 @@
-# Bàn giao T2 — Nhóm 17, đề No5 HRM
+# Hồ sơ checkpoint T2 — Nhóm 17, đề No5 HRM
 
-Cập nhật **15/12/2026**. Điều phối: Nguyễn Công Trí (`congtri2103`), Issue #19. Căn cứ [assigne_list.md](de-bai/assigne_list.md), mốc T2 và bảng No5.
+Cập nhật **16/12/2026**. Điều phối: Nguyễn Công Trí (`congtri2103`), Issue #19. Yêu cầu gốc: [assigne_list.md](de-bai/assigne_list.md), mốc T2 và bảng No5.
 
-**Phần chức năng C của T2 đã có trên `main` qua PR #23.** Bản đối chiếu là `94031499ac819df6ed1db31c3118a4b7bf63dafc`. Đây chưa phải xác nhận toàn nhóm hoàn thành T2: phần B còn ghép nhánh, khung/header #28 vừa merge; phần B và môi trường từng máy còn cần xác nhận.
+**Code của cả ba phần A/B/C đã review và merge đầy đủ.** Bản sản phẩm đối chiếu là `main` tại **f30990a78960d2171a22ead6638319206d839ae2**. Demo tự động toàn luồng trên máy Trí đã đạt bằng đúng bộ phiên bản yêu cầu. Chưa tự xác nhận môi trường/demo trên máy Mạnh hoặc Hiền; hai xác nhận đó vẫn cần để chốt toàn bộ checkpoint.
 
-## Trạng thái A/B/C
+## Trạng thái chức năng T2
 
-| Người | Phần T2 | Bằng chứng | Còn lại |
+| Người | Chức năng T2 | Bằng chứng đã merge | Trạng thái |
 |---|---|---|---|
-| A — Phạm Đức Mạnh | No1 đăng nhập/đăng xuất ba vai trò, quyền server | Auth #20 và login/logout #24 đã merge; Hiền đã duyệt bản sửa #24 | Khung/header #28 đã merge; phần C kiểm tra lại tích hợp trên main mới |
-| B — Cao Ngọc Thanh Hiền | No7 danh sách/thêm phòng ban | PR #25 `1062025`: C Approve; 136 kiểm tra backend, 27 frontend, build và 32 ca App đăng nhập thật đạt | B đã có commit mới sau bản được review; cần đối chiếu/ghép và kiểm tra lại trước merge |
-| B — Cao Ngọc Thanh Hiền | No8 danh sách nhân viên cơ bản | PR #27 `0e5bd9a`: C Approve; 285 backend, 33 frontend, build và 62 ca App đăng nhập thật đạt | Xây trên #25; đồng bộ sau khi #25 được ghép, giữ đủ ba màn HR |
-| C — Nguyễn Công Trí | No11 HR xem dữ liệu công mẫu | PR #23 đã merge; Mạnh Approve code C tại `5e686c3`; bằng chứng API/UI bên dưới | Bản đồng bộ C với #28, test và hồ sơ ở #26 chờ Mạnh review; môi trường chung theo #5 |
+| A — Phạm Đức Mạnh | No1 đăng nhập/đăng xuất ba vai trò, quyền server, khung trang chủ/header | #20, #24, #28; được B review | Xong phần chức năng |
+| B — Cao Ngọc Thanh Hiền | No7 danh sách và thêm phòng ban | #25; C review lại bản ghép | Xong phần chức năng |
+| B — Cao Ngọc Thanh Hiền | No8 danh sách nhân viên cơ bản | #27; C Approve đúng `4c412d2`, đã merge | Xong phần chức năng |
+| C — Nguyễn Công Trí | No11 HR xem công mẫu, API client, ghép màn công | #11, #21, #23, #26; Mạnh Approve đúng `6931e36` của #26 | Xong phần chức năng |
 
-Review đúng vòng: **A review C, B review A, C review B**. Không nhận code A/B là đóng góp C hoặc tick chạy trên máy người khác thay các bạn.
+Vòng review: **A review C, B review A, C review B**. SQL chung đã merge qua #21; dữ liệu thật đủ hai công ty, vai trò và các màn T2. Bản main hiện có cả Phòng ban / Nhân viên / Bảng công trong khung HR; không còn phải chờ ghép #25/#27 hoặc duyệt #26 như các bản checklist cũ.
 
-## Phần C đã bàn giao
+## Hồ sơ nộp đã chuẩn bị
 
-- [x] SQL công và dữ liệu mẫu: #3; SQL chung A/B/C đã merge qua #21.
-- [x] Lớp gọi API `src/services/api.js`: #7, đã review/merge qua #11.
-- [x] Bộ khung Vue và hướng dẫn chạy PHP/Vue/DB: phần chuẩn bị của C trong #5.
-- [x] No11 chỉ HR đọc công đúng công ty, Vue → PHP → DB, có tháng/phân trang và tải/rỗng/lỗi/thử lại.
-- [x] Hiển thị đúng ngày/giờ/phút DB và nhãn thiếu giờ ra; không viết cứng bản ghi trên giao diện.
-- [x] Đường đi trang chủ HR → Bảng công, khôi phục phiên, logout và 401/403 về đăng nhập.
-- [x] Quyền server, hai công ty, chống đổi tenant/ID và khóa HR bằng phiên cũ.
-- [x] Mạnh review code C; C review lại #25/#27 đúng commit và ghi bằng chứng trên GitHub.
-- [x] Có hồ sơ cài/chạy, tài khoản, luồng demo và danh sách phần nhóm còn chờ.
-
-PR #26 đồng bộ main `9403149` đã có #28, sửa AttendanceView từ main lồng thành section trong khung A, cập nhật test theo header/route mới và chốt hồ sơ. App/API/SQL giữ đúng main; không ghép lại handler cũ của nháp #26. Bản bổ sung C này chờ Mạnh review trước merge.
-
-Không làm thêm check-in/out, lưới tháng đầy đủ/sửa công, nghỉ phép, email, CSV hoặc popup T4/T5.
-
-## Bộ hồ sơ nộp T2
-
-| Mục | Đường dẫn | Trạng thái |
+| Mục thầy yêu cầu T2 | Đường dẫn / bằng chứng | Trạng thái |
 |---|---|---|
-| Mã nguồn PHP/Vue | `final-api/`, `final-frontend/`, nhánh `main` | Phần C đã merge; chưa phải bản đã ghép đủ A/B/C |
-| SQL và dữ liệu mẫu | `database/schema.sql`, `database/seed.sql` | Có SQL thật A/B/C; import DB mới theo [hướng dẫn](sql-chung-t2.md) |
-| Bảng phân công | [phan-cong.md](phan-cong.md), Issues theo A/B/C | Có; các ô tiến độ phải đối chiếu PR và bảng cập nhật này |
-| Hướng dẫn cài/chạy và demo C | [README](../README.md), [No11](phan-c-no11-t2.md), [tích hợp C](phan-c-integration-t2.md) | Đã chuẩn bị |
-| Demo chung No1/No7/No8/No11 | Dùng main sau khi ghép các PR đã review | Còn chờ B/bản đồng bộ C và môi trường #5 |
+| Mã nguồn PHP/Vue đã ghép | `final-api/`, `final-frontend/`, main `f30990a` | Có |
+| SQL tạo bảng + dữ liệu mẫu | `database/schema.sql`, `database/seed.sql`, [hướng dẫn](sql-chung-t2.md) | Có; import DB test mới đạt |
+| Bảng phân công | [phan-cong.md](phan-cong.md), Issues/PR theo A/B/C | Có |
+| Hướng dẫn cài/chạy và tài khoản | [README](../README.md), bảng dưới | Có |
+| Demo các chức năng T2 | [demo-t2.md](demo-t2.md) | 80 ca App tự động đạt trên máy Trí; chờ nhóm xác nhận để nộp |
+| Kết quả kiểm thử | [ket-qua-kiem-thu-t2.md](ket-qua-kiem-thu-t2.md), [JSON](evidence/t2-main-results.json) | Có |
+| Xác nhận môi trường từng máy | [xac-nhan-moi-truong-t2.md](xac-nhan-moi-truong-t2.md), Issue #5 | Trí đạt; chờ báo cáo mới Mạnh/Hiền |
 
-Không thêm báo cáo cuối kỳ T5 thành yêu cầu nộp T2. Ngày nộp theo thông báo thầy; tài liệu không tự đặt ngày lịch.
+Không thêm báo cáo cuối kỳ T5 hoặc nghiệp vụ T4/T5 vào phần nộp T2. Ngày nộp theo thông báo thầy, không tự đặt hạn ngày lịch ở đây.
 
 ## Tài khoản demo
 
-Chỉ dùng với DB seed của nhóm.
+Chỉ dùng với dữ liệu seed của nhóm; Admin/HR để trống ô Mã công ty.
 
-| Vai trò | Tài khoản | Mã công ty | Mật khẩu |
+| Vai trò | Tài khoản | Mật khẩu | Mã công ty |
 |---|---|---|---|
-| Admin | `admin001` | để trống | `AdminDemo@123` |
-| HR TechViet | `hr1@company1.demo` | để trống | `HrDemo@123` |
-| HR NovaSoft | `hr2@company2.demo` | để trống | `Hr2Demo@123` |
-| NV TechViet | `nv0002@techviet.example.com` | `techviet` | `Demo@12345` |
-| NV NovaSoft | `nv0002@novasoft.example.com` | `novasoft` | `Demo@12345` |
+| Admin | `admin001` | `AdminDemo@123` | để trống |
+| HR TechViet | `hr1@company1.demo` | `HrDemo@123` | để trống |
+| HR NovaSoft | `hr2@company2.demo` | `Hr2Demo@123` | để trống |
+| NV TechViet | `nv0002@techviet.example.com` | `Demo@12345` | `techviet` |
+| NV NovaSoft | `nv0002@novasoft.example.com` | `Demo@12345` | `novasoft` |
 
-Seed có 2 công ty, 36 NV; NV0017 chưa có mật khẩu, NV0018 đã nghỉ việc. Dữ liệu công từ đầu tháng trước tới hết hôm qua theo giờ +07:00; số dòng thay đổi theo ngày import.
+Một URL dùng chung, route theo tài khoản. Muốn thử đồng thời nhiều vai trò, dùng các profile trình duyệt riêng. Seed có NV0017 chưa đặt mật khẩu và NV0018 đã nghỉ việc để kiểm tra bị chặn; không dùng làm tài khoản đăng nhập thành công.
 
-## Bằng chứng phần C trên bản main đối chiếu
+## Kiểm chứng bản main chung ngày 16/12
 
-Main đối chiếu mới `9403149` đã có khung/header #28. Nhánh C #26 đồng bộ bản này; chỉ sửa ngữ nghĩa DOM AttendanceView để không lồng main và cập nhật fixture theo header/route mới. API/auth/App của A và SQL giữ nguyên.
+Runtime trên máy Trí: **PHP 8.6.0, Node 26.14.0 LTS (Lithium), Vue 3.5.47, MariaDB 11.7.2**. PHP chạy trong container riêng của dự án, Node portable trên macOS; PHP hệ thống cũ không bị thay thế.
 
-| Bộ kiểm tra | Kết quả | Phạm vi |
-|---|---|---|
-| API công với SQL tổng mới | 12.060 kiểm tra, 1.088 dòng, đạt | Đối chiếu DB hai công ty, tháng/trang, tenant/ID, quyền, HR khóa, CORS và không ghi công |
-| api.js → No1 PHP thật → API công | 34 đạt | Cookie/CSRF thật, HR hai công ty, Admin/NV, logout và sai mật khẩu; không cấp phiên giả |
-| Chrome App thật, kiểm tra bổ sung | 67 đạt | Đăng nhập thật, tháng trước, thiếu giờ ra, tháng rỗng, phân trang, thử lại, HR hai công ty, khóa HR thật và 403→401, logout mạng/CSRF lỗi |
-| Frontend/build nhánh C sau đồng bộ #28 | 22/22 và build đạt | API client, auth flow, header và role shell |
-| SQL guard/CLI | 34 đạt | Ghép SQL, không ghi đè và kiểm tra seed |
+| Bộ kiểm tra | Kết quả |
+|---|---|
+| SQL tổng A/B/C và đối chiếu dữ liệu | 4.539 kiểm tra đạt; 2 công ty, 36 NV, 1.120 dòng công |
+| SQL guard/CLI | 34 đạt |
+| API phòng ban | 136 đạt, sạch cảnh báo curl_close trên PHP mới |
+| API danh sách NV | 285 đạt, sạch cảnh báo curl_close trên PHP mới |
+| API công / đối chiếu từng dòng | 12.414 đạt |
+| No1 thật → api.js → công | 34 đạt |
+| Nghiệm thu No1: session/khóa/nghỉ/chưa mật khẩu | 42 đạt |
+| Frontend Node 26 / build | 35/35, build đạt |
+| App thật, đủ No1/No7/No8/No11 | 80 ca đạt |
 
-Bộ HTTP riêng dùng router cấp phiên **chỉ để test quyền chi tiết**; bộ No1 và bộ UI dùng form/endpoint đăng nhập thật. Phép thử UI bổ sung chỉ mô phỏng lỗi mạng; khóa HR được thực hiện trong DB test riêng, không giả response 403. Khôi phục phiên UI được thử bằng remount App sau xóa token client, không tuyên bố đã thử mọi chế độ reload. Ảnh/DOM và fixture kiểm tra bổ sung lưu ngoài repo ở `/private/tmp/hrm17-c-t2-main28-lock-ui-20261215` trên máy Trí; không coi đường dẫn local là tệp đã nộp lên GitHub. Bộ test có thể chạy lại từ repo ghi ở tài liệu No11.
+Demo tự động đăng nhập thật, thêm/validate/trùng mã phòng ban rồi qua Nhân viên/Bảng công trong cùng phiên; HR hai công ty, Admin/NV, cookie/CSRF, rỗng/lỗi/Thử lại, logout lỗi và khóa HR thật. Dữ liệu đọc từ PHP/DB, không viết cứng trên giao diện. Fixture chỉ mô phỏng lỗi mạng; URL API được điều phối sang DB test riêng. Không dùng router cấp phiên giả cho bộ No1/UI. [Phạm vi và giới hạn chi tiết](ket-qua-kiem-thu-t2.md).
 
-Môi trường chạy: **PHP 8.3.33, MariaDB 11.7.2, Node 24.18.0, Vue 3.5.47**. Chưa kiểm chứng PHP 8.6/Node 26, MySQL 8/MariaDB 10.6 và các trình duyệt khác; không tự thay yêu cầu thầy.
+Kết quả C ngày 15/12 (12.060 API, 1.088 dòng, 67 ca UI bổ sung) là lịch sử. Số dòng tăng theo ngày tạo seed; không coi khác số dòng là lỗi. Không suy ra đã thử Firefox/Safari/trình đọc màn hình hoặc máy A/B từ kết quả này.
 
-## Checklist demo và việc chung còn lại
+## Việc cần xác nhận trước khi tuyên bố xong toàn bộ T2
 
-| Mã | Ca demo | Trạng thái bằng chứng |
-|---|---|---|
-| T2-01 | C import schema rồi seed vào DB trống | Đạt: 2 công ty, 36 NV, 1.088 dòng công ở lần import 15/12 |
-| T2-02 | A đăng nhập/đăng xuất ba vai trò, khôi phục phiên | No1 đã merge/test; khung/header #28 đã merge, kiểm tra tích hợp C trên nhánh #26 đạt |
-| T2-03 | Lỗi mạng/CSRF lúc đăng xuất | Đạt trên bản main đối chiếu: giữ phiên, báo lỗi và thử lại |
-| T2-04 | B HR1 tìm/thêm phòng ban, validate và trùng mã | Đạt ở branch #25; chưa nghiệm thu main đã ghép |
-| T2-05 | B HR2 và danh sách NV cơ bản | Đạt ở branch #27; chưa nghiệm thu main đã ghép |
-| T2-06 | C HR1 mở Bảng công, dữ liệu khớp DB | Đạt qua App/No1 thật |
-| T2-07 | C tháng trước/phân trang/thiếu giờ ra | Đạt qua App thật và đối chiếu API/SQL |
-| T2-08 | C HR2 chỉ thấy NovaSoft | Đạt qua App/No1 thật |
-| T2-09 | C sửa company_id/employee_id/id request | Đạt qua test HTTP: 422, không lấy dữ liệu công ty khác |
-| T2-10 | C Admin/NV/chưa đăng nhập gọi API công | Đạt: 403/401, không có dữ liệu HR |
-| T2-11 | C khóa HR trên DB test khi đang xem công | Đạt: phiên cũ 403, UI về đăng nhập; request sau 401 |
-| T2-12 | C tháng rỗng/lỗi tải/Thử lại | Đạt qua App thật; lỗi mạng được mô phỏng |
+- [x] Code No1/No7/No8/No11 đã review và merge.
+- [x] SQL mẫu, bảng phân công, tài khoản và hướng dẫn đã có.
+- [x] Bản main chung đã được kiểm tra tự động toàn luồng.
+- [x] Máy Trí có báo cáo phiên bản đúng yêu cầu và kết quả chạy thật.
+- [ ] Mạnh gửi xác nhận môi trường/import/demo trên máy mình theo mẫu Issue #5.
+- [ ] Hiền gửi báo cáo môi trường mới đạt yêu cầu, import/demo trên máy mình.
+- [ ] Cả nhóm xác nhận bản demo dùng nộp và lỗi còn lại (nếu có) tại #19.
 
-Khi ghép tiếp #25/#27, phải giữ cả ba màn HR và kiểm tra lại từ main mới. Kết quả nhánh C đồng bộ `9403149` không tự áp dụng cho một App.vue được sửa sau đó.
-
-## Môi trường và trách nhiệm còn mở
-
-Thầy ghi PHP 8.6.x (8.6.0), Vue 3.5.x (3.5.47), Node 26.x LTS (26.14.0); README yêu cầu MySQL 8+ hoặc MariaDB 10.6+.
-
-| Thành viên | Bằng chứng đã có | Còn xác nhận |
-|---|---|---|
-| Mạnh | SQL/PHP ở #21; code No1 #24 được Hiền review | Môi trường theo thầy và xác nhận Vue/PHP/DB trên máy mình |
-| Hiền | Vue/PHP/DB, Node 26.14.0/Vue 3.5.47; PHP 8.2.12/MariaDB 10.4.32 theo bình luận #4/#5 | PHP/DB theo yêu cầu; review/ghép bản B mới |
-| Trí | SQL, Vue/PHP/DB và kiểm thử C trên các phiên bản thực tế ở trên | PHP/Node theo yêu cầu; không xác nhận thay máy A/B |
-
-Giữ **#4/#5/#19 mở** cho việc chung tương ứng. Chỉ chốt #18 theo chức năng No11 đã review/merge và bằng chứng test; không đồng nghĩa môi trường hoặc checkpoint của cả nhóm đã hoàn tất.
+#4/#5/#19 tiếp tục theo dõi các xác nhận cá nhân/nhóm còn thiếu. Không giữ ô chức năng chưa hoàn thành chỉ vì trạng thái cũ chưa được cập nhật; cũng không tick thay kết quả trên máy thành viên khác. Bản bổ sung script kiểm tra môi trường, hai dòng sửa test và hồ sơ này cần review trước khi ghép.

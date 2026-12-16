@@ -78,7 +78,6 @@ final class Client
         $raw = (string) curl_exec($ch);
         $status = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
         $headerSize = (int) curl_getinfo($ch, CURLINFO_HEADER_SIZE);
-        curl_close($ch);
         $head = substr($raw, 0, $headerSize);
         if (preg_match('/^Set-Cookie:\s*(PHPSESSID=[^;]+)/mi', $head, $m)) { $this->cookie = $m[1]; }
         $json = json_decode(substr($raw, $headerSize), true);

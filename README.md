@@ -2,15 +2,17 @@
 
 [GitHub](https://github.com/congtri2103/team_17_no_5) · Nhánh chính `main`.
 
-[Hồ sơ và checklist T2](docs/checkpoint-t2.md): phần C đã merge qua #23, bằng chứng kiểm thử, tài khoản/demo và các mục chung còn chờ A/B/môi trường.
+[Hồ sơ và checklist T2](docs/checkpoint-t2.md): A/B/C đã merge đủ No1/No7/No8/No11, demo tự động trên main đạt. [Luồng demo](docs/demo-t2.md) · [Kết quả kiểm thử](docs/ket-qua-kiem-thu-t2.md) · [Xác nhận môi trường từng máy](docs/xac-nhan-moi-truong-t2.md).
 
-[Bàn giao tích hợp C T2](docs/phan-c-integration-t2.md): No1 #24 và công mẫu #23 đã merge. Khung/header #28 của A đã merge; PR #26 chốt tích hợp component C, test và hồ sơ trên khung mới.
+[Bàn giao tích hợp C T2](docs/phan-c-integration-t2.md): No1 #24 và công mẫu #23 đã merge. Khung/header #28 của A đã merge; PR #26 đã merge phần tích hợp C; #25/#27 đã merge Phòng ban/Nhân viên.
 
 | Thành viên | Phần phụ trách | Người review |
 |---|---|---|
 | Phạm Đức Mạnh | A — Tài khoản và phân quyền | Hiencaothanhha (B) |
 | Cao Ngọc Thanh Hiền | B — Tổ chức và hồ sơ nhân sự | congtri2103 (C) |
 | Nguyễn Công Trí | C — Chấm công và nghỉ phép | phamducmanh-k69 (A) |
+
+Ngày 16/12, bản main đã được kiểm chứng bằng **PHP 8.6.0, Node 26.14.0 LTS, Vue 3.5.47, MariaDB 11.7.2** trên runtime dự án của Trí. Các xác nhận mới của Mạnh/Hiền còn chờ, không suy ra từ kết quả máy Trí.
 
 ## Phần C trong hai tuần đầu
 
@@ -19,7 +21,7 @@
 - [#5](https://github.com/congtri2103/team_17_no_5/issues/5): Vue chạy được, hướng dẫn môi trường và luồng Vue → PHP mẫu → MySQL.
 - [#7](https://github.com/congtri2103/team_17_no_5/issues/7): API client đã review/merge qua #11; cookie/CSRF đã kiểm tra qua No1 thật của A.
 
-No11 HR xem công mẫu đã merge qua [PR #23](https://github.com/congtri2103/team_17_no_5/pull/23), dùng đăng nhập/phân quyền chính thức của A. Giữ nguyên 5 file PHP bộ khung của thầy. Header/khung ba vai trò #28 của A đã merge; phần C không làm thêm check-in/out, sửa công, nghỉ phép hoặc nghiệp vụ T4/T5. Nhánh cũ `feature/shared-foundation` là bản nháp rộng hơn phạm vi, không ghép nguyên vào T2.
+No11 HR xem công mẫu đã merge qua [PR #23](https://github.com/congtri2103/team_17_no_5/pull/23), dùng đăng nhập/phân quyền chính thức của A. Giữ nguyên 5 file PHP bộ khung của thầy. Header/khung ba vai trò #28 của A và phần B #25/#27 đã merge; phần C không làm thêm check-in/out, sửa công, nghỉ phép hoặc nghiệp vụ T4/T5. Nhánh cũ `feature/shared-foundation` là bản nháp rộng hơn phạm vi, không ghép nguyên vào T2.
 
 ## Chạy dự án trên máy từng thành viên
 
@@ -138,4 +140,4 @@ Kiểm thử riêng SQL C dùng fixture trong DB trống tên bắt đầu `hrm1
 - [HTML tham khảo giao diện](docs/de-bai/No5_quan_ly_nhan_su_hrm.html).
 - [Bảng phân công nhóm](docs/phan-cong.md).
 
-T2 chỉ hoàn thành các phần ghi T2; T4/T5 triển khai sau theo bảng thầy. Phần C do Mạnh/A review; các bản đã merge và bản hồ sơ đang chờ review được ghi rõ trong checklist T2.
+T2 chỉ hoàn thành các phần ghi T2; T4/T5 triển khai sau theo bảng thầy. Review theo A review C, B review A, C review B; các chức năng đã merge và xác nhận từng máy còn thiếu được ghi rõ trong checklist T2.

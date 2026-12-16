@@ -1,0 +1,61 @@
+{
+  "checked_date_local": "2026-12-16",
+  "source_commit": "f30990a78960d2171a22ead6638319206d839ae2",
+  "runtime": {
+    "php": "8.6.0",
+    "node": "26.14.0 LTS (Lithium)",
+    "vue": "3.5.47",
+    "database": "MariaDB 11.7.2"
+  },
+  "results": {
+    "department": {
+      "status": "PASS",
+      "checks": 136
+    },
+    "employee": {
+      "status": "PASS",
+      "checks": 285
+    },
+    "sql-integrated": {
+      "status": "PASS",
+      "checks": 4539,
+      "rows": 1120
+    },
+    "sql-guard": {
+      "status": "PASS",
+      "checks": 34
+    },
+    "attendance": {
+      "status": "PASS",
+      "checks": 12414,
+      "rows": 1120
+    },
+    "login": {
+      "status": "PASS",
+      "checks": 34
+    },
+    "frontend": {
+      "status": "PASS",
+      "checks": 35
+    },
+    "build": {
+      "status": "PASS"
+    },
+    "ui-main": {
+      "status": "PASS",
+      "checks": 80,
+      "notes": "App tu source main; URL API dieu phoi den PHP/DB test that; chi loi mang duoc mo phong; khoa HR bang DB test that."
+    },
+    "auth-acceptance": {
+      "status": "PASS",
+      "checks": 42,
+      "notes": "No1: vai tro, cookie regeneration, login_at, restore/logout, sai thong tin, NV khong password/nghi viec, HR khoa keo theo NV, HR chua kich hoat, Admin inactive"
+    }
+  },
+  "scope": "No1, No7, No8, No11 T2; khong them T4/T5",
+  "pending": [
+    "Xac nhan moi truong va demo tren may Manh",
+    "Xac nhan moi truong va demo tren may Hien",
+    "Cac thanh vien xac nhan ban demo de nop"
+  ]
+}

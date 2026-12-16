@@ -1,0 +1,33 @@
+{
+  "member": "congtri2103",
+  "checked_at": "2026-12-15T17:32:28.858Z",
+  "commit": "f30990a78960d2171a22ead6638319206d839ae2",
+  "platform": "darwin/arm64",
+  "observed": {
+    "node": "v26.14.0",
+    "node_lts": "Lithium",
+    "vue": "3.5.47",
+    "php": {
+      "version": "8.6.0",
+      "platform": "Linux",
+      "extensions": {
+        "pdo_mysql": true,
+        "mbstring": true
+      },
+      "database": {
+        "connected": true,
+        "version": "11.7.2-MariaDB"
+      }
+    }
+  },
+  "checks": {
+    "php_8_6_x": true,
+    "node_26_lts": true,
+    "vue_3_5_47": true,
+    "pdo_mysql": true,
+    "mbstring": true,
+    "mysql_8_or_mariadb_10_6": true
+  },
+  "versions_pass": true,
+  "import_and_ui_demo": "Thanh vien can ghi ket qua rieng; script nay khong tu xac nhan demo."
+}
