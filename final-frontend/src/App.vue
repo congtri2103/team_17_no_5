@@ -5,6 +5,7 @@ import { toHeaderUser } from './components/headerMenu.js'
 import { ApiError, apiRequest, setCsrfToken } from './services/api.js'
 import { canAccessHash, defaultHashForRole, isKnownHash } from './services/roleShell.js'
 import AttendanceView from './views/AttendanceView.vue'
+import CompanyConfigView from './views/CompanyConfigView.vue'
 import DepartmentView from './views/DepartmentView.vue'
 import EmployeeView from './views/EmployeeView.vue'
 
@@ -30,6 +31,7 @@ const routeAllowed = computed(() => !currentUser.value || canAccessHash(currentU
 const isHrAttendances = computed(() => currentUser.value?.role === 'hr' && route.value === '#/hr/attendances')
 const isHrDepartments = computed(() => currentUser.value?.role === 'hr' && route.value === '#/hr/departments')
 const isHrEmployees = computed(() => currentUser.value?.role === 'hr' && route.value === '#/hr/employees')
+const isHrConfig = computed(() => currentUser.value?.role === 'hr' && route.value === '#/hr/company-config')
 
 function navigate(hash) {
   window.location.hash = hash
@@ -55,6 +57,11 @@ function onViewSessionLost() {
   fieldErrors.value = {}
   errorMessage.value = 'Phiên làm việc đã kết thúc hoặc tài khoản đã bị khóa. Vui lòng đăng nhập lại.'
   navigate('#/')
+}
+
+// Đổi tên công ty ở màn Cấu hình: cập nhật tên trên khung (header/trang chủ) mà không cần tải lại.
+function onCompanyConfigSaved(name) {
+  if (currentUser.value && name) currentUser.value = { ...currentUser.value, company_name: name }
 }
 
 async function restoreSession() {
@@ -239,15 +246,22 @@ onMounted(() => {
       </button>
     </section>
 
-    <section v-else-if="isHrAttendances || isHrDepartments || isHrEmployees" class="panel">
+    <section v-else-if="isHrAttendances || isHrDepartments || isHrEmployees || isHrConfig" class="panel">
       <nav class="subview-bar" aria-label="Điều hướng HR">
         <button type="button" @click="navigate('#/hr')">← Về trang chủ HR</button>
         <a href="#/hr/departments" :aria-current="isHrDepartments ? 'page' : undefined">Phòng ban</a>
         <a href="#/hr/employees" :aria-current="isHrEmployees ? 'page' : undefined">Nhân viên</a>
+        <a href="#/hr/company-config" :aria-current="isHrConfig ? 'page' : undefined">Cấu hình công ty</a>
         <a href="#/hr/attendances" :aria-current="isHrAttendances ? 'page' : undefined">Bảng công</a>
       </nav>
       <AttendanceView v-if="isHrAttendances" @auth-required="onAttendanceAuthRequired" />
       <DepartmentView v-else-if="isHrDepartments" @session-lost="onViewSessionLost" />
+      <CompanyConfigView
+        v-else-if="isHrConfig"
+        @session-lost="onViewSessionLost"
+        @saved="onCompanyConfigSaved"
+        @go-home="navigate('#/hr')"
+      />
       <EmployeeView v-else @session-lost="onViewSessionLost" />
     </section>
 
@@ -282,6 +296,7 @@ onMounted(() => {
         <div class="hr-actions">
           <a class="nav-link" href="#/hr/departments">Phòng ban</a>
           <a class="nav-link" href="#/hr/employees">Nhân viên</a>
+          <a class="nav-link" href="#/hr/company-config">Cấu hình công ty</a>
           <a class="nav-link" href="#/hr/attendances">Xem bảng công mẫu</a>
         </div>
       </div>
