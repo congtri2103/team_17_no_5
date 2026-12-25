@@ -6,3 +6,11 @@ dist/
 .env.*
 !.env.example
 *.log
+
+# Ảnh người dùng tải lên (giữ lại .htaccess và .gitkeep)
+final-api/avatar/*
+!final-api/avatar/.htaccess
+!final-api/avatar/.gitkeep
+!final-api/avatar/employee/
+final-api/avatar/employee/*
+!final-api/avatar/employee/.gitkeep
