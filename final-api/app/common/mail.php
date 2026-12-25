@@ -25,7 +25,13 @@ function hrm_frontend_url(string $hashPath = '', array $query = []): string
 {
     $config = hrm_mail_config();
     $base = rtrim((string) ($config['frontend_url'] ?? 'http://127.0.0.1:5173'), '/');
-    $hash = $hashPath !== '' ? '/' . ltrim($hashPath, '/') : '';
+    $trimmed = ltrim(trim($hashPath), '/');
+    if ($trimmed !== '' && !str_starts_with($trimmed, '#')) {
+        $trimmed = '#/' . ltrim($trimmed, '/');
+    } elseif (str_starts_with($trimmed, '#') && !str_starts_with($trimmed, '#/')) {
+        $trimmed = '#/' . ltrim(substr($trimmed, 1), '/');
+    }
+    $hash = $trimmed !== '' ? '/' . $trimmed : '';
     $qs = $query !== [] ? '?' . http_build_query($query) : '';
 
     return $base . $hash . $qs;
@@ -84,10 +90,15 @@ function hrm_send_mail(string $toEmail, string $toName, string $subject, string 
     $host = trim((string) ($config['host'] ?? ''));
     $port = (int) ($config['port'] ?? 587);
     $encryption = strtolower(trim((string) ($config['encryption'] ?? 'tls')));
+    $allowInsecure = (bool) ($config['allow_insecure_local'] ?? false);
     $username = trim((string) ($config['username'] ?? ''));
     $password = (string) ($config['password'] ?? '');
     $fromEmail = trim((string) ($config['from_email'] ?? $username));
     $fromName = trim((string) ($config['from_name'] ?? 'HRM Nhóm 17'));
+
+    if (!in_array($encryption, ['tls', 'ssl'], true) && !($allowInsecure && $encryption === 'none')) {
+        return ['ok' => false, 'error' => 'Cấu hình SMTP không hợp lệ.'];
+    }
 
     if ($host === '' || $port <= 0 || $username === '' || $password === '' || !filter_var($fromEmail, FILTER_VALIDATE_EMAIL)) {
         return ['ok' => false, 'error' => 'Chưa cấu hình đầy đủ SMTP trong mail.config.local.php.'];

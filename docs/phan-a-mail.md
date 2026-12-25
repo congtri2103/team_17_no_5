@@ -45,12 +45,19 @@ if (!$result['ok']) {
 
 ## 3. Hợp đồng URL Vue công khai & Thời hạn Token
 
-Dùng helper `hrm_frontend_url(string $hashPath, array $query)` để tạo link trong email:
+Dùng helper `hrm_frontend_url(string $hashPath, array $query)` để tạo link trong email (hàm tự động chèn `#/` nếu đường dẫn truyền vào thiếu, ví dụ `'/activate'` hay `'#/activate'` đều ra `http://127.0.0.1:5173/#/activate?token=...`):
+
+```php
+$link = hrm_frontend_url('#/activate', ['token' => $token]);
+// -> http://127.0.0.1:5173/#/activate?token=...
+```
 
 | Luồng | Đường dẫn Vue | Tham số | Thời hạn |
 |---|---|---|---|
 | Kích hoạt tài khoản HR (No4) | `/#/activate` | `?token=<64-hex>` | **24 giờ** |
 | Nhân viên đặt / đặt lại mật khẩu (No13) | `/#/set-password` | `?token=<64-hex>` | **72 giờ** |
+
+*(Lưu ý khi làm màn No4/No13: cập nhật `isKnownHash` trong `final-frontend/src/services/roleShell.js` để nhận diện route có query `?token=...` như `#/activate?token=...`.)*
 
 ## 4. Quy tắc xử lý lỗi & Rollback khi gửi mail thất bại
 
@@ -60,5 +67,7 @@ Dùng helper `hrm_frontend_url(string $hashPath, array $query)` để tạo link
 
 ## 5. Xử lý cảnh báo `session` trong `test_auth.php` trên PHP 8.6
 
-- **Nguyên nhân**: Khi chạy `final-api/tests/test_auth.php` bằng CLI trên PHP 8.6, các hàm `session_start()` / `session_regenerate_id(true)` / `setcookie()` được gọi lặp lại nhiều lần trong cùng một tiến trình CLI có thể phát sinh cảnh báo `headers already sent` hoặc xung đột trạng thái buffer.
-- **Cách xử lý**: Bổ sung `ob_start();` ở đầu `final-api/tests/test_auth.php` để cô lập output buffer trước khi các hàm session chạy.
+- **Nguyên nhân**: `final-api/tests/test_auth.php` đặt `ini_set('session.use_cookies', '0')`, sau đó `auth_start_session()` trong `auth.php` gọi `session_set_cookie_params(...)`. Trên PHP 8.6 bật `display_errors` (`php.ini-development`), lệnh này phát sinh `Warning: session_set_cookie_params(): Session cookies cannot be used when session.use_cookies is disabled`, khiến output được gửi sớm trước `session_start()` và gây lỗi dây chuyền ở các lần gọi sau.
+- **Cách tái hiện**: Chạy `php final-api/tests/test_auth.php --database=hrm17_a_test` với `php.ini-development`:
+  - **Trước khi sửa**: Thoát mã `255` với 22 cảnh báo và lỗi `ApiException 401`.
+  - **Sau khi thêm `ob_start();` ở đầu `test_auth.php`**: Output được đệm lại trước khi `session_start()` chạy, test thoát mã `0` (`27/27` kiểm tra đạt).
