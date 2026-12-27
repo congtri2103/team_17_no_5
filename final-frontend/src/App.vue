@@ -3,8 +3,10 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import AppHeader from './components/AppHeader.vue'
 import { toHeaderUser } from './components/headerMenu.js'
 import { ApiError, apiRequest, setCsrfToken } from './services/api.js'
-import { canAccessHash, defaultHashForRole, isKnownHash } from './services/roleShell.js'
+import { canAccessHash, defaultHashForRole, isKnownHash, baseHash } from './services/roleShell.js'
 import AttendanceView from './views/AttendanceView.vue'
+import RegisterView from './views/RegisterView.vue'
+import ActivateView from './views/ActivateView.vue'
 import DepartmentView from './views/DepartmentView.vue'
 import EmployeeView from './views/EmployeeView.vue'
 
@@ -24,10 +26,11 @@ const password = ref('')
 const errorMessage = ref('')
 const fieldErrors = ref({})
 
+const routeBase = computed(() => baseHash(route.value))
 const headerUser = computed(() => toHeaderUser(currentUser.value))
 const routeKnown = computed(() => isKnownHash(route.value))
 const routeAllowed = computed(() => !currentUser.value || canAccessHash(currentUser.value.role, route.value))
-const isHrAttendances = computed(() => currentUser.value?.role === 'hr' && route.value === '#/hr/attendances')
+const isHrAttendances = computed(() => currentUser.value?.role === 'hr' && routeBase.value === '#/hr/attendances')
 const isHrDepartments = computed(() => currentUser.value?.role === 'hr' && route.value === '#/hr/departments')
 const isHrEmployees = computed(() => currentUser.value?.role === 'hr' && route.value === '#/hr/employees')
 
@@ -173,6 +176,14 @@ onMounted(() => {
       <button type="button" @click="restoreSession">Thử lại</button>
     </section>
 
+    <section v-else-if="routeBase === '#/activate'">
+      <ActivateView @go-login="navigate('#/')" />
+    </section>
+
+    <section v-else-if="!currentUser && routeBase === '#/register'">
+      <RegisterView @go-login="navigate('#/')" />
+    </section>
+
     <section v-else-if="!currentUser" class="panel" aria-labelledby="login-title">
       <h1 id="login-title">Đăng nhập hệ thống HRM</h1>
       <p class="intro">Dùng chung cho Admin, HR và Nhân viên. Admin/HR bỏ trống ô Mã công ty.</p>
@@ -220,6 +231,9 @@ onMounted(() => {
         <button type="submit" :disabled="busy">
           {{ busy ? 'Đang đăng nhập…' : 'Đăng nhập' }}
         </button>
+        <p class="register-link">
+          Chưa có tài khoản công ty? <a href="#/register" @click.prevent="navigate('#/register')">Đăng ký công ty &amp; HR</a>
+        </p>
       </form>
     </section>
 
