@@ -1,0 +1,64 @@
+<?php
+// Run inside a disposable PHP container against a newly seeded test database.
+declare(strict_types=1);
+if (PHP_SAPI !== 'cli' || !str_starts_with((string)getenv('DB'), 'hrm17_integrated_test_')) exit(1);
+$base = 'http://127.0.0.1:8098/app/controller/';
+function requestHandle(string $path, ?array $user, ?array $body): CurlHandle
+{
+    global $base;
+    $ch = curl_init($base.$path);
+    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER=>true, CURLOPT_HEADER=>true, CURLOPT_TIMEOUT=>10,
+        CURLOPT_HTTPHEADER=>['Content-Type: application/json','Cookie: '.($user[0] ?? ''),'X-CSRF-Token: '.($user[1] ?? '')]]);
+    if ($body !== null) curl_setopt($ch,CURLOPT_POSTFIELDS,json_encode($body));
+    return $ch;
+}
+function callApi(string $path, ?array $user, ?array $body = null, int $expected = 200): array
+{
+    $ch = requestHandle($path,$user,$body);
+    $raw = curl_exec($ch);
+    $size = curl_getinfo($ch,CURLINFO_HEADER_SIZE);
+    $result = json_decode(substr($raw,$size),true);
+    if (curl_getinfo($ch,CURLINFO_RESPONSE_CODE) !== $expected || !$result) {
+        throw new Exception("$path expected $expected ".substr($raw,$size,350));
+    }
+    if ($path === 'auth.php') {
+        preg_match_all('/^Set-Cookie: ([^;]+)/mi',substr($raw,0,$size),$cookies);
+        return [end($cookies[1]),$result['data']['csrf_token']];
+    }
+    return $result['data'] ?? [];
+}
+function race(string $path, array $users, array $payloads): void
+{
+    $multi = curl_multi_init();
+    foreach ($users as $i=>$user) {
+        $handles[] = $ch = requestHandle($path,$user,$payloads[$i]);
+        curl_multi_add_handle($multi,$ch);
+    }
+    do {
+        curl_multi_exec($multi,$active);
+        if ($active) curl_multi_select($multi);
+    } while ($active);
+    $codes = array_map(fn($ch)=>curl_getinfo($ch,CURLINFO_RESPONSE_CODE),$handles);
+    sort($codes);
+    if ($codes !== [200,409]) throw new Exception("$path race ".json_encode($codes));
+}
+function verify(bool $ok, string $case): void {
+    if (!$ok) throw new Exception($case);
+}
+$login = ['company_code'=>'techviet','username'=>'minh.pham@example.com','password'=>'Demo@12345'];
+$nv = callApi('auth.php',null,$login);
+$nv2 = callApi('auth.php',null,$login);
+$hr = callApi('auth.php',null,['username'=>'hr1@company1.demo','password'=>'HrDemo@123']);
+$other = callApi('auth.php',null,['username'=>'hr2@company2.demo','password'=>'Hr2Demo@123']);
+$mine = 'attendance.php?view=mine';
+callApi($mine,$hr,null,403);
+callApi($mine.'&employee_id=201',$nv,null,422);
+callApi($mine.'&month=9999-01',$nv,null,422);
+callApi($mine,$nv,['action'=>'check_out'],409);
+callApi($mine,$nv,['action'=>'check_in','check_in'=>'08:00'],422);
+race($mine,[$nv,$nv2],array_fill(0,2,['action'=>'check_in']));
+$a = callApi($mine,$nv,['action'=>'check_out']);
+verify($a['id'] == 101 && $a['today']['attendance']['check_out'], 'checkout');
+callApi($mine,$nv,['action'=>'check_out'],409);
+callApi($mine,$nv,['action'=>'check_out','replace'=>true]);
+echo "PASS #37\n";
