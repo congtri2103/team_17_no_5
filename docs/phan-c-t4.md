@@ -20,3 +20,7 @@ Trang chủ NV và #/employee/attendance dùng GET attendance.php?view=mine vớ
 ## #43 — Bảng công
 
 #/hr/attendances dùng GET hr_calendar.php với month, department, q, page. POST gửi employee_id, date, check_in, check_out (chuỗi trống nếu thiếu) và reason. Lưới và lịch sử dùng cùng WorkCalendar. Bản danh sách cũ ở #/hr/attendance-list. Đã thử sửa 08:40–17:00 với nghỉ trưa 60 phút, kết quả 440 phút, ký hiệu MS và ghi chú trên lịch sử NV. HR khác công ty bị chặn.
+
+## #44 — Duyệt đơn
+
+#/hr/leave dùng GET leave.php cho HR, mặc định status=1. Bộ lọc status là chuỗi mã ngăn cách bằng dấu phẩy, rỗng để lấy tất cả. POST approve hoặc reject gửi id và reject_reason khi từ chối. Số dư loại chính đơn đang xem. Hai phiên HR cùng duyệt chỉ một lần thành công. Đã kiểm tra lý do bắt buộc, trả lại phép khi từ chối, chặn sai công ty và đồng bộ ½P trên cả hai lịch. Nếu mail_sent=false, thông báo trực tiếp cho người nhận. Không duyệt hoặc gửi lại đơn để thử gửi thư.

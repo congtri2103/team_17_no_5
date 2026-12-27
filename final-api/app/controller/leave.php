@@ -54,7 +54,11 @@ function leave_notify(array $data, string $subject, string $detail, string $rout
 api_init();
 $method = require_method(['GET','POST']);
 $pdo = db();
-$auth = require_employee(true,$pdo);
+$auth = require_company_member(true,$pdo);
+if ($auth['role'] === 'hr') {
+    require_once __DIR__.'/leave_review.php';
+    leave_review($pdo,$auth,$method);
+}
 $model = new LeaveModel($pdo,$auth['company_id']);
 $id = $auth['employee_id'];
 if ($method === 'GET') {
@@ -65,6 +69,7 @@ if ($method === 'GET') {
     json_response(true,'Thông tin nghỉ phép',$model->options($id,$year));
 }
 $body = read_json_body();
+if (in_array($body['action'] ?? null,['approve','reject'],true)) throw new ApiException(403,'Chỉ HR được xử lý đơn.');
 if ($_GET || !in_array($body['action'] ?? null,['confirm','create'],true)) throw new ApiException(422,'Thao tác không hợp lệ.');
 $save = $body['action'] === 'create';
 $data = $model->submit($id,leave_input($body),$save);
