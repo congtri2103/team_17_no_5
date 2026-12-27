@@ -4,6 +4,7 @@ import AppHeader from './components/AppHeader.vue'
 import { toHeaderUser } from './components/headerMenu.js'
 import { ApiError, apiRequest, setCsrfToken } from './services/api.js'
 import { canAccessHash, defaultHashForRole, isKnownHash } from './services/roleShell.js'
+import LeaveForm from './views/LeaveForm.vue'
 import MyAttendance from './views/MyAttendance.vue'
 import AttendanceView from './views/AttendanceView.vue'
 import DepartmentView from './views/DepartmentView.vue'
@@ -252,6 +253,7 @@ onMounted(() => {
       <EmployeeView v-else @session-lost="onViewSessionLost" />
     </section>
 
+    <LeaveForm v-else-if="route === '#/employee/leave'" @session-lost="onViewSessionLost" />
     <MyAttendance v-else-if="route === '#/employee/attendance'" class="panel" @session-lost="onViewSessionLost" />
     <section v-else class="panel" aria-labelledby="home-title">
       <div class="home-header">
@@ -291,6 +293,7 @@ onMounted(() => {
       <div v-else class="role-box">
         <h2>Khu vực Nhân viên</h2>
         <p>Mã NV: <code>{{ currentUser.code }}</code> · Email: <code>{{ currentUser.email }}</code></p>
+        <a class="nav-link" href="#/employee/leave">Đăng ký nghỉ phép</a>
         <MyAttendance compact @session-lost="onViewSessionLost" />
       </div>
     </section>

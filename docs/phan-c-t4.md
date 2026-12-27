@@ -12,3 +12,7 @@ Ngày 27/12, PHP 8.6.0 và MariaDB 11.7.2 đạt 5695 kiểm tra import gồm 2 
 ## #37 — Chấm công
 
 Trang chủ NV và #/employee/attendance dùng GET attendance.php?view=mine với month tùy chọn. POST cùng đường dẫn nhận action check_in hoặc check_out, replace=true khi xác nhận cập nhật. Giờ và IP từ máy chủ. API GET của HR T2 vẫn giữ nguyên. Test c-t4.sh dùng 4 worker PHP, hai phiên NV thật cùng check-in cho một kết quả 200 và một 409. Test đổi ID, tháng tương lai, sai quyền, check-out thiếu giờ vào và xác nhận cập nhật đều đạt.
+
+## #38 — Đăng ký nghỉ
+
+#/employee/leave dùng GET leave.php?year=YYYY, POST confirm và create với leave_type, start_date, end_date, half_day, reason. PHP khóa dòng nhân viên và kiểm tra lại số dư, khoảng trùng trước khi lưu. Mail sau commit, lỗi trả mail_sent=false. Hai phiên tạo trùng nhận 200/409, hai buổi khác nhau được lưu, số dư trừ đúng một ngày. Đã kiểm tra trường hợp thiếu cấu hình SMTP.
