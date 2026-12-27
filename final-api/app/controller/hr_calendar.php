@@ -21,7 +21,7 @@ if ($method === 'GET') {
 $b = read_json_body();
 $id = positive_integer($b['employee_id'] ?? null,'employee_id');
 $reason = is_string($b['reason'] ?? null) ? trim($b['reason']) : '';
-if (!$reason || mb_strlen($reason)>255) throw new ApiException(422,'Hãy nhập lý do sửa công (tối đa 255 ký tự).');
+if ($reason === '' || mb_strlen($reason)>255) throw new ApiException(422,'Hãy nhập lý do sửa công (tối đa 255 ký tự).');
 foreach (['date','check_in','check_out'] as $key) {
     if (!is_string($b[$key] ?? null)) throw new ApiException(422,'Ngày giờ không hợp lệ.');
 }

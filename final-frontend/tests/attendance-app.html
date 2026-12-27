@@ -33,7 +33,7 @@ const logout=async()=>{
   check((await originalFetch(base+'/app/controller/auth.php',{credentials:'include'})).status===401,'Logout phải kết thúc session server')
 }
 const goAttendance=async()=>{
-  document.querySelector('a[href="#/hr/attendances"]').click()
+  document.querySelector('a[href="#/hr/attendance-list"]').click()
   await until(()=>document.querySelector('.attendance-view tbody tr'))
 }
 try {
@@ -42,7 +42,20 @@ try {
   check(!document.querySelector('.hr-actions')&&!document.querySelector('.attendance-view'),'Chưa đăng nhập không thấy dữ liệu/điều hướng HR')
   await login('hr1@company1.demo','HrDemo@123')
   check(!!document.querySelector('#home-title'),'Thiếu khung trang chủ của A')
-  check(!!document.querySelector('.hr-actions a[href="#/hr/attendances"]'),'HR phải có điều hướng Bảng công')
+  document.querySelector('a[href="#/hr/attendances"]').click()
+  await until(()=>document.querySelector('.scroll tbody button'))
+  check(document.querySelector('.scroll tbody tr').textContent.includes('NV'),'Lưới HR thiếu nhân viên')
+  document.querySelector('.scroll tbody button:not(:disabled)').click()
+  await until(()=>document.querySelector('dialog[open] textarea'))
+  document.querySelector('dialog').close()
+  window.location.hash='#/hr'
+  await until(()=>document.querySelector('.hr-actions'))
+  document.querySelector('a[href="#/hr/leave"]').click()
+  await until(()=>document.querySelector('tbody button'))
+  check(document.querySelector('tbody').textContent.includes('Chờ duyệt'),'Danh sách mặc định thiếu đơn chờ')
+  window.location.hash='#/hr'
+  await until(()=>document.querySelector('.hr-actions'))
+  check(!!document.querySelector('.hr-actions a[href="#/hr/attendance-list"]'),'HR phải có điều hướng Bảng công')
   await goAttendance()
   check(document.querySelector('.attendance-view h2').textContent.includes('TechViet'),'HR1 không xem đúng công ty')
   check(document.querySelectorAll('.attendance-view tbody tr').length===20,'Trang đầu có 20 bản ghi thật')
@@ -89,7 +102,7 @@ try {
   await until(()=>document.querySelector('.attendance-view tbody tr'))
   check(document.querySelector('.attendance-view h2').textContent.includes('TechViet'),'Thử lại phải gọi DB thật đúng công ty')
   await mount();await until(()=>document.querySelector('.attendance-view tbody tr'))
-  check(window.location.hash==='#/hr/attendances','Khôi phục phiên không giữ đường dẫn công')
+  check(window.location.hash==='#/hr/attendance-list','Khôi phục phiên không giữ đường dẫn công')
   check(document.querySelector('.attendance-view h2').textContent.includes('TechViet'),'Khôi phục phiên sai công ty')
   document.querySelector('.subview-bar button').click();await until(()=>document.querySelector('#home-title'))
   check(document.querySelector('#home-title').textContent.includes('HR'),'Không trở lại trang chủ HR')
@@ -140,7 +153,7 @@ try {
   window.fetch=originalFetch
   await login('admin001','AdminDemo@123')
   check(!document.querySelector('.hr-actions'),'Admin không được có menu công HR')
-  window.location.hash='#/hr/attendances';await until(()=>document.querySelector('[role=alert]'))
+  window.location.hash='#/hr/attendance-list';await until(()=>document.querySelector('[role=alert]'))
   check(!document.querySelector('.attendance-view'),'Admin sửa hash không được thấy bảng công')
   check((await originalFetch(base+'/app/controller/attendance.php',{credentials:'include'})).status===403,'Server phải chặn Admin')
   check(document.querySelector('main [role=alert]')?.textContent.includes('403'),'Admin phải thấy lỗi 403 ở route HR')
@@ -148,6 +161,13 @@ try {
   check(document.querySelector('#home-title').textContent.includes('Admin'),'Phải quay về được trang chủ Admin')
   await logout()
   await login('nv0002@techviet.example.com','Demo@12345','techviet')
+  await until(()=>document.querySelector('.work strong'))
+  document.querySelector('a[href="#/employee/attendance"]').click()
+  await until(()=>document.querySelector('.work tbody tr'))
+  check(document.querySelector('.stats').textContent.includes('Ngày công'),'Lịch sử NV thiếu tổng hợp')
+  window.location.hash='#/employee/leave'
+  await until(()=>document.querySelector('fieldset textarea'))
+  check(document.querySelectorAll('fieldset option').length===4,'Thiếu loại nghỉ')
   check(!document.querySelector('.hr-actions')&&!document.querySelector('.attendance-view'),'NV không có công HR')
   check((await originalFetch(base+'/app/controller/attendance.php',{credentials:'include'})).status===403,'Server phải chặn NV')
   await logout()
