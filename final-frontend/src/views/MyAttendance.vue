@@ -8,7 +8,7 @@ const today = computed(() => data.value?.today)
 const record = computed(() => today.value?.attendance)
 const time = computed(() => new Date(clock.value).toLocaleTimeString('vi-VN', {timeZone:'Asia/Ho_Chi_Minh', hour12:false}))
 const hours = n => Math.floor(n/60)+' giờ '+n%60+' phút'
-let timer
+let timer, offset = 0
 async function load(month, action) {
   if (busy.value) return
   const replace = Boolean(record.value?.check_out)
@@ -21,6 +21,7 @@ async function load(month, action) {
     })
     data.value = result
     clock.value = Date.parse(result.server_time)
+    offset = clock.value - Date.now()
   } catch (e) {
     if ([401,403].includes(e.status)) emit('session-lost')
     error.value = e.message
@@ -29,8 +30,9 @@ async function load(month, action) {
 onMounted(() => {
   load()
   timer = setInterval(() => {
-    clock.value += 1000
-    if (data.value && time.value === '00:00:00') load()
+    clock.value = Date.now() + offset
+    const date = new Date(clock.value + 7*3600000).toISOString().slice(0,10)
+    if (today.value && !error.value && date !== today.value.date) load()
   },1000)
 })
 onUnmounted(() => clearInterval(timer))

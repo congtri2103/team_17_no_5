@@ -28,7 +28,7 @@ function leave_review(PDO $pdo, array $auth, string $method): never
     $id = positive_integer($b['id'] ?? null,'id');
     $approve = $b['action'] === 'approve';
     $reason = !$approve && is_string($b['reject_reason'] ?? null) ? trim($b['reject_reason']) : null;
-    if (!$approve && (!$reason || mb_strlen($reason)>255)) throw new ApiException(422,'Hãy nhập lý do từ chối (tối đa 255 ký tự).');
+    if (!$approve && ($reason === null || $reason === '' || mb_strlen($reason)>255)) throw new ApiException(422,'Hãy nhập lý do từ chối (tối đa 255 ký tự).');
     $row = $model->decide($auth['id'],$id,$approve,$reason);
     $subject = $approve ? 'Đơn nghỉ đã được duyệt' : 'Đơn nghỉ bị từ chối';
     $sent = leave_notify($row,$subject,$subject.($approve ? '' : ' · '.$reason),'employee/attendance');

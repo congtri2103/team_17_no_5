@@ -6,7 +6,7 @@ const endpoint = '/app/controller/leave.php'
 const form = reactive({leave_type:1,half_day:0,start_date:'',end_date:'',reason:''})
 const info = ref(null), preview = ref(null), done = ref(null), error = ref(''), busy = ref(false)
 const days = computed(() => {
-  if (!info.value || !form.start_date || !form.end_date || form.start_date.slice(0,4)!==form.end_date.slice(0,4)) return 0
+  if (form.start_date.length!==10 || form.end_date.length!==10 || !info.value || !form.start_date || !form.end_date || form.start_date.slice(0,4)!==form.end_date.slice(0,4)) return 0
   let count = 0
   for (let t=Date.parse(form.start_date); t<=Date.parse(form.end_date); t+=86400000) {
     if (info.value.work_days.includes(new Date(t).getUTCDay() || 7)) count++

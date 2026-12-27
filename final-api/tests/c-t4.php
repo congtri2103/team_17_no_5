@@ -52,6 +52,8 @@ $hr = callApi('auth.php',null,['username'=>'hr1@company1.demo','password'=>'HrDe
 $other = callApi('auth.php',null,['username'=>'hr2@company2.demo','password'=>'Hr2Demo@123']);
 $mine = 'attendance.php?view=mine';
 callApi($mine,$hr,null,403);
+callApi($mine,null,null,401);
+callApi($mine,[$nv[0],''],['action'=>'check_in'],403);
 callApi($mine.'&employee_id=201',$nv,null,422);
 callApi($mine.'&month=9999-01',$nv,null,422);
 callApi($mine,$nv,['action'=>'check_out'],409);
@@ -64,7 +66,7 @@ callApi($mine,$nv,['action'=>'check_out','replace'=>true]);
 echo "PASS #37\n";
 $leave = 'leave.php';
 date_default_timezone_set('Asia/Ho_Chi_Minh');
-$monday = new DateTimeImmutable('first monday of January '.(date('Y')+1));
+$monday = new DateTimeImmutable('first monday of March '.(date('Y')+1));
 $day = fn(int $offset) => $monday->modify("+$offset days")->format('Y-m-d');
 $body = ['action'=>'create','start_date'=>$day(0),'end_date'=>$day(0),'half_day'=>1,'leave_type'=>1,'reason'=>'Test'];
 callApi($leave,$hr,['action'=>'create'],422);
@@ -77,7 +79,7 @@ $preview = callApi($leave,$nv,array_replace($body,['action'=>'confirm']));
 verify($preview['days']===0.5,'half');
 race($leave,[$nv,$nv2],[$body,$body]);
 $second = callApi($leave,$nv,array_replace($body,['half_day'=>2]));
-verify(!$second['mail_sent'],'no SMTP');
+verify($second['mail_sent'] === (getenv('SMTP_TEST') === '1'),'SMTP result');
 $balance = callApi($leave.'?year='.$monday->format('Y'),$nv);
 verify($balance['balance']==11,'balance');
 echo "PASS #38\n";
@@ -115,3 +117,25 @@ $index = (int)$past->format('j')-1;
 verify(callApi($mine.'&month='.$month,$nv)['days'][$index]['symbol']==='½P','history');
 verify(callApi($grid.'?q=NV0001&month='.$month,$hr)['rows'][0]['days'][$index]['symbol']==='½P','HR');
 echo "PASS #44\n";
+if (getenv('SMTP_TEST') === '1') {
+    $mail = file_get_contents('/tmp/c-mail.log');
+    verify(substr_count($mail,'Subject: ') === 6 && str_contains($mail,'hr1@company1.demo')
+        && str_contains($mail,'minh.pham@example.com') && str_contains($mail,'#/hr/leave')
+        && str_contains($mail,'Đổi lịch'), 'SMTP content and duplicate guard');
+    echo "PASS SMTP mock (6)\n";
+}
+require getenv('TEST_APP').'/app/common/db.php';
+$db = db();
+// Two non-overlapping requests compete for the final half day.
+$db->exec('UPDATE employees SET leave_days_per_year=1 WHERE id=101 AND company_id=1');
+race($leave,[$nv,$nv2],array_map(fn($i)=>array_replace($body,['start_date'=>$day($i),'end_date'=>$day($i)]),[1,2]));
+$db->exec('UPDATE employees SET leave_days_per_year=0 WHERE id=101 AND company_id=1');
+$pending = callApi($leave.'?status=1&q=NV0001&from='.$day(1),$hr)['rows'][0];
+callApi($leave,$hr,['action'=>'approve','id'=>$pending['id']],409);
+$db->exec("UPDATE employees SET status=2,resign_date=CURDATE() WHERE company_id=1 AND id=101");
+callApi($mine,$nv,null,403);
+$db->exec("UPDATE employees SET status=1,resign_date=NULL WHERE company_id=1 AND id=101");
+$db->exec('UPDATE users SET status=2 WHERE company_id=1');
+callApi($mine,$nv2,null,403);
+callApi($grid,$hr,null,403);
+echo "PASS #30\n";
