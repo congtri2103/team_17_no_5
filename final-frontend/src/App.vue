@@ -6,6 +6,7 @@ import { ApiError, apiRequest, setCsrfToken } from './services/api.js'
 import { canAccessHash, defaultHashForRole, isKnownHash } from './services/roleShell.js'
 import LeaveForm from './views/LeaveForm.vue'
 import MyAttendance from './views/MyAttendance.vue'
+import HrCalendar from './views/HrCalendar.vue'
 import AttendanceView from './views/AttendanceView.vue'
 import DepartmentView from './views/DepartmentView.vue'
 import EmployeeView from './views/EmployeeView.vue'
@@ -241,14 +242,15 @@ onMounted(() => {
       </button>
     </section>
 
-    <section v-else-if="isHrAttendances || isHrDepartments || isHrEmployees" class="panel">
+    <section v-else-if="route === '#/hr/attendance-list' || isHrAttendances || isHrDepartments || isHrEmployees" class="panel">
       <nav class="subview-bar" aria-label="Điều hướng HR">
         <button type="button" @click="navigate('#/hr')">← Về trang chủ HR</button>
         <a href="#/hr/departments" :aria-current="isHrDepartments ? 'page' : undefined">Phòng ban</a>
         <a href="#/hr/employees" :aria-current="isHrEmployees ? 'page' : undefined">Nhân viên</a>
         <a href="#/hr/attendances" :aria-current="isHrAttendances ? 'page' : undefined">Bảng công</a>
       </nav>
-      <AttendanceView v-if="isHrAttendances" @auth-required="onAttendanceAuthRequired" />
+      <HrCalendar v-if="isHrAttendances" @auth-required="onAttendanceAuthRequired" />
+      <AttendanceView v-else-if="route === '#/hr/attendance-list'" @auth-required="onAttendanceAuthRequired" />
       <DepartmentView v-else-if="isHrDepartments" @session-lost="onViewSessionLost" />
       <EmployeeView v-else @session-lost="onViewSessionLost" />
     </section>
@@ -286,7 +288,8 @@ onMounted(() => {
         <div class="hr-actions">
           <a class="nav-link" href="#/hr/departments">Phòng ban</a>
           <a class="nav-link" href="#/hr/employees">Nhân viên</a>
-          <a class="nav-link" href="#/hr/attendances">Xem bảng công mẫu</a>
+          <a class="nav-link" href="#/hr/attendances">Bảng công tháng</a>
+          <a class="nav-link" href="#/hr/attendance-list">Danh sách công</a>
         </div>
       </div>
 
