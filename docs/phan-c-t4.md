@@ -53,3 +53,7 @@ Bỏ -e SMTP_TEST=1 khi thử lỗi thiếu cấu hình thư. Cả hai chế đ�
 | SMTP cục bộ | 6 thư qua máy chủ giả lập cho luồng tạo, duyệt và từ chối. Chưa có bằng chứng hộp thư thật |
 
 Chưa chốt T4. Chờ review phần C của Mạnh, hợp nhất trên main, chạy luồng A/B đăng ký công ty → mời NV → đặt mật khẩu, xác nhận nhận email thật và xác nhận của ba thành viên. #48 còn lỗi phản hồi 413 trên PHP 8.6. Không có kết luận đã nộp bài.
+
+### Ghép thử với cấu hình công ty
+
+Nhánh local preview-t4 tại 5847278 ghép mã phần C f39b599 với PR #49 tại 499e042. Đã xử lý xung đột App.vue và roleShell.js trên nhánh này. Bản ghép qua 43 kiểm tra frontend, build và c-t4.sh với SMTP giả lập. Trên bản sao tạm của test Chrome, bổ sung thao tác NV0002 gửi đơn ngày 07/06/2027 rồi HR duyệt trên giao diện. Tổng 71 kiểm tra đạt, có thông báo đúng khi thiếu SMTP và đơn biến mất khỏi hàng chờ. Hai thao tác ghi này chỉ chạy trong DB tạm, không thêm vào bộ test trình duyệt T2 dùng lại. PR #48 chưa ghép.
