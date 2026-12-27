@@ -8,3 +8,7 @@ Ghép lại theo hướng dẫn SQL T2 với thư mục đầu ra trống. Impor
 Ngày làm việc là chuỗi ISO trong companies. Các hàm trong work_time.php nhận giờ H:i hoặc H:i:s cùng ngày, trả phút nguyên sau khi trừ giao nghỉ trưa. Quá ngưỡng muộn tính từ đầu ca. leave_days tính cả hai đầu mút. Mã loại, buổi và trạng thái trong define.php dùng chung cho Vue qua API. Khóa ghép công ty với nhân viên và HR ngăn tham chiếu chéo.
 
 Ngày 27/12, PHP 8.6.0 và MariaDB 11.7.2 đạt 5695 kiểm tra import gồm 2 công ty, 36 NV, 1408 bản ghi công và đủ 4 trạng thái nghỉ mỗi công ty. Số kiểm tra thay đổi theo ngày import.
+
+## #37 — Chấm công
+
+Trang chủ NV và #/employee/attendance dùng GET attendance.php?view=mine với month tùy chọn. POST cùng đường dẫn nhận action check_in hoặc check_out, replace=true khi xác nhận cập nhật. Giờ và IP từ máy chủ. API GET của HR T2 vẫn giữ nguyên. Test c-t4.sh dùng 4 worker PHP, hai phiên NV thật cùng check-in cho một kết quả 200 và một 409. Test đổi ID, tháng tương lai, sai quyền, check-out thiếu giờ vào và xác nhận cập nhật đều đạt.
