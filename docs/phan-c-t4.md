@@ -1,0 +1,10 @@
+# Phần C tuần 3–4
+
+## #31 — SQL và thời gian
+
+Chạy `php database/tests/assemble.php` và `php final-api/tests/work-time.php`.
+Ghép lại theo hướng dẫn SQL T2 với thư mục đầu ra trống. Import database/schema.sql rồi database/seed.sql vào DB test mới, sau đó chạy `php database/tests/integrated.php --database=hrm17_integrated_test` với biến HRM_TEST_* như T2. DB T2 đang dùng có thể thêm riêng database/parts/c_leave.sql một lần. Seed chỉ dùng trên DB demo mới.
+
+Ngày làm việc là chuỗi ISO trong companies. Các hàm trong work_time.php nhận giờ H:i hoặc H:i:s cùng ngày, trả phút nguyên sau khi trừ giao nghỉ trưa. Quá ngưỡng muộn tính từ đầu ca. leave_days tính cả hai đầu mút. Mã loại, buổi và trạng thái trong define.php dùng chung cho Vue qua API. Khóa ghép công ty với nhân viên và HR ngăn tham chiếu chéo.
+
+Ngày 27/12, PHP 8.6.0 và MariaDB 11.7.2 đạt 5695 kiểm tra import gồm 2 công ty, 36 NV, 1408 bản ghi công và đủ 4 trạng thái nghỉ mỗi công ty. Số kiểm tra thay đổi theo ngày import.

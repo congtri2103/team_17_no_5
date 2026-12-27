@@ -125,6 +125,11 @@ try {
     $id = (int)$sample['id'];
     $companyId = (int)$sample['company_id'];
     $otherId = (int)array_values(array_filter(array_keys($companies), static fn($value) => (int)$value !== $companyId))[0];
+    foreach ([$companyId, $otherId] as $cid) {
+        check((int)$db->query("SELECT COUNT(DISTINCT status) FROM leave_requests WHERE company_id=$cid")->fetchColumn() === 4, 'Thiếu trạng thái nghỉ');
+    }
+    rejects($db, "UPDATE leave_requests SET company_id=$otherId WHERE company_id=$companyId AND status=1", 1452);
+    rejects($db, "UPDATE leave_requests SET approved_by={$hrByCompany[$otherId]} WHERE company_id=$companyId AND status=2", 1452);
     rejects($db, "UPDATE attendances SET company_id=$otherId WHERE id=$id", 1452);
     rejects($db, "UPDATE attendances SET edited_by={$hrByCompany[$otherId]}, edited_reason='test' WHERE id=$id", 1452);
     $constraintError = str_contains($db->getAttribute(PDO::ATTR_SERVER_VERSION), 'MariaDB') ? 4025 : 3819;
