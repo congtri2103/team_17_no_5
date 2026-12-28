@@ -4,6 +4,7 @@ import AppHeader from './components/AppHeader.vue'
 import { toHeaderUser } from './components/headerMenu.js'
 import { ApiError, apiRequest, setCsrfToken } from './services/api.js'
 import { canAccessHash, defaultHashForRole, isKnownHash } from './services/roleShell.js'
+import ForgotPasswordView from './views/ForgotPasswordView.vue'
 import LeaveReview from './views/LeaveReview.vue'
 import LeaveForm from './views/LeaveForm.vue'
 import MyAttendance from './views/MyAttendance.vue'
@@ -177,6 +178,10 @@ onMounted(() => {
       <button type="button" @click="restoreSession">Thử lại</button>
     </section>
 
+    <section v-else-if="!currentUser && route === '#/forgot-password'">
+      <ForgotPasswordView @go-login="navigate('#/')" />
+    </section>
+
     <section v-else-if="!currentUser" class="panel" aria-labelledby="login-title">
       <h1 id="login-title">Đăng nhập hệ thống HRM</h1>
       <p class="intro">Dùng chung cho Admin, HR và Nhân viên. Admin/HR bỏ trống ô Mã công ty.</p>
@@ -224,6 +229,9 @@ onMounted(() => {
         <button type="submit" :disabled="busy">
           {{ busy ? 'Đang đăng nhập…' : 'Đăng nhập' }}
         </button>
+        <p class="forgot-link">
+          <a href="#/forgot-password" @click.prevent="navigate('#/forgot-password')">Quên mật khẩu? (Dành cho HR)</a>
+        </p>
       </form>
     </section>
 
