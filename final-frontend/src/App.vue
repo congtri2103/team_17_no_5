@@ -4,6 +4,7 @@ import AppHeader from './components/AppHeader.vue'
 import { toHeaderUser } from './components/headerMenu.js'
 import { ApiError, apiRequest, setCsrfToken } from './services/api.js'
 import { canAccessHash, defaultHashForRole, isKnownHash } from './services/roleShell.js'
+import AdminUsersView from './views/AdminUsersView.vue'
 import LeaveReview from './views/LeaveReview.vue'
 import LeaveForm from './views/LeaveForm.vue'
 import MyAttendance from './views/MyAttendance.vue'
@@ -32,6 +33,7 @@ const headerUser = computed(() => toHeaderUser(currentUser.value))
 const routeKnown = computed(() => isKnownHash(route.value))
 const routeAllowed = computed(() => !currentUser.value || canAccessHash(currentUser.value.role, route.value))
 const isHrAttendances = computed(() => currentUser.value?.role === 'hr' && route.value === '#/hr/attendances')
+const isAdminUsers = computed(() => currentUser.value?.role === 'admin' && route.value === '#/admin/users')
 const isHrDepartments = computed(() => currentUser.value?.role === 'hr' && route.value === '#/hr/departments')
 const isHrEmployees = computed(() => currentUser.value?.role === 'hr' && route.value === '#/hr/employees')
 
@@ -243,6 +245,10 @@ onMounted(() => {
       </button>
     </section>
 
+    <section v-else-if="isAdminUsers">
+      <AdminUsersView @auth-required="onAttendanceAuthRequired" />
+    </section>
+
     <section v-else-if="route === '#/hr/attendance-list' || isHrAttendances || isHrDepartments || isHrEmployees" class="panel">
       <nav class="subview-bar" aria-label="Điều hướng HR">
         <button type="button" @click="navigate('#/hr')">← Về trang chủ HR</button>
@@ -281,7 +287,9 @@ onMounted(() => {
       <div v-if="currentUser.role === 'admin'" class="role-box">
         <h2>Khu vực Quản trị hệ thống</h2>
         <p>Tài khoản: <code>{{ currentUser.login_id }}</code></p>
-        <p>Phạm vi T2: Khung trang chủ Admin và đăng nhập/đăng xuất.</p>
+        <div class="hr-actions">
+          <a class="nav-link" href="#/admin/users">Quản lý tài khoản công ty</a>
+        </div>
       </div>
 
       <div v-else-if="currentUser.role === 'hr'" class="role-box">
