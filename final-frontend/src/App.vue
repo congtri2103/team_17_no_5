@@ -4,6 +4,10 @@ import AppHeader from './components/AppHeader.vue'
 import { toHeaderUser } from './components/headerMenu.js'
 import { ApiError, apiRequest, setCsrfToken } from './services/api.js'
 import { canAccessHash, defaultHashForRole, isKnownHash, baseHash } from './services/roleShell.js'
+import LeaveReview from './views/LeaveReview.vue'
+import LeaveForm from './views/LeaveForm.vue'
+import MyAttendance from './views/MyAttendance.vue'
+import HrCalendar from './views/HrCalendar.vue'
 import AttendanceView from './views/AttendanceView.vue'
 import RegisterView from './views/RegisterView.vue'
 import ActivateView from './views/ActivateView.vue'
@@ -253,18 +257,22 @@ onMounted(() => {
       </button>
     </section>
 
-    <section v-else-if="isHrAttendances || isHrDepartments || isHrEmployees" class="panel">
+    <section v-else-if="route === '#/hr/attendance-list' || isHrAttendances || isHrDepartments || isHrEmployees" class="panel">
       <nav class="subview-bar" aria-label="Điều hướng HR">
         <button type="button" @click="navigate('#/hr')">← Về trang chủ HR</button>
         <a href="#/hr/departments" :aria-current="isHrDepartments ? 'page' : undefined">Phòng ban</a>
         <a href="#/hr/employees" :aria-current="isHrEmployees ? 'page' : undefined">Nhân viên</a>
         <a href="#/hr/attendances" :aria-current="isHrAttendances ? 'page' : undefined">Bảng công</a>
       </nav>
-      <AttendanceView v-if="isHrAttendances" @auth-required="onAttendanceAuthRequired" />
+      <HrCalendar v-if="isHrAttendances" @auth-required="onAttendanceAuthRequired" />
+      <AttendanceView v-else-if="route === '#/hr/attendance-list'" @auth-required="onAttendanceAuthRequired" />
       <DepartmentView v-else-if="isHrDepartments" @session-lost="onViewSessionLost" />
       <EmployeeView v-else @session-lost="onViewSessionLost" />
     </section>
 
+    <LeaveReview v-else-if="route === '#/hr/leave'" @session-lost="onViewSessionLost" />
+    <LeaveForm v-else-if="route === '#/employee/leave'" @session-lost="onViewSessionLost" />
+    <MyAttendance v-else-if="route === '#/employee/attendance'" class="panel" @session-lost="onViewSessionLost" />
     <section v-else class="panel" aria-labelledby="home-title">
       <div class="home-header">
         <div>
@@ -294,16 +302,19 @@ onMounted(() => {
         <h2>Khu vực Quản trị nhân sự (HR)</h2>
         <p>Email: <code>{{ currentUser.email }}</code></p>
         <div class="hr-actions">
+          <a class="nav-link" href="#/hr/leave">Duyệt nghỉ phép</a>
           <a class="nav-link" href="#/hr/departments">Phòng ban</a>
           <a class="nav-link" href="#/hr/employees">Nhân viên</a>
-          <a class="nav-link" href="#/hr/attendances">Xem bảng công mẫu</a>
+          <a class="nav-link" href="#/hr/attendances">Bảng công tháng</a>
+          <a class="nav-link" href="#/hr/attendance-list">Danh sách công</a>
         </div>
       </div>
 
       <div v-else class="role-box">
         <h2>Khu vực Nhân viên</h2>
         <p>Mã NV: <code>{{ currentUser.code }}</code> · Email: <code>{{ currentUser.email }}</code></p>
-        <p>Phạm vi T2: Khung trang chủ Nhân viên và đăng nhập/đăng xuất.</p>
+        <a class="nav-link" href="#/employee/leave">Đăng ký nghỉ phép</a>
+        <MyAttendance compact @session-lost="onViewSessionLost" />
       </div>
     </section>
   </main>

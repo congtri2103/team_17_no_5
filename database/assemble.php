@@ -25,7 +25,9 @@ try {
     foreach (['b-schema', 'a-schema', 'b-seed', 'a-seed'] as $key) { $parts[$key] = $read($options[$key]); }
     $parts['c-schema'] = $read(__DIR__ . '/parts/c_attendances.sql');
     $parts['c-seed'] = $read(__DIR__ . '/parts/c_attendances_seed.sql');
-    foreach (['b-seed', 'a-seed', 'c-seed'] as $key) {
+    $parts['leave-schema'] = $read(__DIR__ . '/parts/c_leave.sql');
+    $parts['leave-seed'] = $read(__DIR__ . '/parts/c_leave_seed.sql');
+    foreach (['b-seed', 'a-seed', 'c-seed', 'leave-seed'] as $key) {
         validate_seed_sql($parts[$key], $key);
     }
     $out = $options['out-dir'] ?? __DIR__;
@@ -36,11 +38,11 @@ try {
             throw new RuntimeException("$out/$name đã có SQL. Chọn thư mục trống bằng --out-dir và review diff trước khi thay.");
         }
     }
-    $schema = "-- SQL tổng: B (tổ chức) -> A (tài khoản) -> C (công). Review vòng tham chiếu A/B trước khi import.\nSET NAMES utf8mb4;\n\n";
-    foreach (['b-schema', 'a-schema', 'c-schema'] as $key) { $schema .= "-- ===== $key =====\n" . $parts[$key] . "\n\n"; }
+    $schema = "-- SQL tổng: B (tổ chức) -> A (tài khoản) -> C (công và nghỉ phép). Review vòng tham chiếu A/B trước khi import.\nSET NAMES utf8mb4;\n\n";
+    foreach (['b-schema', 'a-schema', 'c-schema', 'leave-schema'] as $key) { $schema .= "-- ===== $key =====\n" . $parts[$key] . "\n\n"; }
     $schema = rtrim($schema) . "\n";
     $seed = "-- Chỉ import trên database phát triển trống sau schema.sql.\nSET NAMES utf8mb4;\nSET time_zone = '+07:00';\nSTART TRANSACTION;\n\n";
-    foreach (['b-seed', 'a-seed', 'c-seed'] as $key) { $seed .= "-- ===== $key =====\n" . $parts[$key] . "\n\n"; }
+    foreach (['b-seed', 'a-seed', 'c-seed', 'leave-seed'] as $key) { $seed .= "-- ===== $key =====\n" . $parts[$key] . "\n\n"; }
     $seed .= "COMMIT;\n";
     foreach (['schema.sql'=>$schema, 'seed.sql'=>$seed] as $name=>$text) {
         if (file_put_contents("$out/$name", $text) === false) { throw new RuntimeException("Không ghi được $out/$name"); }

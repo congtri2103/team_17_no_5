@@ -18,3 +18,7 @@ function catalog_label(array $catalog, mixed $code): string
 {
     return is_int($code) && isset($catalog[$code]) ? $catalog[$code] : '—';
 }
+
+const LEAVE_TYPES = [1 => 'Phép năm', 2 => 'Nghỉ ốm', 3 => 'Nghỉ không lương', 4 => 'Việc riêng có lương'];
+const LEAVE_STATUSES = [1 => 'Chờ duyệt', 2 => 'Đã duyệt', 3 => 'Từ chối', 4 => 'Đã hủy'];
+const LEAVE_SESSIONS = [0 => 'Cả ngày', 1 => 'Buổi sáng', 2 => 'Buổi chiều'];
