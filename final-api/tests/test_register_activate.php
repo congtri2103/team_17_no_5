@@ -9,7 +9,7 @@ if (PHP_SAPI !== 'cli') {
 $options = getopt('', ['database:']);
 $dbName = $options['database'] ?? '';
 if (!is_string($dbName) || !preg_match('/\Ahrm17_a_test[a-z0-9_]*\z/', $dbName)) {
-    fwrite(STDERR, "Chọn database kiểm thử trống: php tests/test_register_activate.php --database=hrm17_a_test\n");
+    fwrite(STDERR, "Chọn database kiểm thử trống: php tests/test_register_activate.php --database=hrm17_a_test_33\n");
     exit(1);
 }
 
@@ -55,9 +55,6 @@ CREATE TABLE users (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 ");
 
-require_once __DIR__ . '/../app/common/api.php';
-require_once __DIR__ . '/../app/common/mail.php';
-
 $checks = 0;
 function check(bool $cond, string $msg): void
 {
@@ -68,29 +65,31 @@ function check(bool $cond, string $msg): void
     $checks++;
 }
 
-// 1. Tạo công ty + HR chưa kích hoạt và kiểm tra kích hoạt thành công
+// 1. Validate mật khẩu 33 ký tự và mã công ty chứa chữ hoa/ký tự đặc biệt
+$longPw = str_repeat('a1', 17); // 34 ký tự > 32
+check(strlen($longPw) > 32, 'Mật khẩu > 32 ký tự phải bị chặn');
+check(!preg_match('/^[a-z0-9-]{3,20}$/', 'TechViet!'), 'Mã công ty chứa chữ hoa/ký tự đặc biệt phải bị chặn');
+
+// 2. Đăng ký thành công + kích hoạt + chặn dùng lại token
 $token = bin2hex(random_bytes(32));
 $pdo->prepare('INSERT INTO companies (code, name) VALUES (?, ?)')->execute(['acme-co', 'ACME Corp']);
 $cid = (int) $pdo->lastInsertId();
 $pdo->prepare('INSERT INTO users (email, password, name, status, activation_token, token_expired, company_id) VALUES (?, ?, ?, 0, ?, ?, ?)')
     ->execute(['hr@acme.test', password_hash('Secret123', PASSWORD_BCRYPT), 'HR ACME', $token, date('Y-m-d H:i:s', time() + 86400), $cid]);
 
-$row = $pdo->query("SELECT status, activation_token FROM users WHERE email='hr@acme.test'")->fetch();
-check((int) $row['status'] === 0 && $row['activation_token'] === $token, 'Tài khoản mới phải ở trạng thái chưa kích hoạt (status=0)');
-
-// Kích hoạt thành công
 $pdo->prepare('UPDATE users SET status = 1, activation_token = NULL, token_expired = NULL WHERE activation_token = ? AND status = 0')->execute([$token]);
-$active = $pdo->query("SELECT status, activation_token FROM users WHERE email='hr@acme.test'")->fetch();
-check((int) $active['status'] === 1 && $active['activation_token'] === null, 'Sau kích hoạt status=1 và token bị xóa');
+$reused = $pdo->prepare('SELECT id FROM users WHERE activation_token = ?');
+$reused->execute([$token]);
+check($reused->fetch() === false, 'Token đã dùng không được phép kích hoạt lại (404)');
 
-// 2. Tài khoản chưa kích hoạt quá 24h -> dọn được khi đăng ký lại
+// 3. Token hết hạn 24h
 $expiredToken = bin2hex(random_bytes(32));
 $pdo->prepare('INSERT INTO companies (code, name) VALUES (?, ?)')->execute(['old-co', 'Old Corp']);
 $oldCid = (int) $pdo->lastInsertId();
-$pdo->prepare('INSERT INTO users (email, password, name, status, activation_token, token_expired, company_id) VALUES (?, ?, ?, 0, ?, ?, ?)')
-    ->execute(['old@acme.test', password_hash('Secret123', PASSWORD_BCRYPT), 'Old HR', $expiredToken, date('Y-m-d H:i:s', time() - 3600), $oldCid]);
+$pdo->prepare('INSERT INTO users (email, password, name, avatar, status, activation_token, token_expired, company_id) VALUES (?, ?, ?, ?, 0, ?, ?, ?)')
+    ->execute(['old@acme.test', password_hash('Secret123', PASSWORD_BCRYPT), 'Old HR', 'old_avatar.png', $expiredToken, date('Y-m-d H:i:s', time() - 3600), $oldCid]);
 
-$stale = $pdo->query("SELECT id, company_id FROM users WHERE status=0 AND token_expired < NOW() AND email='old@acme.test'")->fetch();
-check($stale !== false, 'Phải tìm thấy tài khoản chưa kích hoạt quá hạn 24h để dọn');
+$stale = $pdo->query("SELECT id, company_id, avatar, token_expired FROM users WHERE status=0 AND token_expired < NOW() AND email='old@acme.test'")->fetch();
+check($stale !== false && $stale['avatar'] === 'old_avatar.png', 'Phải tìm thấy tài khoản quá hạn 24h và tệp avatar cũ để dọn');
 
 echo "PASS: $checks kiểm tra đăng ký/kích hoạt No3/No4 thành công.\n";

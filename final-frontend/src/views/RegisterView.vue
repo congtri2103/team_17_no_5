@@ -4,10 +4,12 @@ import { ApiError, apiRequest } from '../services/api.js'
 
 const emit = defineEmits(['go-login'])
 
-const step = ref(1) // 1: Nhập thông tin, 2: Xác nhận, 3: Hoàn tất
+const step = ref(1)
 const busy = ref(false)
 const errorMessage = ref('')
 const fieldErrors = ref({})
+const avatarFile = ref(null)
+const avatarPreviewUrl = ref('')
 
 const form = reactive({
   company_name: '',
@@ -16,24 +18,42 @@ const form = reactive({
   email: '',
   password: '',
   confirm_password: '',
-  avatar: '',
 })
+
+function onFileChange(event) {
+  const file = event.target.files?.[0] || null
+  avatarFile.value = file
+  if (avatarPreviewUrl.value) {
+    URL.revokeObjectURL(avatarPreviewUrl.value)
+    avatarPreviewUrl.value = ''
+  }
+  if (file) {
+    avatarPreviewUrl.value = URL.createObjectURL(file)
+  }
+}
 
 function validateStep1() {
   const errs = {}
-  if (!form.company_name.trim()) errs.company_name = 'Vui lòng nhập tên công ty.'
-  if (!/^[a-z0-9-]{3,20}$/.test(form.company_code.trim().toLowerCase())) {
+  if (!form.company_name.trim()) errs.company_name = 'Hãy nhập tên công ty.'
+  if (!/^[a-z0-9-]{3,20}$/.test(form.company_code.trim())) {
     errs.company_code = 'Mã công ty gồm 3–20 ký tự chữ thường, số hoặc dấu gạch ngang.'
   }
-  if (!form.name.trim()) errs.name = 'Vui lòng nhập họ tên HR.'
+  if (!form.name.trim()) errs.name = 'Hãy nhập tên hiển thị.'
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
-    errs.email = 'Email không hợp lệ.'
+    errs.email = 'Email không đúng định dạng.'
   }
-  if (form.password.length < 8) {
-    errs.password = 'Mật khẩu phải có ít nhất 8 ký tự.'
+  const pw = form.password
+  if (!pw) {
+    errs.password = 'Hãy nhập mật khẩu.'
+  } else if (pw.length < 8 || pw.length > 32) {
+    errs.password = 'Mật khẩu từ 8 đến 32 ký tự.'
+  } else if (!/[a-zA-Z]/.test(pw) || !/[0-9]/.test(pw)) {
+    errs.password = 'Mật khẩu phải có cả chữ và số.'
   }
-  if (form.confirm_password !== form.password) {
-    errs.confirm_password = 'Mật khẩu xác nhận không khớp.'
+  if (!form.confirm_password) {
+    errs.confirm_password = 'Hãy nhập lại mật khẩu.'
+  } else if (form.confirm_password !== pw) {
+    errs.confirm_password = 'Mật khẩu nhập lại không khớp.'
   }
   fieldErrors.value = errs
   return Object.keys(errs).length === 0
@@ -42,7 +62,6 @@ function validateStep1() {
 function goConfirm() {
   errorMessage.value = ''
   if (validateStep1()) {
-    form.company_code = form.company_code.trim().toLowerCase()
     step.value = 2
   }
 }
@@ -52,16 +71,20 @@ async function submitRegister() {
   errorMessage.value = ''
   fieldErrors.value = {}
   try {
+    const fd = new FormData()
+    fd.append('company_name', form.company_name.trim())
+    fd.append('company_code', form.company_code.trim())
+    fd.append('name', form.name.trim())
+    fd.append('email', form.email.trim().toLowerCase())
+    fd.append('password', form.password)
+    fd.append('confirm_password', form.confirm_password)
+    if (avatarFile.value) {
+      fd.append('avatar', avatarFile.value)
+    }
+
     await apiRequest('/app/controller/register.php', {
       method: 'POST',
-      body: {
-        company_name: form.company_name.trim(),
-        company_code: form.company_code.trim().toLowerCase(),
-        name: form.name.trim(),
-        email: form.email.trim().toLowerCase(),
-        password: form.password,
-        avatar: form.avatar.trim() || null,
-      },
+      body: fd,
     })
     form.password = ''
     form.confirm_password = ''
@@ -101,7 +124,7 @@ async function submitRegister() {
       </div>
 
       <div class="field">
-        <label for="reg-name">Họ tên HR</label>
+        <label for="reg-name">Tên hiển thị HR</label>
         <input id="reg-name" v-model="form.name" type="text" maxlength="50" required />
         <p v-if="fieldErrors.name" class="error">{{ fieldErrors.name }}</p>
       </div>
@@ -113,20 +136,20 @@ async function submitRegister() {
       </div>
 
       <div class="field">
-        <label for="reg-password">Mật khẩu (tối thiểu 8 ký tự)</label>
-        <input id="reg-password" v-model="form.password" type="password" maxlength="100" required />
+        <label for="reg-password">Mật khẩu (8–32 ký tự, gồm chữ và số)</label>
+        <input id="reg-password" v-model="form.password" type="password" maxlength="32" required />
         <p v-if="fieldErrors.password" class="error">{{ fieldErrors.password }}</p>
       </div>
 
       <div class="field">
         <label for="reg-confirm">Nhập lại mật khẩu</label>
-        <input id="reg-confirm" v-model="form.confirm_password" type="password" maxlength="100" required />
+        <input id="reg-confirm" v-model="form.confirm_password" type="password" maxlength="32" required />
         <p v-if="fieldErrors.confirm_password" class="error">{{ fieldErrors.confirm_password }}</p>
       </div>
 
       <div class="field">
-        <label for="reg-avatar">Ảnh đại diện (URL tùy chọn)</label>
-        <input id="reg-avatar" v-model="form.avatar" type="text" maxlength="250" placeholder="https://..." />
+        <label for="reg-avatar">Ảnh đại diện (jpg, jpeg, png, gif ≤ 2MB)</label>
+        <input id="reg-avatar" type="file" accept="image/jpeg,image/png,image/gif" @change="onFileChange" />
         <p v-if="fieldErrors.avatar" class="error">{{ fieldErrors.avatar }}</p>
       </div>
 
@@ -141,11 +164,11 @@ async function submitRegister() {
       <ul>
         <li><strong>Tên công ty:</strong> {{ form.company_name }}</li>
         <li><strong>Mã công ty:</strong> <code>{{ form.company_code }}</code></li>
-        <li><strong>Họ tên HR:</strong> {{ form.name }}</li>
+        <li><strong>Tên hiển thị HR:</strong> {{ form.name }}</li>
         <li><strong>Email HR:</strong> {{ form.email }}</li>
-        <li v-if="form.avatar">
+        <li v-if="avatarPreviewUrl">
           <strong>Ảnh đại diện:</strong>
-          <div><img :src="form.avatar" alt="Xem trước avatar" class="avatar-preview" /></div>
+          <div><img :src="avatarPreviewUrl" alt="Xem trước avatar" class="avatar-preview" /></div>
         </li>
       </ul>
       <div class="actions">
