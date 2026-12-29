@@ -8,6 +8,16 @@ export function emptyForm() {
   return { code: '', name: '', manager_id: '', description: '' }
 }
 
+// Điền form Sửa từ bản ghi DB; null thành chuỗi rỗng để ô nhập/danh sách chọn hiển thị đúng.
+export function formFromDepartment(department) {
+  return {
+    code: String(department?.code ?? ''),
+    name: String(department?.name ?? ''),
+    manager_id: department?.manager_id ?? '',
+    description: String(department?.description ?? ''),
+  }
+}
+
 // Chỉ gửi bốn trường nghiệp vụ. Không gửi company_id: tenant lấy từ session phía server.
 export function toPayload(form) {
   const managerId = form.manager_id === '' || form.manager_id === null || form.manager_id === undefined

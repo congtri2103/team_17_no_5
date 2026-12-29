@@ -5,7 +5,7 @@ import { createSSRApp } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import { createServer } from 'vite'
 import {
-  PER_PAGE_OPTIONS, emptyForm, managerOptionLabel, managerText, pageWindow, rowNumber, splitErrors, toPayload,
+  PER_PAGE_OPTIONS, emptyForm, formFromDepartment, managerOptionLabel, managerText, pageWindow, rowNumber, splitErrors, toPayload,
 } from '../src/views/departmentForm.js'
 
 test('toPayload chỉ gửi bốn trường nghiệp vụ, cắt khoảng trắng, trưởng phòng rỗng = null, không có company_id', () => {
@@ -72,4 +72,13 @@ test('màn Phòng ban lúc đầu: có ô tìm kiếm và nút Thêm mới, đan
   assert.ok(!html.includes('<table'))
   assert.ok(!html.includes('Thêm phòng ban'))
   for (const hardcoded of ['Phòng Phát triển', 'Phòng Kiểm thử', 'DEV', 'QA']) assert.ok(!html.includes(hardcoded), hardcoded)
+})
+
+test('formFromDepartment điền sẵn form Sửa, null thành chuỗi rỗng, giữ trưởng phòng', () => {
+  assert.deepEqual(
+    formFromDepartment({ id: 12, code: 'QA', name: 'Phòng Kiểm thử', manager_id: 107, description: null }),
+    { code: 'QA', name: 'Phòng Kiểm thử', manager_id: 107, description: '' },
+  )
+  assert.deepEqual(formFromDepartment({ code: 'HR', name: 'N', manager_id: null }), { code: 'HR', name: 'N', manager_id: '', description: '' })
+  assert.deepEqual(formFromDepartment(null), emptyForm())
 })
