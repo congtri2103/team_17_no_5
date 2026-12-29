@@ -14,3 +14,4 @@ final-api/avatar/*
 !final-api/avatar/employee/
 final-api/avatar/employee/*
 !final-api/avatar/employee/.gitkeep
+final-api/app/common/mail.config.local.php

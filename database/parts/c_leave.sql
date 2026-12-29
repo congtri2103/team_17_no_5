@@ -1,0 +1,27 @@
+CREATE TABLE leave_requests (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    company_id INT UNSIGNED NOT NULL,
+    employee_id INT UNSIGNED NOT NULL,
+    leave_type TINYINT NOT NULL CHECK (leave_type BETWEEN 1 AND 4),
+    start_date DATE NOT NULL,
+    end_date DATE NOT NULL,
+    half_day TINYINT NOT NULL DEFAULT 0 CHECK (half_day BETWEEN 0 AND 2),
+    days DECIMAL(4,1) NOT NULL CHECK (days > 0),
+    reason VARCHAR(500) NOT NULL CHECK (CHAR_LENGTH(TRIM(reason)) > 0),
+    status TINYINT NOT NULL DEFAULT 1 CHECK (status BETWEEN 1 AND 4),
+    approved_by INT UNSIGNED NULL,
+    approved_at DATETIME NULL,
+    reject_reason VARCHAR(255) NULL,
+    updated DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    created DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    KEY ix_leave_calendar (company_id, employee_id, start_date, end_date),
+    KEY ix_leave_queue (company_id, status, created),
+    FOREIGN KEY (company_id) REFERENCES companies(id),
+    FOREIGN KEY (company_id, employee_id) REFERENCES employees(company_id, id),
+    FOREIGN KEY (company_id, approved_by) REFERENCES users(company_id, id),
+    CHECK (start_date <= end_date AND YEAR(start_date) = YEAR(end_date)),
+    CHECK ((half_day = 0 AND days = FLOOR(days)) OR (half_day <> 0 AND start_date = end_date AND days = 0.5)),
+    CHECK ((status IN (2,3) AND approved_by IS NOT NULL AND approved_at IS NOT NULL)
+        OR (status IN (1,4) AND approved_by IS NULL AND approved_at IS NULL)),
+    CHECK (status <> 3 OR (reject_reason IS NOT NULL AND CHAR_LENGTH(TRIM(reject_reason)) > 0))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
