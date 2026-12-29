@@ -109,7 +109,12 @@ $pdo->exec('DELETE FROM companies WHERE id = 2');
 $pdo->commit();
 check((int) $pdo->query('SELECT COUNT(*) FROM companies WHERE id = 2')->fetchColumn() === 0, 'Công ty 2 trống phải được xóa sạch');
 
-// 3. Reset mật khẩu + rollback khi gửi mail lỗi
+// 3. Bấm Reset khi reset_requested = 0 phải bị chặn (0 dòng cập nhật -> 409)
+$noReq = $pdo->prepare('UPDATE users SET password = ?, reset_requested = 0 WHERE id = 20 AND reset_requested = 1');
+$noReq->execute([$oldHash]);
+check($noReq->rowCount() === 0, 'Không được reset mật khẩu khi reset_requested = 0');
+
+// 4. Reset mật khẩu + rollback khi gửi mail lỗi
 $pdo->beginTransaction();
 $newHash = password_hash('NewPass123', PASSWORD_DEFAULT);
 $pdo->prepare('UPDATE users SET password = ?, reset_requested = 0 WHERE id = 10 AND reset_requested = 1')->execute([$newHash]);

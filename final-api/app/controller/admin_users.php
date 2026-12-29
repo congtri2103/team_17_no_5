@@ -7,6 +7,10 @@ require_once __DIR__ . '/../common/auth.php';
 require_once __DIR__ . '/../common/mail.php';
 require_once __DIR__ . '/common.php';
 
+if (is_file(__DIR__ . '/../common/upload.php')) {
+    require_once __DIR__ . '/../common/upload.php';
+}
+
 function admin_generate_password(int $length = 10): string
 {
     $upper = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
@@ -134,11 +138,24 @@ function admin_users_api(?PDO $pdo = null, ?callable $mailer = null): never
 
             $avatar = $userRow['avatar'] ?? null;
             if (is_string($avatar) && $avatar !== '' && !str_contains($avatar, '..') && !preg_match('/^https?:\/\//i', $avatar)) {
-                $avatarPath = dirname(__DIR__, 2) . '/web/avatar/' . basename($avatar);
-                if (is_file($avatarPath)) {
-                    @unlink($avatarPath);
+                if (function_exists('upload_delete')) {
+                    upload_delete('user', $avatar);
+                } else {
+                    $root = defined('HRM_UPLOAD_ROOT') ? rtrim((string) HRM_UPLOAD_ROOT, '/\\') : dirname(__DIR__, 2) . '/web';
+                    $avatarPath = $root . '/avatar/' . basename($avatar);
+                    if (is_file($avatarPath)) {
+                        @unlink($avatarPath);
+                    }
                 }
             }
+        } catch (PDOException $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            if ((int) ($e->errorInfo[1] ?? 0) === 1451) {
+                throw new ApiException(409, 'Công ty đã có dữ liệu liên quan, không thể xóa. Hãy khóa tài khoản.');
+            }
+            throw $e;
         } catch (Throwable $e) {
             if ($pdo->inTransaction()) {
                 $pdo->rollBack();
@@ -177,7 +194,7 @@ function admin_users_api(?PDO $pdo = null, ?callable $mailer = null): never
             . '<p>Mật khẩu mới cho tài khoản HR của bạn là: <strong>' . htmlspecialchars($plainPassword, ENT_QUOTES, 'UTF-8') . '</strong></p>'
             . '<p>Vui lòng đăng nhập và đổi lại mật khẩu sau khi vào hệ thống.</p>';
 
-        $mailResult = $mailer((string) $row['email'], (string) $row['name'], '[HRM Nhóm 17] Mật khẩu mới cho tài khoản HR', $html);
+        $mailResult = $mailer((string) $row['email'], (string) $row['name'], '[Quản lý nhân sự (HRM)] Mật khẩu mới của bạn', $html);
         if (empty($mailResult['ok'])) {
             $pdo->rollBack();
             error_log('[Admin Reset Password] Gửi mail thất bại cho user #' . $id);
