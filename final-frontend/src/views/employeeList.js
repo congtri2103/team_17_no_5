@@ -43,3 +43,44 @@ export function statusClass(employee) {
   if (employee?.status === 2) return 'status-off'
   return ''
 }
+
+// ---- Bộ lọc No8 ----
+export const DEFAULT_STATUSES = [1]
+
+export function emptyFilters() {
+  return { department_id: '', job_title: '', skills: [], statuses: [...DEFAULT_STATUSES] }
+}
+
+// Query gửi lên API. Giá trị bỏ trống thì không gửi (không lọc); trạng thái luôn gửi để "bỏ chọn hết" = không lọc,
+// khác với chưa gửi (server mặc định Đang làm). Không gửi company_id: tenant lấy từ session.
+export function buildQuery({ keyword = '', filters = emptyFilters(), page = 1, perPage = PER_PAGE_OPTIONS[0] } = {}) {
+  const query = { q: keyword, page, per_page: perPage }
+  if (filters.department_id !== '' && filters.department_id !== null) query.department_id = filters.department_id
+  if (filters.job_title !== '' && filters.job_title !== null) query.job_title = filters.job_title
+  if (filters.skills?.length) query.skills = [...filters.skills].join(',')
+  query.status = [...(filters.statuses ?? [])].sort().join(',')
+  return query
+}
+
+// Đổi một giá trị trong danh sách chọn nhiều, trả mảng mới (không sửa mảng cũ).
+export function toggleValue(list, value, on) {
+  const rest = (list ?? []).filter((item) => item !== value)
+  return on ? [...rest, value] : rest
+}
+
+// Có đang lọc khác mặc định không (để chọn câu "không có kết quả" phù hợp).
+export function isFiltered(keyword, filters) {
+  const f = filters ?? emptyFilters()
+  return Boolean(String(keyword ?? '').trim())
+    || f.department_id !== '' || f.job_title !== '' || (f.skills?.length ?? 0) > 0
+    || [...(f.statuses ?? [])].sort().join(',') !== DEFAULT_STATUSES.join(',')
+}
+
+export function deleteQuestion(employee) {
+  return `Bạn có chắc chắn muốn xóa nhân viên ${employee?.code ?? ''} – ${employee?.name ?? ''}?`
+}
+
+// Hash của màn Sửa (No10): ID chỉ để tải dữ liệu, server vẫn kiểm tra ID thuộc công ty của HR.
+export function editHash(employee) {
+  return `#/hr/employee-edit?id=${encodeURIComponent(String(employee?.id ?? ''))}`
+}
