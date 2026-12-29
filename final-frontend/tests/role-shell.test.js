@@ -44,3 +44,12 @@ test('toHeaderUser chuyển đổi login_at, avatar_url và menu cho 3 vai trò'
     assert.deepEqual(menuItems(user.role), [{ key: 'logout', label: 'Đăng xuất' }])
   }
 })
+
+test('T4 chỉ mở công và phép đúng vai trò', () => {
+  for (const path of ['#/hr/attendances','#/hr/attendance-list','#/hr/leave','#/employee/attendance','#/employee/leave']) {
+    assert.ok(isKnownHash(path))
+    for (const role of ['hr','employee','admin']) {
+      assert.equal(canAccessHash(role,path),path.startsWith('#/'+role+'/'))
+    }
+  }
+})

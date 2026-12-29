@@ -6,3 +6,4 @@ dist/
 .env.*
 !.env.example
 *.log
+final-api/app/common/mail.config.local.php

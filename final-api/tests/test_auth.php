@@ -7,6 +7,8 @@ if (PHP_SAPI !== 'cli') {
     exit;
 }
 
+ob_start();
+
 $options = getopt('', ['database:']);
 $dbName = $options['database'] ?? '';
 if (!is_string($dbName) || !preg_match('/\Ahrm17_a_test[a-z0-9_]*\z/', $dbName)) {
