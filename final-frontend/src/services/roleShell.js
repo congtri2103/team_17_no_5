@@ -4,7 +4,7 @@ export const ROLE_HOME_HASH = {
   employee: '#/employee',
 }
 
-export const KNOWN_HASHES = ['#/', '#/forgot-password', '#/set-password', '#/admin', '#/hr', '#/hr/attendances', '#/hr/attendance-list', '#/hr/leave', '#/hr/departments', '#/hr/employees', '#/employee', '#/employee/attendance', '#/employee/leave']
+export const KNOWN_HASHES = ['#/', '#/register', '#/activate', '#/forgot-password', '#/set-password', '#/admin', '#/admin/users', '#/hr', '#/hr/attendances', '#/hr/attendance-list', '#/hr/leave', '#/hr/departments', '#/hr/employees', '#/employee', '#/employee/attendance', '#/employee/leave']
 
 export function baseHash(hash) {
   return (hash || '#/').split('?')[0] || '#/'
@@ -20,9 +20,10 @@ export function isKnownHash(hash) {
 }
 
 export function requiredRoleForHash(hash) {
-  if (hash === '#/admin' || hash.startsWith('#/admin/')) return 'admin'
-  if (hash === '#/hr' || hash.startsWith('#/hr/')) return 'hr'
-  if (hash === '#/employee' || hash.startsWith('#/employee/')) return 'employee'
+  const clean = baseHash(hash)
+  if (clean === '#/admin' || clean.startsWith('#/admin/')) return 'admin'
+  if (clean === '#/hr' || clean.startsWith('#/hr/')) return 'hr'
+  if (clean === '#/employee' || clean.startsWith('#/employee/')) return 'employee'
   return null
 }
 

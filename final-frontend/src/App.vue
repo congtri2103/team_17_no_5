@@ -4,6 +4,7 @@ import AppHeader from './components/AppHeader.vue'
 import { toHeaderUser } from './components/headerMenu.js'
 import { ApiError, apiRequest, setCsrfToken } from './services/api.js'
 import { baseHash, canAccessHash, defaultHashForRole, isKnownHash } from './services/roleShell.js'
+import AdminUsersView from './views/AdminUsersView.vue'
 import ForgotPasswordView from './views/ForgotPasswordView.vue'
 import SetPasswordView from './views/SetPasswordView.vue'
 import LeaveReview from './views/LeaveReview.vue'
@@ -11,6 +12,8 @@ import LeaveForm from './views/LeaveForm.vue'
 import MyAttendance from './views/MyAttendance.vue'
 import HrCalendar from './views/HrCalendar.vue'
 import AttendanceView from './views/AttendanceView.vue'
+import RegisterView from './views/RegisterView.vue'
+import ActivateView from './views/ActivateView.vue'
 import DepartmentView from './views/DepartmentView.vue'
 import EmployeeView from './views/EmployeeView.vue'
 
@@ -34,7 +37,8 @@ const routeBase = computed(() => baseHash(route.value))
 const headerUser = computed(() => toHeaderUser(currentUser.value))
 const routeKnown = computed(() => isKnownHash(route.value))
 const routeAllowed = computed(() => !currentUser.value || canAccessHash(currentUser.value.role, route.value))
-const isHrAttendances = computed(() => currentUser.value?.role === 'hr' && route.value === '#/hr/attendances')
+const isHrAttendances = computed(() => currentUser.value?.role === 'hr' && routeBase.value === '#/hr/attendances')
+const isAdminUsers = computed(() => currentUser.value?.role === 'admin' && route.value === '#/admin/users')
 const isHrDepartments = computed(() => currentUser.value?.role === 'hr' && route.value === '#/hr/departments')
 const isHrEmployees = computed(() => currentUser.value?.role === 'hr' && route.value === '#/hr/employees')
 
@@ -190,6 +194,14 @@ onMounted(() => {
       <button type="button" @click="restoreSession">Thử lại</button>
     </section>
 
+    <section v-else-if="routeBase === '#/activate'">
+      <ActivateView @go-login="navigate('#/')" />
+    </section>
+
+    <section v-else-if="!currentUser && routeBase === '#/register'">
+      <RegisterView @go-login="navigate('#/')" />
+    </section>
+
     <section v-else-if="!currentUser && route === '#/forgot-password'">
       <ForgotPasswordView @go-login="navigate('#/')" />
     </section>
@@ -241,8 +253,9 @@ onMounted(() => {
         <button type="submit" :disabled="busy">
           {{ busy ? 'Đang đăng nhập…' : 'Đăng nhập' }}
         </button>
-        <p class="forgot-link">
-          <a href="#/forgot-password" @click.prevent="navigate('#/forgot-password')">Quên mật khẩu? (Dành cho HR)</a>
+        <p class="register-link">
+          Chưa có tài khoản công ty? <a href="#/register" @click.prevent="navigate('#/register')">Đăng ký công ty &amp; HR</a>
+          · <a href="#/forgot-password" @click.prevent="navigate('#/forgot-password')">Quên mật khẩu? (Dành cho HR)</a>
         </p>
       </form>
     </section>
@@ -261,6 +274,10 @@ onMounted(() => {
       <button type="button" @click="navigate(defaultHashForRole(currentUser.role))">
         Về trang chủ của tôi
       </button>
+    </section>
+
+    <section v-else-if="isAdminUsers">
+      <AdminUsersView @auth-required="onAttendanceAuthRequired" />
     </section>
 
     <section v-else-if="route === '#/hr/attendance-list' || isHrAttendances || isHrDepartments || isHrEmployees" class="panel">
@@ -301,7 +318,9 @@ onMounted(() => {
       <div v-if="currentUser.role === 'admin'" class="role-box">
         <h2>Khu vực Quản trị hệ thống</h2>
         <p>Tài khoản: <code>{{ currentUser.login_id }}</code></p>
-        <p>Phạm vi T2: Khung trang chủ Admin và đăng nhập/đăng xuất.</p>
+        <div class="hr-actions">
+          <a class="nav-link" href="#/admin/users">Quản lý tài khoản công ty</a>
+        </div>
       </div>
 
       <div v-else-if="currentUser.role === 'hr'" class="role-box">
