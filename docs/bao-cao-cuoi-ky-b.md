@@ -14,7 +14,7 @@ Người viết: Hiền (B — Tổ chức & hồ sơ nhân sự). Tài liệu n
 | No8 Nhân viên: đủ bộ lọc, xóa có ràng buộc | BB | #41 / #61 | Xong, chờ merge | `test_employee.php` 379 PASS; E2E 21/21 |
 | No9 Nhân viên: đăng ký, kỹ năng, email mời | BB | #36 / #62 | Xong, **thư chỉ qua SMTP giả** | `test_employee_form.php` 340 PASS; E2E 13/13 |
 | No10 Nhân viên: sửa, nghỉ việc, gửi lại email | BB | #42 / #63 | Xong, **thư chỉ qua SMTP giả** | E2E 22/22 |
-| No17 Hồ sơ của tôi (nhân viên) | BB | #68 / #83 | Xong; HR dùng chung `profile.php` chờ #67 | `test_profile.php` 122 PASS; E2E 21/21; đã sửa 3 điểm theo review của Trí |
+| No17 Hồ sơ của tôi (nhân viên) | BB | #68 / #83 | Xong; HR dùng chung `profile.php`: phần HR nằm ở #87 (đang chờ sửa/ghép) | `test_profile.php` 123 PASS; E2E 21/21; đã sửa 3 điểm theo review của Trí |
 | Tích hợp, hai công ty, review A | — | #46, #72 / #64, #84 | Xong | HTTP 45/45; `docs/tich-hop-b-t5.md` |
 
 Thứ tự merge gợi ý (các nhánh xếp chồng): #48 → #49 → #60 → #61 → #62 → #63 → #64 → #80 (bản ghép của Trí) → #83 → #84 → #85 → báo cáo này.
@@ -78,7 +78,7 @@ Dữ liệu mẫu (`database/seed.sql`): 2 công ty — `techviet` (HR `hr1@comp
 | Xóa nhân viên | Xóa NV đã có chấm công / NV mới | NV có dữ liệu: 409 "hãy chuyển trạng thái Đã nghỉ việc"; NV mới xóa được, ảnh được dọn |
 | Nghỉ việc | Trạng thái "Đã nghỉ việc" + ngày | NV đang đăng nhập bị chặn ở yêu cầu kế tiếp, không đăng nhập lại được |
 | Tách công ty | Đăng nhập HR2, đổi `id` trong request vào NV/phòng ban công ty 1 | 404 ở xem, sửa, xóa, gửi lại thư; danh sách không lộ dữ liệu công ty kia |
-| Hồ sơ HR | (chưa có — chờ #67) | `profile.php` trả 501 |
+| Hồ sơ HR (No5, A1) | Chưa có trên bản đã thử: `profile.php` trả **501** cho HR. Mạnh đã mở #87 (`profile_hr.php`); đang chờ sửa theo review và ghép với `profile.php`/`ProfileView.vue` dùng chung của #83 | Sau khi ghép: HR xem hồ sơ, đổi tên/ảnh, đổi mật khẩu; nhân viên vẫn dùng được |
 
 (Chấm công tháng, duyệt nghỉ phép: phần C, xem `docs/phan-c-t4.md` và #80.)
 
@@ -93,4 +93,4 @@ Dữ liệu mẫu (`database/seed.sql`): 2 công ty — `techviet` (HR `hr1@comp
 | Chấm công, xin nghỉ, hủy đơn | (phần C) | Theo `docs/phan-c-t4.md`, #80 |
 
 ## 5. Chạy thử chung A/B/C
-Chưa tổ chức buổi chạy chung trên bản chốt (#73 chưa merge; #67, #76 chưa có PR). Việc còn lại: ghép #83–#85 và báo cáo này vào bản chung, chạy lại bộ PHP + E2E giao diện trên bản #65, rồi gắn liên kết vào #66.
+Chưa tổ chức buổi chạy chung trên bản chốt (#73 chưa merge; #67 mới có PR #87 chưa merge, #76 chưa có PR). **Chưa có**: bằng chứng nhận email thật, kết quả chạy chung A/B/C trên cùng một commit, liên kết vào #66, và kiểm chứng cập nhật avatar đồng thời bằng hai tiến trình. Kết quả của từng môi trường được giữ riêng: của tôi PHP 8.2.12 / MariaDB 10.4.32; của Trí PHP 8.6 / MariaDB 11.7.2. Việc còn lại: ghép #83–#85 và báo cáo này vào bản chung, chạy lại bộ PHP + E2E giao diện trên bản #65, rồi gắn liên kết vào #66.
