@@ -73,3 +73,20 @@ Theo đặc tả No7, sửa dùng chung popup với thêm mới (không có màn
 - Sau khi lưu, danh sách tải lại từ DB và giữ từ khóa/trang đang xem. Tìm kiếm, phân trang, thêm mới T2 giữ nguyên.
 
 Kiểm thử: `php tests/test_department.php --database=hrm17_b_test` (218 kiểm tra, gồm mục 14 cho Sửa) và `node --test tests/*.test.js`. Chạy trên PHP 8.2.12 / MariaDB 10.4.32; chưa chạy trên PHP 8.6.x / MariaDB 10.6+ / MySQL 8.
+
+## T5 — Popup thêm/sửa phòng ban (Issue #77, nâng cao)
+
+Giao diện dùng lại popup `<dialog>` của #65 (`DepartmentView.vue`) với API #60 (`POST` thêm, `PUT` sửa, `GET ?id=` đọc lại, `GET ?resource=managers` danh sách trưởng phòng). Không cần đổi mã nguồn: phần nghiệm thu được xác minh bằng E2E trên trình duyệt thật.
+
+**E2E Edge headless 24/24** (`VITE_EXTENDED_API` mặc định, DB import `schema.sql` + `seed.sql`, HR công ty 1 `hr1@company1.demo`, HR công ty 2 `hr2@company2.demo`):
+- Thêm mới mở popup ngay trên danh sách (hash không đổi), form trống; danh sách trưởng phòng chỉ có NV công ty mình (101–118 / 201–218).
+- Hủy và phím Esc: đóng popup, số dòng `departments` không đổi; mở lại thì form trống (không giữ dữ liệu gõ dở).
+- Thêm hợp lệ: đóng popup, thông báo "Đã lưu phòng ban …", danh sách đọc lại từ DB, DB có đúng `company_id`, `manager_id`.
+- Lỗi nhập: trùng mã → lỗi dưới ô mã, popup còn mở, giữ nguyên tên/mô tả đã gõ; thiếu mã → "Hãy nhập mã phòng ban."; trưởng phòng là NV công ty khác (giả mạo giá trị ô chọn) → "Trưởng phòng không hợp lệ.", không tạo bản ghi.
+- Sửa: mở popup điền sẵn dữ liệu đọc từ DB (mã, tên, trưởng phòng, mô tả); Esc khi đang sửa không ghi; mở lại hiện dữ liệu DB chứ không phải dữ liệu gõ dở; lưu xong danh sách cập nhật, **giữ từ khóa tìm kiếm**; sửa sang mã phòng khác cùng công ty → lỗi, popup còn mở, DB không đổi.
+- Hai công ty: HR2 không thấy phòng ban của công ty 1; mã `QA1` được dùng ở cả hai công ty (mã duy nhất theo công ty); sửa ở công ty 2 không đổi công ty 1; HR2 gửi `PUT` với ID phòng ban công ty 1 → 404 và dữ liệu nguyên vẹn.
+- Không có lỗi JavaScript trên trang.
+
+API: `php tests/test_department.php` 218 PASS (gồm trưởng phòng ngoài công ty, công ty chưa có NV, sửa sang mã trùng, PUT ID công ty khác).
+
+Giới hạn: PHP 8.2.12 / MariaDB 10.4.32, Node 26.14.0, Edge headless; chưa chạy PHP 8.6/MySQL 8. Gói `@fontsource`, `@lucide/vue`, `exceljs` được giả lập cục bộ vì máy không có npm (không commit). Kịch bản E2E chạy tay bằng CDP, chưa đưa vào `npm test`.
