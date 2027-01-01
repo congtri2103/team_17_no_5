@@ -6,7 +6,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createServer } from 'vite'
 
-export async function testAttendanceApp({ phpBase, temporary, binary, artifacts }) {
+export async function testAttendanceApp({ phpBase, temporary, binary, artifacts, port = 5173 }) {
   const frontend = resolve(dirname(fileURLToPath(import.meta.url)), '..')
   const html = await readFile(join(frontend, 'tests/attendance-app.html'), 'utf8')
   const previousBase = process.env.VITE_API_BASE_URL
@@ -17,7 +17,7 @@ export async function testAttendanceApp({ phpBase, temporary, binary, artifacts 
     vite = await createServer({
       root: frontend, logLevel: 'error',
       define: { 'import.meta.env.VITE_API_BASE_URL': JSON.stringify(phpBase) },
-      server: { host:'127.0.0.1', port:5173, strictPort:true, hmr:false },
+      server: { host:'127.0.0.1', port, strictPort:true, hmr:false },
       plugins: [{ name:'attendance-browser-test', configureServer(server) {
         server.middlewares.use(async (req,res,next) => {
           if (req.url?.split('?')[0] !== '/__attendance_test') return next()
@@ -36,7 +36,7 @@ export async function testAttendanceApp({ phpBase, temporary, binary, artifacts 
     browser = spawn(binary, ['--headless','--disable-gpu','--no-first-run','--no-default-browser-check',
       '--disable-background-networking',`--user-data-dir=${join(temporary,'browser-profile')}`,
       '--window-size=1100,900','--virtual-time-budget=25000',`--screenshot=${screenshot}`,
-      '--dump-dom','http://127.0.0.1:5173/__attendance_test'], {stdio:['ignore','pipe','pipe']})
+      '--dump-dom',`http://127.0.0.1:${port}/__attendance_test`], {stdio:['ignore','pipe','pipe']})
     browser.stdout.on('data',(value)=>{dom+=value})
     browser.stderr.on('data',(value)=>{errors+=value})
     browser.on('error',(error)=>{spawnError=error})
