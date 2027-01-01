@@ -11,3 +11,10 @@ export function feedbackMessage(error) {
   const fields = Object.values(error?.errors ?? {}).filter((text) => typeof text === 'string' && text)
   return fields.length ? [...new Set(fields)].join(' ') : (error?.message || 'Yêu cầu thất bại.')
 }
+
+// Sau khi máy chủ lưu xong, đồng bộ lại dữ liệu đang hiển thị: số điện thoại hiển thị là số vừa lưu (đã cắt khoảng trắng),
+// không phải giá trị cũ đọc lúc mở trang. Trả về đối tượng mới (không sửa đối tượng cũ).
+export function applySaved(info, result) {
+  if (!info || !result || typeof result !== 'object') return info
+  return 'phone' in result ? { ...info, phone: result.phone ?? '' } : { ...info }
+}
