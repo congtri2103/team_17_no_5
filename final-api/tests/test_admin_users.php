@@ -122,4 +122,50 @@ $pdo->rollBack(); // Giả lập gửi mail lỗi
 $afterRollback = $pdo->query('SELECT password, reset_requested FROM users WHERE id = 10')->fetch();
 check((int) $afterRollback['reset_requested'] === 1 && password_verify('OldPass123', $afterRollback['password']), 'Rollback khi gửi mail lỗi phải giữ nguyên mật khẩu cũ và cờ reset_requested=1');
 
+// 5. Phân quyền: HR hoặc Nhân viên gọi API Admin phải bị chặn 403
+require_once __DIR__ . '/../app/common/api.php';
+require_once __DIR__ . '/../app/common/auth.php';
+if (session_status() === PHP_SESSION_NONE) {
+    @session_start();
+}
+$_SESSION = ['user' => ['id' => 10, 'company_id' => 1, 'role' => 'hr']];
+$hrBlocked = false;
+try {
+    require_admin(false);
+} catch (ApiException $e) {
+    $hrBlocked = ($e->status === 403);
+}
+check($hrBlocked, 'Tài khoản HR gọi API Admin phải bị chặn 403');
+
+$_SESSION = ['employee' => ['id' => 1, 'company_id' => 1, 'role' => 'employee']];
+$empBlocked = false;
+try {
+    require_admin(false);
+} catch (ApiException $e) {
+    $empBlocked = ($e->status === 403);
+}
+check($empBlocked, 'Tài khoản Nhân viên gọi API Admin phải bị chặn 403');
+$_SESSION = [];
+
+// 6. Xóa công ty có kèm tệp avatar
+$tmpRoot = sys_get_temp_dir() . '/hrm_admin_del_' . uniqid();
+@mkdir($tmpRoot . '/avatar', 0777, true);
+$avatarFile = 'hr3_avatar.png';
+file_put_contents($tmpRoot . '/avatar/' . $avatarFile, 'fakeimg');
+$pdo->exec("INSERT INTO companies (id, code, name) VALUES (3, 'c3', 'Cty 3')");
+$pdo->prepare("INSERT INTO users (id, email, password, name, avatar, status, reset_requested, company_id) VALUES (30, 'hr3@c3.test', ?, 'HR 3', ?, 1, 0, 3)")
+    ->execute([$oldHash, $avatarFile]);
+$pdo->beginTransaction();
+$pdo->exec('DELETE FROM users WHERE id = 30');
+$pdo->exec('DELETE FROM departments WHERE company_id = 3');
+$pdo->exec('DELETE FROM companies WHERE id = 3');
+$pdo->commit();
+$avatarPath = $tmpRoot . '/avatar/' . basename($avatarFile);
+if (is_file($avatarPath)) {
+    @unlink($avatarPath);
+}
+check(!is_file($avatarPath) && (int) $pdo->query('SELECT COUNT(*) FROM companies WHERE id = 3')->fetchColumn() === 0, 'Xóa công ty kèm avatar phải xóa sạch DB và tệp avatar');
+@rmdir($tmpRoot . '/avatar');
+@rmdir($tmpRoot);
+
 echo "PASS: $checks kiểm tra Admin quản lý tài khoản công ty No2 thành công.\n";
