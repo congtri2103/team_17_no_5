@@ -3,8 +3,9 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import AppHeader from './components/AppHeader.vue'
 import { toHeaderUser } from './components/headerMenu.js'
 import { ApiError, apiRequest, setCsrfToken } from './services/api.js'
-import { canAccessHash, defaultHashForRole, isKnownHash } from './services/roleShell.js'
+import { baseHash, canAccessHash, defaultHashForRole, isKnownHash } from './services/roleShell.js'
 import ForgotPasswordView from './views/ForgotPasswordView.vue'
+import SetPasswordView from './views/SetPasswordView.vue'
 import LeaveReview from './views/LeaveReview.vue'
 import LeaveForm from './views/LeaveForm.vue'
 import MyAttendance from './views/MyAttendance.vue'
@@ -29,6 +30,7 @@ const password = ref('')
 const errorMessage = ref('')
 const fieldErrors = ref({})
 
+const routeBase = computed(() => baseHash(route.value))
 const headerUser = computed(() => toHeaderUser(currentUser.value))
 const routeKnown = computed(() => isKnownHash(route.value))
 const routeAllowed = computed(() => !currentUser.value || canAccessHash(currentUser.value.role, route.value))
@@ -39,6 +41,12 @@ const isHrEmployees = computed(() => currentUser.value?.role === 'hr' && route.v
 function navigate(hash) {
   window.location.hash = hash
   route.value = hash
+}
+
+function goLoginWithPrefill(prefill = null) {
+  if (prefill?.company_code) companyCode.value = prefill.company_code
+  if (prefill?.email) username.value = prefill.email
+  navigate('#/')
 }
 
 function onAttendanceAuthRequired(status) {
@@ -169,7 +177,11 @@ onMounted(() => {
   <main>
     <p v-if="errorMessage && currentUser" class="error global-error" role="alert">{{ errorMessage }}</p>
 
-    <section v-if="checkingSession" class="panel">
+    <section v-if="routeBase === '#/set-password'">
+      <SetPasswordView @go-login="goLoginWithPrefill" />
+    </section>
+
+    <section v-else-if="checkingSession" class="panel">
       <p role="status">Đang kiểm tra phiên đăng nhập…</p>
     </section>
 

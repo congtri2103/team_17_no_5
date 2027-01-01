@@ -4,14 +4,19 @@ export const ROLE_HOME_HASH = {
   employee: '#/employee',
 }
 
-export const KNOWN_HASHES = ['#/', '#/forgot-password', '#/admin', '#/hr', '#/hr/attendances', '#/hr/attendance-list', '#/hr/leave', '#/hr/departments', '#/hr/employees', '#/employee', '#/employee/attendance', '#/employee/leave']
+export const KNOWN_HASHES = ['#/', '#/forgot-password', '#/set-password', '#/admin', '#/hr', '#/hr/attendances', '#/hr/attendance-list', '#/hr/leave', '#/hr/departments', '#/hr/employees', '#/employee', '#/employee/attendance', '#/employee/leave']
+
+export function baseHash(hash) {
+  return (hash || '#/').split('?')[0] || '#/'
+}
 
 export function defaultHashForRole(role) {
   return ROLE_HOME_HASH[role] || '#/'
 }
 
 export function isKnownHash(hash) {
-  return !hash || hash === '#' || KNOWN_HASHES.includes(hash)
+  const clean = baseHash(hash)
+  return !clean || clean === '#' || KNOWN_HASHES.includes(clean)
 }
 
 export function requiredRoleForHash(hash) {
