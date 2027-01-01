@@ -248,6 +248,52 @@ try {
     $e2->update(['phone' => '0900000002']);
     check($row('SELECT phone FROM employees WHERE id = 201')['phone'] === '0900000002' && $row('SELECT phone FROM employees WHERE id = 101')['phone'] === '0900000001', 'NV công ty 2 chỉ sửa hồ sơ của mình');
 
+    // 7b. Mật khẩu Unicode: đếm ký tự (không đếm byte), bcrypt chỉ dùng 72 byte đầu nên từ chối chuỗi dài hơn 72 byte
+    $msgPw = 'Mật khẩu từ 8 đến 32 ký tự, có cả chữ và số.';
+    expectStatus($e1->password('Newpass2', 'Mậtkhẩu1'), 200, 'Mật khẩu tiếng Việt 8 ký tự (10 byte) hợp lệ');
+    check(password_verify('Mậtkhẩu1', $row('SELECT password FROM employees WHERE id = 101')['password']), 'Mật khẩu tiếng Việt được băm nguyên vẹn');
+    $vi32 = str_repeat('ă', 30) . '12';   // 32 ký tự, 62 byte
+    expectStatus($e1->password('Mậtkhẩu1', $vi32), 200, 'Mật khẩu 32 ký tự tiếng Việt (62 byte) hợp lệ');
+    check(password_verify($vi32, $row('SELECT password FROM employees WHERE id = 101')['password']), 'Mật khẩu 32 ký tự Unicode băm đủ, không bị cắt');
+    expectError($e1->password($vi32, str_repeat('ă', 31) . '12'), 'password', $msgPw, 'Mật khẩu 33 ký tự Unicode bị từ chối');
+    expectError($e1->password($vi32, 'Mậtkh1'), 'password', $msgPw, 'Mật khẩu 6 ký tự Unicode bị từ chối (dù 8 byte)');
+    expectError($e1->password($vi32, str_repeat('ắ', 31) . '1'), 'password', $msgPw, 'Mật khẩu 32 ký tự nhưng 94 byte (> 72) bị từ chối thay vì bị cắt');
+    expectError($e1->password($vi32, 'ăăăăăăăăăăăă'), 'password', $msgPw, 'Mật khẩu Unicode thiếu chữ số bị từ chối');
+    expectError($e1->password($vi32, '12345678901'), 'password', $msgPw, 'Mật khẩu chỉ gồm số bị từ chối');
+    expectStatus($e1->password($vi32, 'Newpass2'), 200, 'Trả về mật khẩu ASCII');
+
+    // 7c. Cập nhật đồng thời: phiên chỉ sửa điện thoại không được ghi lại tên ảnh; thay ảnh đọc ảnh cũ dưới khóa dòng.
+    // php -S trên Windows chỉ xử lý từng yêu cầu một nên không dựng được đua thật; kiểm bằng nhật ký câu lệnh của DB.
+    $logOk = true;
+    try {
+        $pdo->exec("SET GLOBAL log_output = 'TABLE'");
+        $pdo->exec('TRUNCATE TABLE mysql.general_log');
+        $pdo->exec("SET GLOBAL general_log = 'ON'");
+    } catch (Throwable) { $logOk = false; }
+    if ($logOk) {
+        $sql = static function (): array {
+            $GLOBALS['pdo']->exec("SET GLOBAL general_log = 'OFF'");
+            $rows = $GLOBALS['pdo']->query("SELECT CONVERT(argument USING utf8mb4) AS a FROM mysql.general_log WHERE command_type IN ('Query', 'Execute') ORDER BY event_time, thread_id")->fetchAll(PDO::FETCH_COLUMN);
+            $GLOBALS['pdo']->exec('TRUNCATE TABLE mysql.general_log');
+            $GLOBALS['pdo']->exec("SET GLOBAL general_log = 'ON'");
+            return array_values(array_filter($rows, static fn(string $q): bool => stripos($q, 'FROM employees') !== false || stripos($q, 'UPDATE employees') !== false || stripos($q, 'START TRANSACTION') !== false || stripos($q, 'BEGIN') === 0 || stripos($q, 'COMMIT') === 0));
+        };
+        $sql();
+        expectStatus($e1->update(['phone' => '0900000007']), 200, 'Chỉ sửa điện thoại');
+        $q = $sql();
+        $updates = array_values(array_filter($q, static fn(string $s): bool => stripos($s, 'UPDATE employees SET') === 0));
+        check(count($updates) === 1 && stripos($updates[0], 'avatar') === false && stripos($updates[0], 'phone') !== false, 'Chỉ sửa điện thoại: câu UPDATE không chạm cột avatar → không ghi đè ảnh do phiên khác thay: ' . json_encode($updates));
+        expectStatus($e1->update(['phone' => '0900000008'], $png), 200, 'Thay ảnh');
+        $q = $sql();
+        $pos = static function (array $q, string $needle): int { foreach ($q as $i => $s) { if (stripos($s, $needle) !== false) { return $i; } } return -1; };
+        $iBegin = $pos($q, 'START TRANSACTION') >= 0 ? $pos($q, 'START TRANSACTION') : $pos($q, 'BEGIN');
+        $iLock = $pos($q, 'FOR UPDATE'); $iUpd = $pos($q, 'UPDATE employees SET phone'); $iCommit = $pos($q, 'COMMIT');
+        check($iBegin >= 0 && $iBegin < $iLock && $iLock < $iUpd && $iUpd < $iCommit, 'Thay ảnh: giao dịch → SELECT … FOR UPDATE đọc ảnh cũ → UPDATE → COMMIT: ' . json_encode($q));
+        $pdo->exec("SET GLOBAL general_log = 'OFF'");
+    }
+    $after = $row('SELECT avatar FROM employees WHERE id = 101')['avatar'];
+    check($after !== null && is_file("$avatarDir/$after") && count(glob("$avatarDir/*")) === 1, 'Sau các lần cập nhật DB trỏ tới đúng một ảnh còn tồn tại');
+
     // 8. Tài khoản bị khóa / nghỉ việc bị chặn ở từng yêu cầu
     $pdo->exec('UPDATE users SET status = 2 WHERE id = 1');
     expectStatus($e1->call('GET', $P), 403, 'HR công ty khóa: NV bị chặn');
@@ -271,6 +317,7 @@ try {
     fwrite(STDERR, 'FAIL: ' . $e->getMessage() . "\n");
     $exit = 1;
 } finally {
+    try { $pdo->exec("SET GLOBAL general_log = 'OFF'"); } catch (Throwable) {}
     $pdo->exec('UPDATE users SET status = 1 WHERE id IN (1, 2)');
     foreach ($backup as $b) {
         $pdo->prepare('UPDATE employees SET password = ?, phone = ?, avatar = ?, status = IF(id = 118, 2, 1) WHERE id = ?')

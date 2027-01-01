@@ -20,3 +20,16 @@ test('thông báo lấy lỗi từng trường, bỏ trùng lặp, rơi về mes
   assert.equal(feedbackMessage({ message: 'Mật khẩu hiện tại không đúng.', errors: {} }), 'Mật khẩu hiện tại không đúng.')
   assert.equal(feedbackMessage(null), 'Yêu cầu thất bại.')
 })
+
+test('applySaved: hiển thị số điện thoại vừa lưu, không sửa đối tượng cũ', async () => {
+  const { applySaved } = await import('../src/views/profileForm.js')
+  const old = { phone: '0911111111', department: 'Kinh doanh' }
+  const next = applySaved(old, { phone: '0987654321', avatar_url: '/avatar/employee/a.png' })
+  assert.equal(next.phone, '0987654321')
+  assert.equal(next.department, 'Kinh doanh')
+  assert.equal(old.phone, '0911111111')
+  assert.equal(applySaved(old, { phone: '' }).phone, '')
+  assert.equal(applySaved(old, { avatar_url: 'x' }).phone, '0911111111')
+  assert.equal(applySaved(null, { phone: '1' }), null)
+  assert.equal(applySaved(old, null), old)
+})

@@ -56,8 +56,9 @@ function profile_employee_update(PDO $pdo, array $auth, array $post, mixed $file
         $errors['phone'] = 'Số điện thoại không hợp lệ.';
     }
     // Kiểm ảnh trước khi ghi bất cứ thứ gì; ảnh sai/quá lớn -> lỗi đúng trường avatar.
+    $validated = null;
     try {
-        upload_validate('employee_avatar', $file, 'avatar');
+        $validated = upload_validate('employee_avatar', $file, 'avatar');
     } catch (ApiException $exception) {
         if ($exception->status !== 422) {
             throw $exception;
@@ -70,22 +71,52 @@ function profile_employee_update(PDO $pdo, array $auth, array $post, mixed $file
 
     $eid = (int) $auth['employee_id'];
     $cid = (int) $auth['company_id'];
-    $current = $pdo->prepare('SELECT avatar FROM employees WHERE id = :eid AND company_id = :cid');
-    $current->execute(['eid' => $eid, 'cid' => $cid]);
-    $row = $current->fetch();
-    if (!$row) {
-        throw new ApiException(404, 'Không tìm thấy hồ sơ.');
+    $phoneValue = $phone === '' ? null : $phone;
+
+    // Không chọn ảnh mới: chỉ cập nhật cột phone, không đọc/ghi avatar nên không ghi đè ảnh do phiên khác vừa thay.
+    if ($validated === null) {
+        $update = $pdo->prepare('UPDATE employees SET phone = :phone WHERE id = :eid AND company_id = :cid');
+        $update->execute(['phone' => $phoneValue, 'eid' => $eid, 'cid' => $cid]);
+        if ($update->rowCount() === 0) {
+            $exists = $pdo->prepare('SELECT 1 FROM employees WHERE id = :eid AND company_id = :cid');
+            $exists->execute(['eid' => $eid, 'cid' => $cid]);
+            if (!$exists->fetchColumn()) {
+                throw new ApiException(404, 'Không tìm thấy hồ sơ.');
+            }
+        }
+        $cur = $pdo->prepare('SELECT avatar FROM employees WHERE id = :eid AND company_id = :cid');
+        $cur->execute(['eid' => $eid, 'cid' => $cid]);
+        $avatar = $cur->fetchColumn();
+        return ['phone' => $phone, 'avatar_url' => upload_avatar_url('employee_avatar', is_string($avatar) ? $avatar : null)];
     }
 
-    // Không chọn ảnh mới: giữ ảnh cũ. Có ảnh mới: lưu tệp, ghi DB, rồi mới xóa ảnh cũ (upload_with_avatar).
-    $avatar = upload_with_avatar('employee_avatar', $file, $row['avatar'], function (?string $newName) use ($pdo, $eid, $cid, $phone, $row): string {
-        $final = $newName ?? $row['avatar'];
+    // Có ảnh mới: lưu tệp, khóa dòng nhân viên, đọc ảnh đang dùng NGAY TRONG giao dịch, ghi, commit rồi mới xóa ảnh cũ đó.
+    $newName = upload_store($validated);
+    $old = null;
+    try {
+        $pdo->beginTransaction();
+        $lock = $pdo->prepare('SELECT avatar FROM employees WHERE id = :eid AND company_id = :cid FOR UPDATE');
+        $lock->execute(['eid' => $eid, 'cid' => $cid]);
+        $row = $lock->fetch();
+        if (!$row) {
+            throw new ApiException(404, 'Không tìm thấy hồ sơ.');
+        }
+        $old = $row['avatar'];
         $update = $pdo->prepare('UPDATE employees SET phone = :phone, avatar = :avatar WHERE id = :eid AND company_id = :cid');
-        $update->execute(['phone' => $phone === '' ? null : $phone, 'avatar' => $final, 'eid' => $eid, 'cid' => $cid]);
-        return (string) ($final ?? '');
-    });
+        $update->execute(['phone' => $phoneValue, 'avatar' => $newName, 'eid' => $eid, 'cid' => $cid]);
+        $pdo->commit();
+    } catch (Throwable $exception) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        upload_delete('employee_avatar', $newName);
+        throw $exception;
+    }
+    if (is_string($old) && $old !== '' && $old !== $newName) {
+        upload_delete('employee_avatar', $old);
+    }
 
-    return ['phone' => $phone, 'avatar_url' => upload_avatar_url('employee_avatar', $avatar === '' ? null : $avatar)];
+    return ['phone' => $phone, 'avatar_url' => upload_avatar_url('employee_avatar', $newName)];
 }
 
 function profile_employee_change_password(PDO $pdo, array $auth, array $body): void
@@ -109,7 +140,9 @@ function profile_employee_change_password(PDO $pdo, array $auth, array $body): v
     }
     if ($new === '') {
         $errors['password'] = 'Hãy nhập mật khẩu mới.';
-    } elseif (strlen($new) < 8 || strlen($new) > 32 || !preg_match('/[A-Za-z]/', $new) || !preg_match('/[0-9]/', $new)) {
+    } elseif (!mb_check_encoding($new, 'UTF-8') || mb_strlen($new, 'UTF-8') < 8 || mb_strlen($new, 'UTF-8') > 32
+        || strlen($new) > 72 // bcrypt chỉ dùng 72 byte đầu: từ chối thay vì cắt ngầm
+        || !preg_match('/\p{L}/u', $new) || !preg_match('/[0-9]/', $new)) {
         $errors['password'] = 'Mật khẩu từ 8 đến 32 ký tự, có cả chữ và số.';
     } elseif ($current !== '' && hash_equals($current, $new)) {
         $errors['password'] = 'Mật khẩu mới phải khác mật khẩu hiện tại.';
