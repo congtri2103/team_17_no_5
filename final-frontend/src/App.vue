@@ -17,6 +17,8 @@ import RegisterView from './views/RegisterView.vue'
 import ActivateView from './views/ActivateView.vue'
 import DepartmentView from './views/DepartmentView.vue'
 import EmployeeView from './views/EmployeeView.vue'
+import EmployeeFormView from './views/EmployeeFormView.vue'
+import { editIdFromHash } from './views/employeeForm.js'
 
 const route = ref(window.location.hash || '#/')
 const syncRoute = () => { route.value = window.location.hash || '#/' }
@@ -42,6 +44,9 @@ const isHrAttendances = computed(() => currentUser.value?.role === 'hr' && route
 const isAdminUsers = computed(() => currentUser.value?.role === 'admin' && route.value === '#/admin/users')
 const isHrDepartments = computed(() => currentUser.value?.role === 'hr' && route.value === '#/hr/departments')
 const isHrEmployees = computed(() => currentUser.value?.role === 'hr' && route.value === '#/hr/employees')
+const isHrEmployeeNew = computed(() => currentUser.value?.role === 'hr' && route.value === '#/hr/employee-new')
+const hrEmployeeEditId = computed(() => (currentUser.value?.role === 'hr' ? editIdFromHash(route.value) : ''))
+const isHrEmployeeEdit = computed(() => hrEmployeeEditId.value !== '')
 const isHrConfig = computed(() => currentUser.value?.role === 'hr' && route.value === '#/hr/company-config')
 
 function navigate(hash) {
@@ -287,11 +292,12 @@ onMounted(() => {
       <AdminUsersView @auth-required="onAttendanceAuthRequired" />
     </section>
 
-    <section v-else-if="route === '#/hr/attendance-list' || isHrAttendances || isHrDepartments || isHrEmployees || isHrConfig" class="panel">
+    <section v-else-if="route === '#/hr/attendance-list' || isHrAttendances || isHrDepartments || isHrEmployees || isHrConfig || isHrEmployeeNew || isHrEmployeeEdit" class="panel">
       <nav class="subview-bar" aria-label="Điều hướng HR">
         <button type="button" @click="navigate('#/hr')">← Về trang chủ HR</button>
         <a href="#/hr/departments" :aria-current="isHrDepartments ? 'page' : undefined">Phòng ban</a>
         <a href="#/hr/employees" :aria-current="isHrEmployees ? 'page' : undefined">Nhân viên</a>
+        <a href="#/hr/employee-new" :aria-current="isHrEmployeeNew ? 'page' : undefined">Thêm nhân viên</a>
         <a href="#/hr/company-config" :aria-current="isHrConfig ? 'page' : undefined">Cấu hình công ty</a>
         <a href="#/hr/attendances" :aria-current="isHrAttendances ? 'page' : undefined">Bảng công</a>
       </nav>
@@ -302,6 +308,21 @@ onMounted(() => {
         v-else-if="isHrConfig"
         @session-lost="onViewSessionLost"
         @saved="onCompanyConfigSaved"
+        @go-home="navigate('#/hr')"
+      />
+      <EmployeeFormView
+        v-else-if="isHrEmployeeNew"
+        key="employee-new"
+        @session-lost="onViewSessionLost"
+        @go-list="navigate('#/hr/employees')"
+        @go-home="navigate('#/hr')"
+      />
+      <EmployeeFormView
+        v-else-if="isHrEmployeeEdit"
+        :key="'employee-edit-' + hrEmployeeEditId"
+        :employee-id="hrEmployeeEditId"
+        @session-lost="onViewSessionLost"
+        @go-list="navigate('#/hr/employees')"
         @go-home="navigate('#/hr')"
       />
       <EmployeeView v-else @session-lost="onViewSessionLost" />
@@ -344,6 +365,7 @@ onMounted(() => {
           <a class="nav-link" href="#/hr/leave">Duyệt nghỉ phép</a>
           <a class="nav-link" href="#/hr/departments">Phòng ban</a>
           <a class="nav-link" href="#/hr/employees">Nhân viên</a>
+          <a class="nav-link" href="#/hr/employee-new">Thêm nhân viên</a>
           <a class="nav-link" href="#/hr/company-config">Cấu hình công ty</a>
           <a class="nav-link" href="#/hr/attendances">Bảng công tháng</a>
           <a class="nav-link" href="#/hr/attendance-list">Danh sách công</a>
