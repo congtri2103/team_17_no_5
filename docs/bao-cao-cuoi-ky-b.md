@@ -8,7 +8,7 @@ Người viết: Hiền (B — Tổ chức & hồ sơ nhân sự). Tài liệu n
 |---|---|---|---|---|
 | Upload ảnh dùng chung | hạ tầng | #10 / #48 | Xong, chờ review và merge | `test_upload.php` 86 PASS |
 | No6 Công ty > Cấu hình | BB | #32 / #49 | Xong, chờ merge | `test_company_config.php` 168 PASS |
-| No7 Phòng ban: danh sách, thêm | BB | #16–#17 / đã merge (T2) | Xong | `test_department.php` |
+| No7 Phòng ban: danh sách, thêm | BB | #16 / #25 (đã merge, T2) | Xong | `test_department.php` |
 | No7 Phòng ban: sửa | BB | #35 / #60 | Xong, chờ merge | `test_department.php` 218 PASS |
 | No7 popup thêm/sửa | **NC** | #77 / #85 | Xong | E2E trình duyệt 24/24 |
 | No8 Nhân viên: đủ bộ lọc, xóa có ràng buộc | BB | #41 / #61 | Xong, chờ merge | `test_employee.php` 379 PASS; E2E 21/21 |
@@ -27,6 +27,7 @@ Thứ tự merge gợi ý (các nhánh xếp chồng): #48 → #49 → #60 → #
 
 | Issue | Nội dung | PR | Commit đầu nhánh |
 |---|---|---|---|
+| #16, #17 | Danh sách phòng ban và nhân viên cơ bản (T2) | #25, #27 (đã merge) | — |
 | #10 | Upload avatar dùng chung | #48 | 4a5d9c1 |
 | #32 | Cấu hình công ty | #49 | 5011e3e |
 | #35 | Sửa phòng ban | #60 | 06beae1 |
