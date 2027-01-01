@@ -82,6 +82,9 @@ function admin_users_api(?PDO $pdo = null, ?callable $mailer = null): never
         $stmt = $pdo->prepare($sql);
         $stmt->execute($params);
         $items = $stmt->fetchAll();
+        foreach ($items as $index => $item) {
+            $items[$index]['avatar'] = upload_avatar_url('hr_avatar', $item['avatar']);
+        }
 
         json_response(true, 'Danh sách tài khoản công ty.', [
             'items' => $items,
@@ -139,7 +142,7 @@ function admin_users_api(?PDO $pdo = null, ?callable $mailer = null): never
             $avatar = $userRow['avatar'] ?? null;
             if (is_string($avatar) && $avatar !== '' && !str_contains($avatar, '..') && !preg_match('/^https?:\/\//i', $avatar)) {
                 if (function_exists('upload_delete')) {
-                    upload_delete('user', $avatar);
+                    upload_delete('hr_avatar', $avatar);
                 } else {
                     $root = defined('HRM_UPLOAD_ROOT') ? rtrim((string) HRM_UPLOAD_ROOT, '/\\') : dirname(__DIR__, 2) . '/web';
                     $avatarPath = $root . '/avatar/' . basename($avatar);

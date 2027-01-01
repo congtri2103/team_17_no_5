@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/api.php';
 require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/upload.php';
 
 /**
  * Khởi tạo session an toàn dùng chung cho toàn bộ API.
@@ -251,7 +252,8 @@ function require_auth(?array $allowedRoles = null, bool $verifyCsrf = true, ?PDO
         throw new ApiException(403, 'Bạn không có quyền truy cập chức năng này.');
     }
 
-    $verified['avatar_url'] = null;
+    $verified['avatar_url'] = $role === 'admin' ? null
+        : upload_avatar_url($role === 'hr' ? 'hr_avatar' : 'employee_avatar', $verified['avatar'] ?? null);
     $verified['login_at'] = isset($sessionAuth['login_at']) ? (string) $sessionAuth['login_at'] : null;
     $verified['csrf_token'] = auth_csrf_token();
     return $verified;

@@ -189,12 +189,14 @@ class EmployeeFormModel
     {
         $this->db->beginTransaction();
         try {
-            $lock = $this->db->prepare('SELECT id FROM employees WHERE id = :id AND company_id = :cid FOR UPDATE');
+            $lock = $this->db->prepare('SELECT email FROM employees WHERE id = :id AND company_id = :cid FOR UPDATE');
             $lock->execute(['id' => $id, 'cid' => $companyId]);
-            if ($lock->fetchColumn() === false) {
+            $lockedEmail = $lock->fetchColumn();
+            if ($lockedEmail === false) {
                 $this->db->rollBack();
                 return null;
             }
+            $clearToken = $clearToken || strcasecmp($lockedEmail, $data['email']) !== 0;
             $sql = 'UPDATE employees SET code = :code, name = :name, email = :email, phone = :phone, birthday = :birthday,
                            gender = :gender, department_id = :department_id, job_title = :job_title, level = :level,
                            contract_type = :contract_type, join_date = :join_date, leave_days_per_year = :leave,
@@ -228,13 +230,13 @@ class EmployeeFormModel
     }
 
     /** Token mời/đặt lại mới (token cũ mất hiệu lực). Chỉ cho nhân viên đang làm của công ty. */
-    public function rotateToken(int $companyId, int $id, string $token, string $expires): bool
+    public function rotateToken(int $companyId, int $id, string $email, string $token, string $expires): bool
     {
         $statement = $this->db->prepare(
             'UPDATE employees SET password_token = :token, token_expired = :expires
-             WHERE id = :id AND company_id = :cid AND status = 1'
+             WHERE id = :id AND company_id = :cid AND status = 1 AND BINARY email = :email'
         );
-        $statement->execute(['token' => $token, 'expires' => $expires, 'id' => $id, 'cid' => $companyId]);
+        $statement->execute(['email' => $email, 'token' => $token, 'expires' => $expires, 'id' => $id, 'cid' => $companyId]);
         return $statement->rowCount() === 1;
     }
 

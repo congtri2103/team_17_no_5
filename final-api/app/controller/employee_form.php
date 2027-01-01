@@ -383,7 +383,7 @@ class EmployeeFormController
         $company = $this->model->company($companyId) ?? throw new ApiException(404, 'Công ty không tồn tại.');
         $token = bin2hex(random_bytes(32));
         $expires = date('Y-m-d H:i:s', time() + EMPLOYEE_INVITE_HOURS * 3600);
-        if (!$this->model->rotateToken($companyId, $employee['id'], $token, $expires)) {
+        if (!$this->model->rotateToken($companyId, $employee['id'], $employee['email'], $token, $expires)) {
             throw new ApiException(409, 'Chỉ gửi email cho nhân viên đang làm.');
         }
         if (!employee_send_invite($company, $employee['name'], $employee['email'], $token)) {

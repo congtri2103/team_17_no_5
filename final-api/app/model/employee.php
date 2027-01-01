@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../common/define.php';
+require_once __DIR__ . '/../common/upload.php';
 
 // Model chỉ truy vấn DB: không đọc $_GET/$_POST, không xuất JSON.
 // Mọi câu truy vấn đều có company_id do controller lấy từ session HR.
@@ -126,9 +127,10 @@ class EmployeeModel
     {
         $this->db->beginTransaction();
         try {
-            $lock = $this->db->prepare('SELECT id FROM employees WHERE id = :id AND company_id = :cid FOR UPDATE');
+            $lock = $this->db->prepare('SELECT id,avatar FROM employees WHERE id = :id AND company_id = :cid FOR UPDATE');
             $lock->execute(['id' => $id, 'cid' => $companyId]);
-            if ($lock->fetchColumn() === false) {
+            $employee = $lock->fetch();
+            if (!$employee) {
                 $this->db->rollBack();
                 return 'missing';
             }
@@ -148,6 +150,7 @@ class EmployeeModel
             $this->db->prepare('DELETE FROM employees WHERE id = :id AND company_id = :cid')
                 ->execute(['id' => $id, 'cid' => $companyId]);
             $this->db->commit();
+            upload_delete('employee_avatar', $employee['avatar']);
             return 'deleted';
         } catch (PDOException $exception) {
             if ($this->db->inTransaction()) {

@@ -104,19 +104,6 @@ function openForm() {
 }
 
 // Sửa: điền sẵn dữ liệu đọc lại từ DB (GET ?id=), không dùng dòng đang hiển thị trong bảng.
-async function removeDepartment(item) {
-  if (!confirm('Bạn có chắc chắn muốn xóa phòng ban ' + item.name + '?')) return
-  saving.value = true
-  editError.value = notice.value = ''
-  try {
-    await apiRequest(ENDPOINT, { method: 'DELETE', body: { id: item.id } })
-    notice.value = 'Đã xóa phòng ban.'
-    await loadList(Math.max(1, pagination.value.page - (items.value.length === 1 ? 1 : 0)))
-  } catch (e) {
-    if (!sessionLost(e)) editError.value = e.message
-  } finally { saving.value = false }
-}
-
 async function openEdit(item) {
   if (opening.value) return
   opening.value = true
@@ -268,7 +255,6 @@ onMounted(() => loadList(1))
               <td class="num">{{ item.employee_count }}</td>
               <td v-if="extendedApi">
                 <button type="button" class="secondary" :disabled="opening || saving" :aria-label="`Sửa phòng ban ${item.code}`" @click="openEdit(item)">Sửa</button>
-                <button type="button" :disabled="saving || opening || showForm" @click="removeDepartment(item)">Xóa</button>
               </td>
             </tr>
           </tbody>

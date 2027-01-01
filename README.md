@@ -141,4 +141,3 @@ Kiểm thử riêng SQL C dùng fixture trong DB trống tên bắt đầu `hrm1
 - [Bảng phân công nhóm](docs/phan-cong.md).
 
 T2 chỉ hoàn thành các phần ghi T2; T4/T5 triển khai sau theo bảng thầy. Review theo A review C, B review A, C review B; các chức năng đã merge và xác nhận từng máy còn thiếu được ghi rõ trong checklist T2.
-

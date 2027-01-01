@@ -12,7 +12,7 @@ if (is_file(__DIR__ . '/../common/upload.php')) {
 function register_avatar_dir(): string
 {
     if (function_exists('upload_directory')) {
-        return upload_directory('user');
+        return upload_directory('hr_avatar');
     }
     $root = defined('HRM_UPLOAD_ROOT') ? rtrim((string) HRM_UPLOAD_ROOT, '/\\') : dirname(__DIR__, 2) . '/web';
     return $root . '/avatar';
@@ -24,7 +24,7 @@ function register_delete_avatar(?string $filename): void
         return;
     }
     if (function_exists('upload_delete')) {
-        upload_delete('user', $filename);
+        upload_delete('hr_avatar', $filename);
         return;
     }
     $path = register_avatar_dir() . '/' . basename($filename);
@@ -41,7 +41,7 @@ function register_handle_avatar(): ?string
     }
 
     if (function_exists('upload_validate') && function_exists('upload_store')) {
-        $validated = upload_validate('user', $file, 'avatar');
+        $validated = upload_validate('hr_avatar', $file, 'avatar');
         return $validated !== null ? upload_store($validated) : null;
     }
 

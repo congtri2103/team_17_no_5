@@ -3,7 +3,7 @@
 <title>Kiểm thử ghép No1 và bảng công T2</title><body><p id="test-result" role="status"></p><div id="app"></div>
 <script type="module">
 import { createApp, nextTick } from 'vue'
-import { extendedApi } from '/src/services/features.js'
+import { extendedApi, profileApi } from '/src/services/features.js'
 import App from '/src/App.vue'
 import { setCsrfToken } from '/src/services/api.js'
 import '/src/style.css'
@@ -54,7 +54,7 @@ try {
   await until(()=>document.querySelector('dialog[open] #dept-code'))
   check(!!document.querySelector('dialog[open] #dept-name'),'Thiếu popup phòng ban')
   document.querySelector('dialog[open] .close').click()
-  if (extendedApi) {
+  if (profileApi) {
     window.location.hash='#/hr/profile'
     await until(()=>document.querySelector('input[name=name]'))
     check(!!document.querySelector('input[name=current]'),'Thiếu đổi mật khẩu HR')
@@ -192,7 +192,7 @@ try {
   window.location.hash='#/employee/leave'
   await until(()=>document.querySelector('fieldset textarea'))
   check(document.querySelectorAll('fieldset option').length===4,'Thiếu loại nghỉ')
-  if (extendedApi) {
+  if (profileApi) {
     window.location.hash='#/employee/profile'
     await until(()=>document.querySelector('input[name=phone]'))
     check(!document.querySelector('input[name=name]'),'Nhân viên không được sửa tên')

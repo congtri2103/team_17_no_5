@@ -169,3 +169,4 @@ $db->exec('UPDATE users SET status=2 WHERE company_id=1');
 callApi($mine,$nv2,null,403);
 callApi($grid,$hr,null,403);
 echo "PASS #30\n";
+if (getenv('SMTP_TEST') === '1') require __DIR__.'/t5-flow.php';
