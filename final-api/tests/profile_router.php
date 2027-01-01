@@ -18,7 +18,20 @@ require_once __DIR__ . '/../app/common/api.php';
 require_once __DIR__ . '/../app/common/auth.php';
 require_once __DIR__ . '/../app/controller/profile.php';
 
-$pdo = new PDO(
+/** PDO ghi lại câu lệnh SQL đã chuẩn bị vào tệp của test (HRM_TEST_SQL_LOG); không đổi cấu hình máy chủ DB. */
+final class RecordingPdo extends PDO
+{
+    public static string $file = '';
+    private static function log(string $line): void { if (self::$file !== '') { file_put_contents(self::$file, $line . "\n", FILE_APPEND); } }
+    public function prepare(string $query, array $options = []): PDOStatement|false { self::log('PREPARE ' . preg_replace('/\s+/', ' ', trim($query))); return parent::prepare($query, $options); }
+    public function exec(string $statement): int|false { self::log('EXEC ' . preg_replace('/\s+/', ' ', trim($statement))); return parent::exec($statement); }
+    public function beginTransaction(): bool { self::log('BEGIN'); return parent::beginTransaction(); }
+    public function commit(): bool { self::log('COMMIT'); return parent::commit(); }
+    public function rollBack(): bool { self::log('ROLLBACK'); return parent::rollBack(); }
+}
+RecordingPdo::$file = (string) getenv('HRM_TEST_SQL_LOG');
+
+$pdo = new RecordingPdo(
     sprintf('mysql:host=%s;port=%d;dbname=%s;charset=utf8mb4',
         getenv('HRM_TEST_HOST') ?: '127.0.0.1', (int) (getenv('HRM_TEST_PORT') ?: 3306), $dbName),
     getenv('HRM_TEST_USER') ?: 'root',

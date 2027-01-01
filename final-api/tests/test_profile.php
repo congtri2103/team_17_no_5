@@ -50,7 +50,8 @@ $tmp = sys_get_temp_dir() . '/hrm_profile_' . bin2hex(random_bytes(4));
 mkdir($tmp . '/avatar/employee', 0777, true);
 $port = free_port();
 $base = "http://127.0.0.1:$port";
-$env = array_merge(getenv(), ['HRM_TEST_DB' => $dbName, 'HRM_TEST_UPLOAD_ROOT' => $tmp]);
+$sqlLog = $tmp . '/sql.log';
+$env = array_merge(getenv(), ['HRM_TEST_DB' => $dbName, 'HRM_TEST_UPLOAD_ROOT' => $tmp, 'HRM_TEST_SQL_LOG' => $sqlLog]);
 $log = sys_get_temp_dir() . '/hrm_profile_srv.log';
 $server = proc_open([PHP_BINARY, '-S', "127.0.0.1:$port", __DIR__ . '/profile_router.php'],
     [0 => ['file', 'php://stdin', 'r'], 1 => ['file', $log, 'w'], 2 => ['file', $log, 'a']], $p2, __DIR__, $env);
@@ -263,34 +264,24 @@ try {
     expectStatus($e1->password($vi32, 'Newpass2'), 200, 'Trả về mật khẩu ASCII');
 
     // 7c. Cập nhật đồng thời: phiên chỉ sửa điện thoại không được ghi lại tên ảnh; thay ảnh đọc ảnh cũ dưới khóa dòng.
-    // php -S trên Windows chỉ xử lý từng yêu cầu một nên không dựng được đua thật; kiểm bằng nhật ký câu lệnh của DB.
-    $logOk = true;
-    try {
-        $pdo->exec("SET GLOBAL log_output = 'TABLE'");
-        $pdo->exec('TRUNCATE TABLE mysql.general_log');
-        $pdo->exec("SET GLOBAL general_log = 'ON'");
-    } catch (Throwable) { $logOk = false; }
-    if ($logOk) {
-        $sql = static function (): array {
-            $GLOBALS['pdo']->exec("SET GLOBAL general_log = 'OFF'");
-            $rows = $GLOBALS['pdo']->query("SELECT CONVERT(argument USING utf8mb4) AS a FROM mysql.general_log WHERE command_type IN ('Query', 'Execute') ORDER BY event_time, thread_id")->fetchAll(PDO::FETCH_COLUMN);
-            $GLOBALS['pdo']->exec('TRUNCATE TABLE mysql.general_log');
-            $GLOBALS['pdo']->exec("SET GLOBAL general_log = 'ON'");
-            return array_values(array_filter($rows, static fn(string $q): bool => stripos($q, 'FROM employees') !== false || stripos($q, 'UPDATE employees') !== false || stripos($q, 'START TRANSACTION') !== false || stripos($q, 'BEGIN') === 0 || stripos($q, 'COMMIT') === 0));
-        };
-        $sql();
-        expectStatus($e1->update(['phone' => '0900000007']), 200, 'Chỉ sửa điện thoại');
-        $q = $sql();
-        $updates = array_values(array_filter($q, static fn(string $s): bool => stripos($s, 'UPDATE employees SET') === 0));
-        check(count($updates) === 1 && stripos($updates[0], 'avatar') === false && stripos($updates[0], 'phone') !== false, 'Chỉ sửa điện thoại: câu UPDATE không chạm cột avatar → không ghi đè ảnh do phiên khác thay: ' . json_encode($updates));
-        expectStatus($e1->update(['phone' => '0900000008'], $png), 200, 'Thay ảnh');
-        $q = $sql();
-        $pos = static function (array $q, string $needle): int { foreach ($q as $i => $s) { if (stripos($s, $needle) !== false) { return $i; } } return -1; };
-        $iBegin = $pos($q, 'START TRANSACTION') >= 0 ? $pos($q, 'START TRANSACTION') : $pos($q, 'BEGIN');
-        $iLock = $pos($q, 'FOR UPDATE'); $iUpd = $pos($q, 'UPDATE employees SET phone'); $iCommit = $pos($q, 'COMMIT');
-        check($iBegin >= 0 && $iBegin < $iLock && $iLock < $iUpd && $iUpd < $iCommit, 'Thay ảnh: giao dịch → SELECT … FOR UPDATE đọc ảnh cũ → UPDATE → COMMIT: ' . json_encode($q));
-        $pdo->exec("SET GLOBAL general_log = 'OFF'");
-    }
+    // php -S trên Windows chỉ xử lý từng yêu cầu một nên không dựng được đua thật; kiểm thứ tự câu lệnh SQL mà PHP gửi,
+    // do router test ghi lại (RecordingPdo). Không đổi cấu hình máy chủ DB (không dùng general_log).
+    $sqlOf = static function () use ($sqlLog): array {
+        $lines = is_file($sqlLog) ? file($sqlLog, FILE_IGNORE_NEW_LINES) : [];
+        file_put_contents($sqlLog, '');
+        return array_values(array_filter($lines, static fn(string $l): bool => $l !== '' && !str_contains($l, 'SELECT password FROM employees') && !str_contains($l, 'FROM employees e') && !str_contains($l, 'employee_skills')));
+    };
+    $sqlOf();
+    expectStatus($e1->update(['phone' => '0900000007']), 200, 'Chỉ sửa điện thoại');
+    $q = $sqlOf();
+    $updates = array_values(array_filter($q, static fn(string $s): bool => str_contains($s, 'UPDATE employees SET')));
+    check(count($updates) === 1 && !str_contains($updates[0], 'avatar') && str_contains($updates[0], 'phone'), 'Chỉ sửa điện thoại: câu UPDATE không chạm cột avatar: ' . json_encode($updates));
+    check(!in_array('BEGIN', $q, true), 'Chỉ sửa điện thoại: một câu UPDATE đơn lẻ, không cần giao dịch');
+    expectStatus($e1->update(['phone' => '0900000008'], $png), 200, 'Thay ảnh');
+    $q = $sqlOf();
+    $pos = static function (array $q, string $needle): int { foreach ($q as $i => $s) { if (str_contains($s, $needle)) { return $i; } } return -1; };
+    $iBegin = $pos($q, 'BEGIN'); $iLock = $pos($q, 'FOR UPDATE'); $iUpd = $pos($q, 'UPDATE employees SET phone'); $iCommit = $pos($q, 'COMMIT');
+    check($iBegin >= 0 && $iBegin < $iLock && $iLock < $iUpd && $iUpd < $iCommit, 'Thay ảnh: BEGIN → SELECT … FOR UPDATE đọc ảnh cũ → UPDATE → COMMIT: ' . json_encode($q));
     $after = $row('SELECT avatar FROM employees WHERE id = 101')['avatar'];
     check($after !== null && is_file("$avatarDir/$after") && count(glob("$avatarDir/*")) === 1, 'Sau các lần cập nhật DB trỏ tới đúng một ảnh còn tồn tại');
 
@@ -317,7 +308,6 @@ try {
     fwrite(STDERR, 'FAIL: ' . $e->getMessage() . "\n");
     $exit = 1;
 } finally {
-    try { $pdo->exec("SET GLOBAL general_log = 'OFF'"); } catch (Throwable) {}
     $pdo->exec('UPDATE users SET status = 1 WHERE id IN (1, 2)');
     foreach ($backup as $b) {
         $pdo->prepare('UPDATE employees SET password = ?, phone = ?, avatar = ?, status = IF(id = 118, 2, 1) WHERE id = ?')
