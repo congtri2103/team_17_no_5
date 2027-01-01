@@ -223,7 +223,7 @@ try {
         ['00:00', '23:59', null, null], ['08:30', '17:30', '08:30', '17:30'], ['08:00', '12:00', '11:59', '12:00'], ['08:00', '12:00', null, null],
     ] as [$s, $e, $bs, $be]) {
         $res = $post(['work_start' => $s, 'work_end' => $e, 'break_start' => $bs, 'break_end' => $be]);
-        check($res[0] === 200, "Biên hợp lệ $s–$e nghỉ " . json_encode([$bs, $be]) . ': ' . json_encode($res[1], JSON_UNESCAPED_UNICODE));
+        check($res[0] === 200, "Biên hợp lệ {$s}–{$e} nghỉ " . json_encode([$bs, $be]) . ': ' . json_encode($res[1], JSON_UNESCAPED_UNICODE));
     }
     foreach ([[0, 0.0], [60, 30], ['0', '0,5'], ['60', '30.0'], [5, 12.5]] as [$late, $leave]) {
         $res = $post(['late_grace_minutes' => $late, 'annual_leave_days' => $leave]);

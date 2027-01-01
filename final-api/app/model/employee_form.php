@@ -182,19 +182,23 @@ class EmployeeFormModel
 
     /**
      * UPDATE nhân viên của công ty + thay kỹ năng trong một transaction. $avatar null = giữ ảnh cũ.
-     * Đổi email làm vô hiệu link mời/đặt lại đã gửi tới địa chỉ cũ ($clearToken).
+     * Email hiện tại được đọc lại dưới khóa FOR UPDATE ngay trong transaction; nếu khác email sắp lưu
+     * thì xóa token (link mời/đặt lại đã gửi tới địa chỉ cũ mất hiệu lực). Kết quả có khóa
+     * invite_invalidated phản ánh đúng việc này, không dựa vào bản đọc trước đó của controller.
      * Trả null nếu ID không thuộc công ty.
      */
-    public function update(int $companyId, int $id, array $data, ?string $avatar, bool $clearToken): ?array
+    public function update(int $companyId, int $id, array $data, ?string $avatar): ?array
     {
         $this->db->beginTransaction();
         try {
-            $lock = $this->db->prepare('SELECT id FROM employees WHERE id = :id AND company_id = :cid FOR UPDATE');
+            $lock = $this->db->prepare('SELECT email FROM employees WHERE id = :id AND company_id = :cid FOR UPDATE');
             $lock->execute(['id' => $id, 'cid' => $companyId]);
-            if ($lock->fetchColumn() === false) {
+            $lockedEmail = $lock->fetchColumn();
+            if ($lockedEmail === false) {
                 $this->db->rollBack();
                 return null;
             }
+            $clearToken = strcasecmp((string) $data['email'], (string) $lockedEmail) !== 0;
             $sql = 'UPDATE employees SET code = :code, name = :name, email = :email, phone = :phone, birthday = :birthday,
                            gender = :gender, department_id = :department_id, job_title = :job_title, level = :level,
                            contract_type = :contract_type, join_date = :join_date, leave_days_per_year = :leave,
@@ -224,17 +228,24 @@ class EmployeeFormModel
             }
             throw $exception;
         }
-        return $this->find($companyId, $id);
+        $saved = $this->find($companyId, $id);
+        if ($saved !== null) {
+            $saved['invite_invalidated'] = $clearToken;
+        }
+        return $saved;
     }
 
-    /** Token mời/đặt lại mới (token cũ mất hiệu lực). Chỉ cho nhân viên đang làm của công ty. */
-    public function rotateToken(int $companyId, int $id, string $token, string $expires): bool
+    /**
+     * Token mời/đặt lại mới (token cũ mất hiệu lực). Chỉ cho nhân viên đang làm của công ty và chỉ khi
+     * email vẫn đúng là $email (địa chỉ controller sẽ gửi mail tới): nếu email vừa bị đổi thì trả false.
+     */
+    public function rotateToken(int $companyId, int $id, string $email, string $token, string $expires): bool
     {
         $statement = $this->db->prepare(
             'UPDATE employees SET password_token = :token, token_expired = :expires
-             WHERE id = :id AND company_id = :cid AND status = 1'
+             WHERE id = :id AND company_id = :cid AND status = 1 AND email = :email'
         );
-        $statement->execute(['token' => $token, 'expires' => $expires, 'id' => $id, 'cid' => $companyId]);
+        $statement->execute(['token' => $token, 'expires' => $expires, 'id' => $id, 'cid' => $companyId, 'email' => $email]);
         return $statement->rowCount() === 1;
     }
 

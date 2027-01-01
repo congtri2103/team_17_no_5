@@ -56,3 +56,20 @@ Màn Phòng ban nằm trong khung của A (`AppHeader`, `roleShell.js`): đườ
 - HR bị khóa giữa chừng (đổi `users.status` trong DB rồi bấm Tìm kiếm): API trả 403, màn tự về form đăng nhập kèm thông báo "Phiên làm việc đã kết thúc hoặc tài khoản đã bị khóa…".
 - Nhân viên/Admin mở `#/hr/departments` thấy màn 403 của khung và không tải dữ liệu; gọi thẳng API đều 403.
 
+
+## Sửa phòng ban (Issue #35, B3)
+
+Theo đặc tả No7, sửa dùng chung popup với thêm mới (không có màn riêng, không có bước xác nhận).
+
+| Việc | Gọi | Kết quả |
+|---|---|---|
+| Điền sẵn form | `GET department.php?id=N` | 200 bản ghi; ID sai định dạng hoặc thuộc công ty khác → 404 "Phòng ban không tồn tại." |
+| Lưu | `PUT department.php` JSON `{id, code, name, manager_id, description}` | 200 "Đã lưu phòng ban {tên}."; lỗi từng ô → 422 |
+
+- `company_id` luôn lấy từ phiên; `company_id` trong body bị bỏ qua. `UPDATE ... WHERE id = :id AND company_id = :cid`.
+- Mã không được trùng phòng ban **khác** cùng công ty (giữ nguyên mã của chính nó vẫn hợp lệ); cùng mã ở công ty khác được phép. UNIQUE `(company_id, code)` là chốt cuối khi hai người sửa đồng thời.
+- Trưởng phòng nếu chọn phải là nhân viên đang làm (`status = 1`) của công ty HR. Nếu trưởng phòng hiện tại đã nghỉ việc, HR phải chọn người khác hoặc bỏ trống trước khi lưu.
+- Admin/nhân viên → 403, chưa đăng nhập → 401, thiếu CSRF → 403, PUT kèm tham số URL → 400.
+- Sau khi lưu, danh sách tải lại từ DB và giữ từ khóa/trang đang xem. Tìm kiếm, phân trang, thêm mới T2 giữ nguyên.
+
+Kiểm thử: `php tests/test_department.php --database=hrm17_b_test` (218 kiểm tra, gồm mục 14 cho Sửa) và `node --test tests/*.test.js`. Chạy trên PHP 8.2.12 / MariaDB 10.4.32; chưa chạy trên PHP 8.6.x / MariaDB 10.6+ / MySQL 8.
