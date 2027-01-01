@@ -1,5 +1,6 @@
 # Nhóm 17 — Đề No5: Quản lý nhân sự (HRM)
 
+[Hồ sơ T5, cấu hình và kịch bản demo](docs/checkpoint-t5.md) · [Review và kiểm thử tích hợp](docs/review-t5-b.md)
 [GitHub](https://github.com/congtri2103/team_17_no_5) · Nhánh chính `main`.
 
 [Hồ sơ và checklist T2](docs/checkpoint-t2.md): A/B/C đã merge đủ No1/No7/No8/No11, demo tự động trên main đạt. [Luồng demo](docs/demo-t2.md) · [Kết quả kiểm thử](docs/ket-qua-kiem-thu-t2.md) · [Xác nhận môi trường từng máy](docs/xac-nhan-moi-truong-t2.md).
