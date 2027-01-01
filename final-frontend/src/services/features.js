@@ -3,7 +3,7 @@ export const extendedApi = import.meta.env?.VITE_EXTENDED_API === 'true'
 
 const extendedRoutes = new Set([
   '#/admin/users', '#/hr/profile', '#/hr/employee-new', '#/hr/employee-edit',
-  '#/hr/company-config', '#/employee/profile', '#/employee/requests',
+  '#/hr/company-config', '#/employee/profile',
 ])
 
 export function routeAvailable(hash) {

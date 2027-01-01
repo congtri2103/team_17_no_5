@@ -54,6 +54,16 @@ function leave_notify(array $data, string $subject, string $detail, string $rout
 api_init();
 $method = require_method(['GET','POST']);
 $pdo = db();
+if ($method === 'GET' && ($_GET['view'] ?? null) === 'history') {
+    $auth = require_employee(true, $pdo);
+    $year = $_GET['year'] ?? date('Y');
+    if (array_diff(array_keys($_GET), ['view', 'year']) || !is_string($year)
+        || !preg_match('/^[1-9]\d{3}$/D', $year)) {
+        throw new ApiException(422, 'Tham số lịch sử nghỉ phép không hợp lệ.');
+    }
+    $model = new LeaveModel($pdo, $auth['company_id']);
+    json_response(true, 'Đơn của tôi', $model->history($auth['employee_id'], (int)$year));
+}
 $auth = require_company_member(true,$pdo);
 if ($auth['role'] === 'hr') {
     require_once __DIR__.'/leave_review.php';
@@ -69,6 +79,21 @@ if ($method === 'GET') {
     json_response(true,'Thông tin nghỉ phép',$model->options($id,$year));
 }
 $body = read_json_body();
+if (($body['action'] ?? null) === 'cancel') {
+    $expected = $body['expected_status'] ?? null;
+    if ($_GET || array_diff(array_keys($body), ['action', 'id', 'expected_status'])
+        || ($expected !== null && !in_array($expected, [1, 2], true))) {
+        throw new ApiException(422, 'Tham số hủy đơn không hợp lệ.');
+    }
+    $requestId = positive_integer($body['id'] ?? null, 'id');
+    $row = $model->cancel($id, $requestId, $expected);
+    $sent = null;
+    if ((int)$row['status'] === 2) {
+        $sent = leave_notify($row, 'Nhân viên đã hủy đơn nghỉ đã duyệt',
+            $auth['code'].' – '.$auth['name'].' đã hủy đơn #'.$requestId, 'hr/leave');
+    }
+    json_response(true, 'Đã hủy đơn nghỉ.', ['id'=>$requestId, 'status'=>4, 'mail_sent'=>$sent]);
+}
 if (in_array($body['action'] ?? null,['approve','reject'],true)) throw new ApiException(403,'Chỉ HR được xử lý đơn.');
 if ($_GET || !in_array($body['action'] ?? null,['confirm','create'],true)) throw new ApiException(422,'Thao tác không hợp lệ.');
 $save = $body['action'] === 'create';

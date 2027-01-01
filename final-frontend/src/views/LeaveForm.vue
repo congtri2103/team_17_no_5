@@ -1,5 +1,4 @@
 <script setup>
-import { extendedApi } from '../services/features.js'
 import { ref, reactive, computed, onMounted } from 'vue'
 import { apiRequest } from '../services/api.js'
 const emit = defineEmits(['session-lost'])
@@ -35,7 +34,7 @@ onMounted(()=>request())
 </script>
 <template>
   <section class="panel">
-    <a href="#/employee">← Trang chủ</a><template v-if="extendedApi"> · <a href="#/employee/requests">Đơn của tôi</a></template><h1>Đăng ký nghỉ phép</h1>
+    <a href="#/employee">← Trang chủ</a> · <a href="#/employee/requests">Đơn của tôi</a><h1>Đăng ký nghỉ phép</h1>
     <p v-if="error" role="alert">{{ error }}</p>
     <template v-if="done">
       <h2>Bạn đã đăng ký thành công đơn nghỉ.</h2>
