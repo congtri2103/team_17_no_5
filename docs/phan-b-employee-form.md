@@ -30,3 +30,23 @@ Dùng multipart vì ảnh đại diện đi cùng form (PHP không điền `$_FI
 - Duyệt thật bằng Edge headless qua SMTP giả: thêm nhân viên, lỗi từng ô, xác nhận/sửa lại, mail lỗi.
 - **Chưa có** bằng chứng thư thật tới hộp thư: nhóm chưa cấu hình SMTP Gmail (cần App Password của người phụ trách A1); nội dung và luồng đã kiểm bằng SMTP giả.
 - Chạy trên PHP 8.2.12 / MariaDB 10.4.32; chưa chạy trên PHP 8.6.x / MySQL 8.
+
+## Ghép luồng No8 → No10 → email → No13 (Issue #42)
+
+Nhánh `issue-42` = `issue-36` + `issue-41` (danh sách có liên kết Sửa/nút Xóa). Màn Sửa mở từ tên hoặc nút **Sửa** ở danh sách (`#/hr/employee-edit?id=N`); ID công ty khác/không tồn tại → API 404 và Vue quay về danh sách.
+
+Bằng chứng ghép với phần A (chạy trên nhánh tích hợp tạm gồm `issue-42` + PR #57 `set_password.php`/`#/set-password`, không đẩy lên repo), Edge headless thật, SMTP giả:
+
+| Bước | Kết quả |
+|---|---|
+| HR thêm NV trên Vue | NV tạo, mail mời tới hộp thư giả, link `http://127.0.0.1:5173/#/set-password?token=…` |
+| NV đăng nhập khi chưa có mật khẩu | bị từ chối |
+| HR mở NV từ danh sách, sửa trùng email NV khác | lỗi đúng ô, giữ giá trị; xác nhận không ghi DB; Cập nhật ghi DB |
+| NV mở link mời, đặt mật khẩu | thành công, đăng nhập bằng mã công ty + email + mật khẩu |
+| HR "Gửi email đặt lại mật khẩu" (hộp thoại xác nhận) ×2 | ba link khác nhau; link cũ báo "Liên kết không hợp lệ hoặc đã được sử dụng."; link mới nhất đặt lại được, mật khẩu cũ hết dùng |
+| HR chuyển Đã nghỉ việc + ngày nghỉ | NV không đăng nhập được; màn Sửa không còn nút gửi email |
+| Mở `#/hr/employee-edit?id=` của công ty khác | quay về danh sách |
+
+22/22 mục đạt. Chưa có thư thật tới hộp thư (cần SMTP Gmail của A1).
+
+Lưu ý khi PR #57 (A) và PR này cùng vào `main`: `isKnownHash` của A bỏ phần `?query` rồi so với `KNOWN_HASHES`, vì vậy cần có `'#/hr/employee-edit'` trong `KNOWN_HASHES` và có thể bỏ nhánh regex riêng của nhánh này.
