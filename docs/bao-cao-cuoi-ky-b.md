@@ -14,12 +14,12 @@ Người viết: Hiền (B — Tổ chức & hồ sơ nhân sự). Tài liệu n
 | No8 Nhân viên: đủ bộ lọc, xóa có ràng buộc | BB | #41 / #61 | Xong, chờ merge | `test_employee.php` 379 PASS; E2E 21/21 |
 | No9 Nhân viên: đăng ký, kỹ năng, email mời | BB | #36 / #62 | Xong, **thư chỉ qua SMTP giả** | `test_employee_form.php` 340 PASS; E2E 13/13 |
 | No10 Nhân viên: sửa, nghỉ việc, gửi lại email | BB | #42 / #63 | Xong, **thư chỉ qua SMTP giả** | E2E 22/22 |
-| No17 Hồ sơ của tôi (nhân viên) | BB | #68 / #83 | Xong; HR dùng chung `profile.php` chờ #67 | `test_profile.php` 102 PASS; E2E 18/18 |
+| No17 Hồ sơ của tôi (nhân viên) | BB | #68 / #83 | Xong; HR dùng chung `profile.php` chờ #67 | `test_profile.php` 122 PASS; E2E 21/21; đã sửa 3 điểm theo review của Trí |
 | Tích hợp, hai công ty, review A | — | #46, #72 / #64, #84 | Xong | HTTP 45/45; `docs/tich-hop-b-t5.md` |
 
 Thứ tự merge gợi ý (các nhánh xếp chồng): #48 → #49 → #60 → #61 → #62 → #63 → #64 → #80 (bản ghép của Trí) → #83 → #84 → #85 → báo cáo này.
 
-**Chưa đạt / chưa xác minh:** (1) email thật; (2) PHP 8.6 / MySQL 8 / MariaDB 10.6+; (3) E2E giao diện #41/#36/#42 chưa chạy lại trên giao diện #65 (mới chạy trên bản trước); (4) hai HR cùng đổi email và gửi lại đồng thời trên bản cuối; (5) không giới hạn số lần nhập sai mật khẩu hiện tại ở hồ sơ; (6) `profile_hr.php` (No5 HR, A1 #67) chưa có nên HR gọi `profile.php` nhận 501 và cờ `VITE_PROFILE_API` còn tắt; (7) ảnh `hr_avatar`: #56 và #59 của A còn gọi profile `'user'` không tồn tại (đã ghi trong review).
+**Chưa đạt / chưa xác minh:** (1) email thật; (2) PHP 8.6 / MySQL 8 / MariaDB 10.6+; (3) E2E giao diện #41/#36/#42 chưa chạy lại trên giao diện #65 (mới chạy trên bản trước); (4) hai HR cùng đổi email và gửi lại đồng thời trên bản cuối; (5) không giới hạn số lần nhập sai mật khẩu hiện tại ở hồ sơ; (6) `profile_hr.php` (No5 HR, A1 #67) chưa có nên HR gọi `profile.php` nhận 501 và cờ `VITE_PROFILE_API` còn tắt; (7) sau khi #48 merge, mục 4a của `test_register_activate.php` (#56) sẽ đỏ vì `is_uploaded_file` trong CLI (đã ghi trong review); (8) chưa dựng được đua thật giữa hai phiên cập nhật hồ sơ (`php -S` trên Windows xử lý từng yêu cầu), mới kiểm bằng thứ tự câu lệnh DB; (9) một lần `node --test` chập chờn (56/67) khi Vite dev server đang chạy, không tái hiện trong 9 lần chạy lại (xem `docs/tich-hop-b-t5.md` mục 7).
 
 **NC:** popup phòng ban (#77) làm; không làm thêm NC nào khác của B.
 
@@ -40,7 +40,7 @@ Thứ tự merge gợi ý (các nhánh xếp chồng): #48 → #49 → #60 → #
 | #77 | Popup phòng ban (NC) | #85 | — |
 | #75 | Báo cáo và kịch bản demo | PR của nhánh `issue-75` | — |
 
-Review chéo của B (B review A): #47 (Approve có điều kiện), #56 (Request changes → comment đính chính), #57, #58 (Approve), #59 (Comment), #82 (Approve). Khi review, đã phát hiện và ghi: mật khẩu đăng ký tới 100 ký tự (đặc tả 8–32), avatar đăng ký không qua hàm chung, profile upload `'user'` không tồn tại, xóa avatar sai thư mục. Đính chính: lần đầu tôi ghi #48 thiếu profile `hr_avatar` — thực tế có.
+Review chéo của B (B review A): #47 (Approve có điều kiện), #56 (Request changes → sau khi Mạnh sửa, Approve ở commit 1adaa52), #57, #58 (Approve), #59 (Comment → Approve ở commit ef6f177), #82 (Approve). Khi review, đã phát hiện và ghi (các lỗi ở #56/#59 đã được Mạnh sửa): mật khẩu đăng ký tới 100 ký tự (đặc tả 8–32), avatar đăng ký không qua hàm chung, profile upload `'user'` không tồn tại, xóa avatar sai thư mục. Đính chính: lần đầu tôi ghi #48 thiếu profile `hr_avatar` — thực tế có.
 
 ## 3. Hướng dẫn chạy nhanh phần B
 
