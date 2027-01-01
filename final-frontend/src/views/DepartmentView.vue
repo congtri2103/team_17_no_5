@@ -2,7 +2,7 @@
 import { onMounted, ref } from 'vue'
 import { ApiError, apiRequest } from '../services/api.js'
 import {
-  PER_PAGE_OPTIONS, emptyForm, managerOptionLabel, managerText, pageWindow, rowNumber, splitErrors, toPayload,
+  PER_PAGE_OPTIONS, emptyForm, formFromDepartment, managerOptionLabel, managerText, pageWindow, rowNumber, splitErrors, toPayload,
 } from './departmentForm.js'
 
 const emit = defineEmits(['session-lost'])
@@ -27,6 +27,9 @@ const appliedKeyword = ref('')
 const perPage = ref(PER_PAGE_OPTIONS[0])
 
 const showForm = ref(false)
+const editingId = ref(null)
+const opening = ref(false)
+const editError = ref('')
 const form = ref(emptyForm())
 const fieldErrors = ref({})
 const formError = ref('')
@@ -84,12 +87,39 @@ function changePerPage() {
 }
 
 function openForm() {
+  editingId.value = null
+  editError.value = ''
   form.value = emptyForm()
   fieldErrors.value = {}
   formError.value = ''
   notice.value = ''
   showForm.value = true
   loadManagers()
+}
+
+// Sửa: điền sẵn dữ liệu đọc lại từ DB (GET ?id=), không dùng dòng đang hiển thị trong bảng.
+async function openEdit(item) {
+  if (opening.value) return
+  opening.value = true
+  notice.value = ''
+  editError.value = ''
+  try {
+    const data = await apiRequest(ENDPOINT, { query: { id: item.id } })
+    editingId.value = data.id
+    form.value = formFromDepartment(data)
+    fieldErrors.value = {}
+    formError.value = ''
+    showForm.value = true
+    await loadManagers()
+  } catch (err) {
+    if (sessionLost(err)) return
+    editError.value = err instanceof ApiError && err.status === 404
+      ? 'Phòng ban không còn tồn tại. Danh sách đã được tải lại.'
+      : (err?.message || 'Không mở được phòng ban.')
+    await loadList(pagination.value.page)
+  } finally {
+    opening.value = false
+  }
 }
 
 function closeForm() {
@@ -101,13 +131,21 @@ async function save() {
   fieldErrors.value = {}
   formError.value = ''
   try {
-    const created = await apiRequest(ENDPOINT, { method: 'POST', body: toPayload(form.value) })
+    const editing = editingId.value !== null
+    const saved = await apiRequest(ENDPOINT, editing
+      ? { method: 'PUT', body: { id: editingId.value, ...toPayload(form.value) } }
+      : { method: 'POST', body: toPayload(form.value) })
     showForm.value = false
-    notice.value = `Đã lưu phòng ban ${created?.name ?? ''}.`
-    // Danh sách luôn đọc lại từ DB, không tự thêm vào mảng cục bộ.
-    keyword.value = ''
-    appliedKeyword.value = ''
-    await loadList(1)
+    editingId.value = null
+    notice.value = `Đã lưu phòng ban ${saved?.name ?? ''}.`
+    // Danh sách luôn đọc lại từ DB. Sửa giữ từ khóa và trang đang xem; Thêm quay về trang 1.
+    if (editing) {
+      await loadList(pagination.value.page)
+    } else {
+      keyword.value = ''
+      appliedKeyword.value = ''
+      await loadList(1)
+    }
   } catch (err) {
     if (sessionLost(err)) return
     if (err instanceof ApiError && err.status === 422) {
@@ -137,9 +175,10 @@ onMounted(() => loadList(1))
     </form>
 
     <p v-if="notice" class="success" role="status">{{ notice }}</p>
+    <p v-if="editError" class="error" role="alert">{{ editError }}</p>
 
     <form v-if="showForm" class="dept-form" novalidate aria-labelledby="dept-form-title" @submit.prevent="save">
-      <h2 id="dept-form-title">Thêm phòng ban</h2>
+      <h2 id="dept-form-title">{{ editingId === null ? 'Thêm phòng ban' : 'Sửa phòng ban' }}</h2>
       <p v-if="formError" class="error" role="alert">{{ formError }}</p>
 
       <div class="field">
@@ -196,7 +235,7 @@ onMounted(() => loadList(1))
       <div v-else class="table-wrap">
         <table>
           <thead>
-            <tr><th>STT</th><th>Mã</th><th>Tên phòng ban</th><th>Trưởng phòng</th><th class="num">Số nhân viên</th></tr>
+            <tr><th>STT</th><th>Mã</th><th>Tên phòng ban</th><th>Trưởng phòng</th><th class="num">Số nhân viên</th><th>Thao tác</th></tr>
           </thead>
           <tbody>
             <tr v-for="(item, index) in items" :key="item.id">
@@ -205,6 +244,9 @@ onMounted(() => loadList(1))
               <td>{{ item.name }}</td>
               <td>{{ managerText(item) }}</td>
               <td class="num">{{ item.employee_count }}</td>
+              <td>
+                <button type="button" class="secondary" :disabled="opening || saving" :aria-label="`Sửa phòng ban ${item.code}`" @click="openEdit(item)">Sửa</button>
+              </td>
             </tr>
           </tbody>
         </table>

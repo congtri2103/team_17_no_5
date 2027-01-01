@@ -90,12 +90,12 @@ class DepartmentModel
     }
 
     /** Mã khác nhau theo chữ hoa/thường vì cột code dùng collation _bin; mã hợp lệ chỉ có chữ in hoa. */
-    public function codeExists(int $companyId, string $code): bool
+    public function codeExists(int $companyId, string $code, ?int $exceptId = null): bool
     {
         $statement = $this->db->prepare(
-            'SELECT 1 FROM departments WHERE company_id = :cid AND code = :code'
+            'SELECT 1 FROM departments WHERE company_id = :cid AND code = :code AND (:except IS NULL OR id <> :except2)'
         );
-        $statement->execute(['cid' => $companyId, 'code' => $code]);
+        $statement->execute(['cid' => $companyId, 'code' => $code, 'except' => $exceptId, 'except2' => $exceptId]);
         return $statement->fetchColumn() !== false;
     }
 
@@ -124,6 +124,34 @@ class DepartmentModel
             throw $exception;
         }
         return $this->find($companyId, (int) $this->db->lastInsertId());
+    }
+
+    /**
+     * UPDATE luôn kèm company_id. Trả về bản ghi mới, null nếu ID không thuộc công ty (coi như không tồn tại),
+     * false nếu trùng mã do tranh chấp (MySQL 1062).
+     */
+    public function update(int $companyId, int $id, array $data): array|null|false
+    {
+        $statement = $this->db->prepare(
+            'UPDATE departments SET code = :code, name = :name, manager_id = :manager_id, description = :description
+             WHERE id = :id AND company_id = :cid'
+        );
+        try {
+            $statement->execute([
+                'code' => $data['code'],
+                'name' => $data['name'],
+                'manager_id' => $data['manager_id'],
+                'description' => $data['description'],
+                'id' => $id,
+                'cid' => $companyId,
+            ]);
+        } catch (PDOException $exception) {
+            if (($exception->errorInfo[1] ?? null) === 1062) {
+                return false;
+            }
+            throw $exception;
+        }
+        return $this->find($companyId, $id);
     }
 
     private function normalize(array $row): array
