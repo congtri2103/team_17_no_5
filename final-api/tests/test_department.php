@@ -105,6 +105,7 @@ function expectError(array $res, string $field, string $message, string $what): 
 
 $D = '/app/controller/department.php';
 $createdCompany = false;
+$origDepartments = $pdo->query('SELECT * FROM departments WHERE id IN (11,12,13,14,21,22,23,24) ORDER BY id')->fetchAll();
 try {
     $hr1 = hr($base, 1, 1);
     $hr2 = hr($base, 2, 2);
@@ -136,7 +137,7 @@ try {
     expectStatus($hr1->call('GET', "$D?per_page=100"), 422, 'per_page=100 bị từ chối');
     expectStatus($hr1->call('GET', "$D?page=0"), 422, 'page=0 bị từ chối');
     expectStatus($hr1->call('GET', "$D?company_id=2"), 422, 'company_id trên URL bị từ chối');
-    expectStatus($hr1->call('GET', "$D?id=21"), 422, 'id trên URL bị từ chối');
+    expectStatus($hr1->call('GET', "$D?id=21"), 404, 'id phòng ban công ty khác = không tồn tại');
     $r = $hr1->call('GET', "$D?page=99");
     check($r[1]['data']['items'] === [] && $r[1]['data']['pagination']['total'] === 4, 'Trang vượt quá trả danh sách rỗng');
 
@@ -206,7 +207,8 @@ try {
     expectStatus($hr1->call('POST', "$D?company_id=2", ['code' => 'FK2', 'name' => 'X']), 400, 'POST có tham số URL bị từ chối');
 
     // 9. Phương thức và định dạng
-    expectStatus($hr1->call('PUT', "$D?id=11", ['code' => 'ZZ', 'name' => 'X']), 405, 'PUT chưa hỗ trợ ở T2');
+    expectStatus($hr1->call('PATCH', $D, ['id' => 11, 'code' => 'ZZ', 'name' => 'X']), 405, 'PATCH chưa hỗ trợ');
+    expectStatus($hr1->call('PUT', "$D?id=11", ['id' => 11, 'code' => 'ZZ', 'name' => 'X']), 400, 'PUT có tham số URL bị từ chối');
     expectStatus($hr1->call('DELETE', "$D?id=11"), 405, 'DELETE chưa hỗ trợ ở T2');
     expectStatus($hr1->call('POST', $D, 'a=b', ['Content-Type: application/x-www-form-urlencoded']), 415, 'Không phải JSON');
     expectStatus($hr1->call('POST', $D, '{bad json', ['Content-Type: application/json']), 400, 'JSON hỏng');
@@ -285,6 +287,93 @@ try {
     $item = $hr1->call('GET', $D)[1]['data']['items'][0];
     check(array_keys($item) === ['id', 'code', 'name', 'description', 'manager_id', 'manager_name', 'employee_count'], 'Cấu trúc một dòng danh sách: ' . implode(',', array_keys($item)));
 
+    // 14. Sửa phòng ban (Issue #35): GET ?id= điền sẵn form, PUT cập nhật
+    $hr2 = hr($base, 2, 2); // phiên cũ đã bị hủy khi HR bị khóa ở mục 10
+    $hr1 = hr($base, 1, 1);
+    $r = $hr1->call('GET', "$D?id=11");
+    expectStatus($r, 200, 'GET một phòng ban');
+    check($r[1]['data']['id'] === 11 && $r[1]['data']['code'] === 'DEV' && array_key_exists('description', $r[1]['data']), 'GET ?id trả đúng bản ghi công ty 1');
+    foreach (['21', '999999', '0', '-1', 'abc', '1.5', '11 OR 1=1', ''] as $bad) {
+        expectStatus($hr1->call('GET', "$D?id=" . rawurlencode($bad)), 404, 'GET id không hợp lệ/không thuộc công ty ' . json_encode($bad));
+    }
+    expectStatus($hr1->call('GET', "$D?id=11&company_id=2"), 422, 'GET id kèm company_id bị từ chối');
+    expectStatus($hr2->call('GET', "$D?id=11"), 404, 'HR2 không đọc được phòng ban công ty 1');
+
+    $before = $pdo->query('SELECT * FROM departments WHERE id = 12')->fetch();
+    $r = $hr1->call('PUT', $D, ['id' => 12, 'code' => 'QA2', 'name' => '  Phòng Kiểm thử mới ', 'manager_id' => 103, 'description' => 'Mô tả mới']);
+    expectStatus($r, 200, 'Sửa phòng ban hợp lệ');
+    check($r[1]['message'] === 'Đã lưu phòng ban Phòng Kiểm thử mới.', 'Thông báo sửa thành công');
+    $row = $pdo->query('SELECT * FROM departments WHERE id = 12')->fetch();
+    check($row['code'] === 'QA2' && $row['name'] === 'Phòng Kiểm thử mới' && (int) $row['manager_id'] === 103 && $row['description'] === 'Mô tả mới' && (int) $row['company_id'] === 1, 'DB đã cập nhật đúng');
+    $list = $hr1->call('GET', "$D?q=QA2")[1]['data']['items'];
+    check(count($list) === 1 && $list[0]['id'] === 12 && $list[0]['manager_name'] !== null, 'Danh sách phản ánh dữ liệu mới');
+    check((int) $hr1->call('GET', $D)[1]['data']['pagination']['total'] === (int) $pdo->query('SELECT COUNT(*) FROM departments WHERE company_id = 1')->fetchColumn(), 'Sửa không đổi số lượng phòng ban');
+
+    // Giữ nguyên mã của chính bản ghi, bỏ trưởng phòng và mô tả
+    $r = $hr1->call('PUT', $D, ['id' => 12, 'code' => 'QA2', 'name' => 'Phòng Kiểm thử', 'manager_id' => null, 'description' => '']);
+    check($r[0] === 200 && $r[1]['data']['manager_id'] === null && $r[1]['data']['description'] === null, 'Giữ mã cũ, bỏ trưởng phòng/mô tả');
+    // Trùng mã với phòng khác cùng công ty, khác hoa/thường không áp dụng vì chỉ nhận chữ in hoa
+    expectError($hr1->call('PUT', $D, ['id' => 12, 'code' => 'DEV', 'name' => 'X']), 'code', 'Mã phòng ban đã tồn tại.', 'Sửa trùng mã phòng khác');
+    check($pdo->query('SELECT code FROM departments WHERE id = 12')->fetchColumn() === 'QA2', 'Sửa lỗi trùng mã không ghi DB');
+    // Mã trùng với công ty khác thì được
+    $r = $hr1->call('PUT', $D, ['id' => 12, 'code' => 'HR', 'name' => 'Trùng công ty khác']);
+    expectError($r, 'code', 'Mã phòng ban đã tồn tại.', 'HR đã có ở công ty 1 (do mục 4)');
+    $r = $hr1->call('PUT', $D, ['id' => 12, 'code' => 'NOVA', 'name' => 'Mã mới']);
+    expectStatus($r, 200, 'Mã chưa dùng trong công ty');
+    $r = $hr2->call('PUT', $D, ['id' => 22, 'code' => 'NOVA', 'name' => 'Cùng mã khác công ty']);
+    expectStatus($r, 200, 'Cùng mã ở công ty khác được phép khi sửa');
+
+    // Validate từng trường khi sửa
+    expectError($hr1->call('PUT', $D, ['id' => 12, 'name' => 'X']), 'code', 'Hãy nhập mã phòng ban.', 'Sửa thiếu mã');
+    expectError($hr1->call('PUT', $D, ['id' => 12, 'code' => 'ABCDEFGHIJK', 'name' => 'X']), 'code', 'Không nhập quá 10 ký tự.', 'Sửa mã 11 ký tự');
+    expectError($hr1->call('PUT', $D, ['id' => 12, 'code' => 'ab', 'name' => 'X']), 'code', 'Mã chỉ gồm chữ in hoa và số.', 'Sửa mã chữ thường');
+    expectError($hr1->call('PUT', $D, ['id' => 12, 'code' => 'OK1', 'name' => '']), 'name', 'Hãy nhập tên phòng ban.', 'Sửa tên rỗng');
+    expectError($hr1->call('PUT', $D, ['id' => 12, 'code' => 'OK1', 'name' => str_repeat('a', 101)]), 'name', 'Không nhập quá 100 ký tự.', 'Sửa tên 101 ký tự');
+    expectError($hr1->call('PUT', $D, ['id' => 12, 'code' => 'OK1', 'name' => 'X', 'description' => str_repeat('a', 501)]), 'description', 'Không nhập quá 500 ký tự.', 'Sửa mô tả 501 ký tự');
+    foreach ([[201, 'NV công ty khác'], [118, 'NV đã nghỉ việc'], [999999, 'ID không tồn tại'], ['abc', 'chuỗi'], [[1], 'mảng']] as [$bad, $what]) {
+        expectError($hr1->call('PUT', $D, ['id' => 12, 'code' => 'OK1', 'name' => 'X', 'manager_id' => $bad]), 'manager_id', 'Trưởng phòng không hợp lệ.', "Sửa: trưởng phòng là $what");
+    }
+    check($pdo->query('SELECT code FROM departments WHERE id = 12')->fetchColumn() === 'NOVA', 'Mọi lỗi validate không ghi DB');
+
+    // Tenant: ID công ty khác/không tồn tại = 404, không đổi gì
+    $snap1 = $pdo->query('SELECT MD5(GROUP_CONCAT(CONCAT_WS("|", id, company_id, code, name, IFNULL(manager_id, ""), IFNULL(description, "")) ORDER BY id)) FROM departments WHERE company_id = 2')->fetchColumn();
+    foreach ([21, 23, 24, 999999, 0, -3, '21', 'abc', null, [21], 1.5] as $badId) {
+        expectStatus($hr1->call('PUT', $D, ['id' => $badId, 'code' => 'HACK', 'name' => 'Chiếm quyền']), 404, 'HR1 sửa ID ' . json_encode($badId));
+    }
+    expectStatus($hr1->call('PUT', $D, ['code' => 'HACK', 'name' => 'Thiếu id']), 404, 'Sửa thiếu id');
+    check($pdo->query('SELECT MD5(GROUP_CONCAT(CONCAT_WS("|", id, company_id, code, name, IFNULL(manager_id, ""), IFNULL(description, "")) ORDER BY id)) FROM departments WHERE company_id = 2')->fetchColumn() === $snap1, 'Phòng ban công ty 2 không đổi sau các lần sửa lén');
+    // company_id trong body bị bỏ qua: phòng ban vẫn ở công ty 1
+    $r = $hr1->call('PUT', $D, ['id' => 12, 'company_id' => 2, 'code' => 'NOVA', 'name' => 'Vẫn công ty 1']);
+    check($r[0] === 200 && (int) $pdo->query('SELECT company_id FROM departments WHERE id = 12')->fetchColumn() === 1, 'company_id trong body khi sửa bị bỏ qua');
+    // Chuỗi số hợp lệ cho id
+    expectStatus($hr1->call('PUT', $D, ['id' => '12', 'code' => 'NOVA', 'name' => 'Id chuỗi số']), 200, 'id dạng chuỗi số hợp lệ');
+
+    // Quyền
+    expectStatus($anon->call('PUT', $D, ['id' => 12, 'code' => 'ANON', 'name' => 'X']), 401, 'Chưa đăng nhập sửa');
+    expectStatus($admin->call('PUT', $D, ['id' => 12, 'code' => 'ADM', 'name' => 'X']), 403, 'Admin sửa');
+    expectStatus($emp->call('PUT', $D, ['id' => 12, 'code' => 'EMP', 'name' => 'X']), 403, 'Nhân viên sửa');
+    expectStatus($anon->call('GET', "$D?id=12"), 401, 'Chưa đăng nhập đọc một phòng ban');
+    expectStatus($emp->call('GET', "$D?id=12"), 403, 'Nhân viên đọc một phòng ban');
+    expectStatus($noCsrf->call('PUT', $D, ['id' => 12, 'code' => 'NOC', 'name' => 'X'], [], false), 403, 'Sửa thiếu CSRF');
+    expectStatus($hr1->call('PUT', $D, '{bad', ['Content-Type: application/json']), 400, 'Sửa JSON hỏng');
+    expectStatus($hr1->call('PUT', $D, 'a=b', ['Content-Type: application/x-www-form-urlencoded']), 415, 'Sửa không phải JSON');
+    $pdo->exec('UPDATE users SET status = 2 WHERE id = 2');
+    expectStatus($hr2->call('PUT', $D, ['id' => 22, 'code' => 'LOCK', 'name' => 'X']), 403, 'HR bị khóa không sửa được');
+    $pdo->exec('UPDATE users SET status = 1 WHERE id = 2');
+    check($pdo->query('SELECT COUNT(*) FROM departments WHERE code IN ("ANON","ADM","EMP","NOC","LOCK","HACK")')->fetchColumn() == 0, 'Không có bản ghi lạ lọt vào');
+
+    // Sửa không làm hỏng nhân viên và tìm kiếm/phân trang/thêm của T2
+    check((int) $pdo->query('SELECT COUNT(*) FROM employees')->fetchColumn() === 36, 'Sửa phòng ban không đổi bảng nhân viên');
+    $r = $hr1->call('GET', "$D?per_page=10&page=1");
+    check($r[0] === 200 && count($r[1]['data']['items']) <= 10 && $r[1]['data']['pagination']['per_page'] === 10, 'Phân trang vẫn đúng sau khi sửa');
+    expectStatus($hr1->call('POST', $D, ['code' => 'AFTER', 'name' => 'Thêm sau khi sửa']), 201, 'Thêm vẫn hoạt động sau khi sửa');
+
+    // Hai lần sửa tranh chấp mã: UNIQUE (company_id, code) là chốt cuối, model trả false
+    require_once __DIR__ . '/../app/model/department.php';
+    $mA = new DepartmentModel(new PDO("mysql:host=$host;port=$dbPort;dbname=$dbName;charset=utf8mb4", getenv('HRM_TEST_USER') ?: 'root', getenv('HRM_TEST_PASSWORD') ?: '', [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]));
+    check($mA->update(1, 12, ['code' => 'AFTER', 'name' => 'X', 'manager_id' => null, 'description' => null]) === false, 'Model trả false khi UPDATE đụng UNIQUE');
+    check($mA->update(1, 21, ['code' => 'ZZZ', 'name' => 'X', 'manager_id' => null, 'description' => null]) === null, 'Model UPDATE ID công ty khác = null');
+    check($pdo->query('SELECT name FROM departments WHERE id = 21')->fetchColumn() !== 'X', 'Model UPDATE ID công ty khác không ghi DB');
     echo "PASS: $checks kiểm tra department.php thành công.\n";
 } catch (Throwable $e) {
     fwrite(STDERR, 'FAIL: ' . $e->getMessage() . "\n");
@@ -292,6 +381,10 @@ try {
 } finally {
     // Dọn dữ liệu do test tạo để chạy lại được trên cùng DB.
     $pdo->exec('DELETE FROM departments WHERE id NOT IN (11,12,13,14,21,22,23,24)');
+    foreach ($origDepartments as $o) {
+        $st = $pdo->prepare('UPDATE departments SET code = ?, name = ?, manager_id = ?, description = ? WHERE id = ?');
+        $st->execute([$o['code'], $o['name'], $o['manager_id'], $o['description'], $o['id']]);
+    }
     $pdo->exec('UPDATE users SET status = 1 WHERE id IN (1, 2)');
     if ($createdCompany) {
         $pdo->exec('DELETE FROM departments WHERE company_id = 3');
