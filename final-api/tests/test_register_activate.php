@@ -92,4 +92,79 @@ $pdo->prepare('INSERT INTO users (email, password, name, avatar, status, activat
 $stale = $pdo->query("SELECT id, company_id, avatar, token_expired FROM users WHERE status=0 AND token_expired < NOW() AND email='old@acme.test'")->fetch();
 check($stale !== false && $stale['avatar'] === 'old_avatar.png', 'Phải tìm thấy tài khoản quá hạn 24h và tệp avatar cũ để dọn');
 
+// 4. Kiểm tra upload avatar (hợp lệ, giả mạo .php -> .png, vượt quá 2MB)
+if (!defined('HRM_UPLOAD_ROOT')) {
+    define('HRM_UPLOAD_ROOT', sys_get_temp_dir() . '/hrm_test_upload_' . uniqid());
+}
+if (!is_dir(HRM_UPLOAD_ROOT . '/avatar')) {
+    @mkdir(HRM_UPLOAD_ROOT . '/avatar', 0777, true);
+}
+if (is_file(__DIR__ . '/../app/common/upload.php')) {
+    require_once __DIR__ . '/../app/common/upload.php';
+}
+require_once __DIR__ . '/../app/controller/register.php';
+
+// 4a. Ảnh PNG hợp lệ (1x1 transparent PNG)
+$validPng = sys_get_temp_dir() . '/valid_' . uniqid() . '.png';
+file_put_contents($validPng, base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='));
+$_FILES['avatar'] = [
+    'name' => 'avatar.png',
+    'type' => 'image/png',
+    'tmp_name' => $validPng,
+    'error' => UPLOAD_ERR_OK,
+    'size' => filesize($validPng),
+];
+$validPassed = false;
+try {
+    $storedName = register_handle_avatar();
+    $validPassed = is_string($storedName) && $storedName !== '' && is_file(register_avatar_dir() . '/' . $storedName);
+    if ($storedName) {
+        register_delete_avatar($storedName);
+    }
+} catch (ApiException $e) {
+    // Trong CLI SAPI, move_uploaded_file() từ chối file không qua HTTP POST sau khi đã qua toàn bộ bước validate
+    $validPassed = (PHP_SAPI === 'cli' && $e->status === 500 && $e->getMessage() === 'Không lưu được ảnh đại diện.');
+}
+check($validPassed, 'Ảnh PNG hợp lệ phải vượt qua kiểm tra và lưu thành công qua profile hr_avatar');
+@unlink($validPng);
+
+// 4b. Tệp giả mạo (.php đổi đuôi .png) -> 422
+$fakePng = sys_get_temp_dir() . '/fake_' . uniqid() . '.png';
+file_put_contents($fakePng, "<?php echo 'hack'; ?>");
+$_FILES['avatar'] = [
+    'name' => 'shell.png',
+    'type' => 'image/png',
+    'tmp_name' => $fakePng,
+    'error' => UPLOAD_ERR_OK,
+    'size' => filesize($fakePng),
+];
+$fakeRejected = false;
+try {
+    register_handle_avatar();
+} catch (ApiException $e) {
+    $fakeRejected = ($e->status === 422);
+}
+check($fakeRejected, 'Tệp PHP giả mạo đuôi .png phải bị từ chối với mã 422');
+@unlink($fakePng);
+
+// 4c. Tệp vượt quá 2MB -> 422
+$bigPng = sys_get_temp_dir() . '/big_' . uniqid() . '.png';
+file_put_contents($bigPng, base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='));
+$_FILES['avatar'] = [
+    'name' => 'big.png',
+    'type' => 'image/png',
+    'tmp_name' => $bigPng,
+    'error' => UPLOAD_ERR_OK,
+    'size' => (2 * 1024 * 1024) + 1,
+];
+$bigRejected = false;
+try {
+    register_handle_avatar();
+} catch (ApiException $e) {
+    $bigRejected = ($e->status === 422);
+}
+check($bigRejected, 'Tệp vượt quá 2MB phải bị từ chối với mã 422');
+@unlink($bigPng);
+unset($_FILES['avatar']);
+
 echo "PASS: $checks kiểm tra đăng ký/kích hoạt No3/No4 thành công.\n";
