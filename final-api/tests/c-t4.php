@@ -126,6 +126,7 @@ if (getenv('SMTP_TEST') === '1') {
 }
 require getenv('TEST_APP').'/app/common/db.php';
 $db = db();
+require __DIR__."/attendance-csv.php";
 // Two non-overlapping requests compete for the final half day.
 $db->exec('UPDATE employees SET leave_days_per_year=1 WHERE id=101 AND company_id=1');
 race($leave,[$nv,$nv2],array_map(fn($i)=>array_replace($body,['start_date'=>$day($i),'end_date'=>$day($i)]),[1,2]));

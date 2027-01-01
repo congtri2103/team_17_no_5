@@ -150,7 +150,7 @@ class WorkCalendar extends CompanyWork
                 $days[] = ['date'=>$date,'weekday'=>$day->format('N'),'working'=>$work,'active'=>$active,
                     'symbol'=>$symbol,'note'=>implode(' · ', $notes),'attendance'=>$a,'leave'=>$paid+$unpaid];
             }
-            $rows[] = ['id'=>$id,'code'=>$e['code'],'name'=>$e['name'],'days'=>$days,'total'=>$total];
+            $rows[] = ['id'=>$id,'code'=>$e['code'],'name'=>$e['name'],'department_id'=>$e['department_id'] ?? null,'days'=>$days,'total'=>$total];
         }
         return $rows;
     }
