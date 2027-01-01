@@ -1,6 +1,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { apiRequest, assetUrl } from '../services/api.js'
+import { PHONE_PATTERN, feedbackMessage } from './profileForm.js'
 
 const { user } = defineProps({ user: { type: Object, required: true } })
 const emit = defineEmits(['session-lost', 'saved'])
@@ -26,7 +27,7 @@ async function submit(kind, form) {
     }
   } catch (e) {
     if ([401,403].includes(e.status)) emit('session-lost')
-    feedback.value.error = e.message
+    feedback.value.error = feedbackMessage(e)
   } finally { busy.value = false }
 }
 onMounted(() => submit('load'))
@@ -45,7 +46,7 @@ onMounted(() => submit('load'))
         <template v-for="(label,key) in labels" :key="key"><dt>{{ label }}</dt><dd>{{ info[key] || '—' }}</dd></template>
       </dl>
       <form @submit.prevent="submit('profile',$event.currentTarget)">
-        <label v-if="employee">Số điện thoại<input name="phone" type="tel" :value="info.phone" maxlength="11"></label>
+        <label v-if="employee">Số điện thoại<input name="phone" type="tel" :value="info.phone" maxlength="11" :pattern="PHONE_PATTERN" title="Để trống hoặc 10–11 chữ số, bắt đầu bằng 0"></label>
         <label v-else>Tên hiển thị<input name="name" :value="user.name" required maxlength="50"></label>
         <label>Ảnh đại diện (tối đa 2 MB)<input type="file" name="avatar" :accept="employee ? 'image/jpeg,image/png' : 'image/jpeg,image/png,image/gif'"></label>
         <button :disabled="busy">Cập nhật hồ sơ</button>
