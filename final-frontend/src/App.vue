@@ -3,7 +3,9 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import AppHeader from './components/AppHeader.vue'
 import { toHeaderUser } from './components/headerMenu.js'
 import { ApiError, apiRequest, setCsrfToken } from './services/api.js'
-import { canAccessHash, defaultHashForRole, isKnownHash, baseHash } from './services/roleShell.js'
+import { baseHash, canAccessHash, defaultHashForRole, isKnownHash } from './services/roleShell.js'
+import ForgotPasswordView from './views/ForgotPasswordView.vue'
+import SetPasswordView from './views/SetPasswordView.vue'
 import LeaveReview from './views/LeaveReview.vue'
 import LeaveForm from './views/LeaveForm.vue'
 import MyAttendance from './views/MyAttendance.vue'
@@ -41,6 +43,12 @@ const isHrEmployees = computed(() => currentUser.value?.role === 'hr' && route.v
 function navigate(hash) {
   window.location.hash = hash
   route.value = hash
+}
+
+function goLoginWithPrefill(prefill = null) {
+  if (prefill?.company_code) companyCode.value = prefill.company_code
+  if (prefill?.email) username.value = prefill.email
+  navigate('#/')
 }
 
 function onAttendanceAuthRequired(status) {
@@ -171,7 +179,11 @@ onMounted(() => {
   <main>
     <p v-if="errorMessage && currentUser" class="error global-error" role="alert">{{ errorMessage }}</p>
 
-    <section v-if="checkingSession" class="panel">
+    <section v-if="routeBase === '#/set-password'">
+      <SetPasswordView @go-login="goLoginWithPrefill" />
+    </section>
+
+    <section v-else-if="checkingSession" class="panel">
       <p role="status">Đang kiểm tra phiên đăng nhập…</p>
     </section>
 
@@ -186,6 +198,10 @@ onMounted(() => {
 
     <section v-else-if="!currentUser && routeBase === '#/register'">
       <RegisterView @go-login="navigate('#/')" />
+    </section>
+
+    <section v-else-if="!currentUser && route === '#/forgot-password'">
+      <ForgotPasswordView @go-login="navigate('#/')" />
     </section>
 
     <section v-else-if="!currentUser" class="panel" aria-labelledby="login-title">
@@ -237,6 +253,7 @@ onMounted(() => {
         </button>
         <p class="register-link">
           Chưa có tài khoản công ty? <a href="#/register" @click.prevent="navigate('#/register')">Đăng ký công ty &amp; HR</a>
+          · <a href="#/forgot-password" @click.prevent="navigate('#/forgot-password')">Quên mật khẩu? (Dành cho HR)</a>
         </p>
       </form>
     </section>
