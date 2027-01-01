@@ -83,3 +83,10 @@ Chưa có: demo qua giao diện cho bước đăng ký/kích hoạt/quên mật 
 - [ ] Chạy lại trên PHP 8.6 / MySQL 8 / MariaDB 10.6+.
 - [ ] Ảnh avatar chưa bị xóa khi xóa NV (#61) — có thể bổ sung sau khi #48 merge.
 - [ ] Commit #13/#22 còn dòng Co-Authored-By (cần xác nhận mới được viết lại lịch sử `main`).
+
+## 7. Chạy lại sau khi đồng bộ #48 vào #62 (theo review của Trí)
+
+- `test_upload.php` (DB trống `hrm17_b_upload_test*`): **86 PASS** (bản test 413 đã chấp nhận phản hồi không phải JSON trên PHP ≥ 8.6; Trí xác nhận 87/87 trên PHP 8.6 ở nhánh #48).
+- `test_register_activate.php` (DB trống `hrm17_a_test*`): **10 PASS**. Ca 4a–4c (avatar đăng ký HR) đã chuyển sang multipart thật qua `tests/register_avatar_router.php` + `php -S` + curl, không còn gán tay vào `$_FILES` (vì `is_uploaded_file` từ chối): PNG thật → 200 và có tệp; tệp PHP giả đuôi `.png` → 422 lỗi loại ảnh, không lưu; PNG 2 MB + 1 byte → 422 lỗi dung lượng, không lưu. Server vẫn kiểm tra tệp như cũ.
+- `test_employee_form.php` (DB import `schema.sql` + `seed.sql`): **346 PASS**.
+- Môi trường: PHP 8.2.12 / MariaDB 10.4.32 (XAMPP); chưa chạy lại trên PHP 8.6 bởi Hiền (Trí đã chạy bản #48 trên PHP 8.6).
