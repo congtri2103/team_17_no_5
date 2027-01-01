@@ -10,7 +10,7 @@ Nền kiểm thử: nhánh `issue-68` = bản tích hợp `issue-73` (PR #80: #4
 | `test_department.php` (#60) | 218 PASS |
 | `test_employee.php` (#61) | 379 PASS |
 | `test_employee_form.php` (#62, #63) | 340 PASS |
-| `test_profile.php` (#68, PR #83) | 122 PASS (sau khi sửa theo review của Trí) |
+| `test_profile.php` (#68, PR #83) | 123 PASS (sau khi sửa theo review của Trí; kiểm thứ tự SQL bằng `RecordingPdo` của router test, không dùng `general_log`) |
 | A: `test_register_activate` / `test_set_password` / `test_forgot_password` / `test_admin_users` | 4 / 6 / 3 / 6 PASS |
 
 ## 2. Luồng tích hợp qua HTTP (45/45)
@@ -42,7 +42,10 @@ Bản trước của tài liệu này ghi #56/#59 chưa sửa; đã cập nhật
 - Môi trường này không có npm: build/E2E dùng gói giả cho `@fontsource/be-vietnam-pro`, `@lucide/vue`, `exceljs`; `attendanceExcel.test.js` không chạy được.
 
 ## 6. Sửa sau review của Trí (PR #83)
-Trí tái hiện trên Chrome: lưu điện thoại thành công nhưng ô vẫn hiện số cũ — đã tái hiện bằng E2E (2 kiểm tra đỏ) rồi sửa (`applySaved`). Rủi ro mất ảnh khi hai phiên cập nhật đồng thời — phiên chỉ sửa điện thoại không còn ghi cột `avatar`, đổi ảnh đọc ảnh cũ dưới khóa dòng (kiểm bằng general log của DB; chưa dựng được đua thực sự vì `php -S` trên Windows xử lý từng yêu cầu). Mật khẩu đếm ký tự Unicode + giới hạn 72 byte. Chi tiết: `docs/phan-b-profile.md`.
+Trí tái hiện trên Chrome: lưu điện thoại thành công nhưng ô vẫn hiện số cũ — đã tái hiện bằng E2E (2 kiểm tra đỏ) rồi sửa (`applySaved`). Rủi ro mất ảnh khi hai phiên cập nhật đồng thời — phiên chỉ sửa điện thoại không còn ghi cột `avatar`, đổi ảnh đọc ảnh cũ dưới khóa dòng (kiểm thứ tự câu lệnh SQL do router test ghi lại, không đổi cấu hình máy chủ DB; chưa dựng được đua thực sự vì `php -S` trên Windows xử lý từng yêu cầu — **chưa kiểm chứng cập nhật avatar đồng thời bằng hai tiến trình**). Mật khẩu đếm ký tự Unicode + giới hạn 72 byte. Chi tiết: `docs/phan-b-profile.md`.
 
 ## 7. Nhật ký chập chờn frontend
 Trong lúc sửa, một lần `node --test` (loại `attendanceExcel`) báo 56/67 đạt, 11 lỗi; chạy ngay sau E2E khi Vite dev server (cổng 5173) đang chạy và vừa thay tệp `ProfileView.vue`; chưa lưu tên ca lỗi. Chạy lại 9 lần liên tiếp (dev server vẫn chạy): 67/67 đạt, không tái hiện. Nghi vấn: cache `node_modules/.vite` hoặc tệp đang bị ghi khi test chạy; cần ghi tên ca khi gặp lại.
+
+## 8. Tình trạng hồ sơ HR (#67 / PR #87)
+Kết quả 501 của `profile.php` cho HR ở các mục trên là của bản đã thử (chưa có `profile_hr.php`). Mạnh đã mở #87; tôi đã review (Request changes: xung đột với main, trùng `profile.php` và `ProfileView.vue` với #83, ghi đè ảnh đồng thời, mật khẩu đếm byte). Khi ghép cần giữ đủ hai vai trò trong `profile.php` và `ProfileView.vue`, rồi chạy lại luồng HR và nhân viên. Ghép `profile_hr.php` của #87 vào nhánh #83 (thử cục bộ) thì `test_profile.php` vẫn đạt và HR nhận 200.
