@@ -13,6 +13,17 @@ import HrCalendar from './views/HrCalendar.vue'
 import AttendanceView from './views/AttendanceView.vue'
 import DepartmentView from './views/DepartmentView.vue'
 import EmployeeView from './views/EmployeeView.vue'
+import ProfileView from './views/ProfileView.vue'
+
+function onProfileSaved(result) {
+  if (!currentUser.value || !result) return
+  currentUser.value = {
+    ...currentUser.value,
+    name: result.name ?? currentUser.value.name,
+    avatar: result.avatar !== undefined ? result.avatar : currentUser.value.avatar,
+    avatar_url: result.avatar_url !== undefined ? result.avatar_url : currentUser.value.avatar_url,
+  }
+}
 
 const route = ref(window.location.hash || '#/')
 const syncRoute = () => { route.value = window.location.hash || '#/' }
@@ -276,6 +287,7 @@ onMounted(() => {
       <EmployeeView v-else @session-lost="onViewSessionLost" />
     </section>
 
+    <ProfileView v-else-if="route === '#/hr/profile'" :user="currentUser" @session-lost="onViewSessionLost" @saved="onProfileSaved" />
     <LeaveReview v-else-if="route === '#/hr/leave'" @session-lost="onViewSessionLost" />
     <LeaveForm v-else-if="route === '#/employee/leave'" @session-lost="onViewSessionLost" />
     <MyAttendance v-else-if="route === '#/employee/attendance'" class="panel" @session-lost="onViewSessionLost" />
