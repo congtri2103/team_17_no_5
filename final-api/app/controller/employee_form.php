@@ -349,11 +349,10 @@ class EmployeeFormController
     private function saveUpdate(array $values, array $current, array $auth): never
     {
         $companyId = $auth['company_id'];
-        // Đổi email làm vô hiệu link mời/đặt lại đã gửi cho địa chỉ cũ.
-        $emailChanged = strcasecmp($values['email'], $current['email']) !== 0;
+        // Model tự đọc lại email dưới khóa và xóa token nếu đổi email (link gửi tới địa chỉ cũ mất hiệu lực).
         try {
-            $updated = upload_with_avatar('employee_avatar', $_FILES['avatar'] ?? null, $current['avatar'], function (?string $avatar) use ($companyId, $current, $values, $emailChanged): ?array {
-                return $this->model->update($companyId, $current['id'], $values, $avatar, $emailChanged);
+            $updated = upload_with_avatar('employee_avatar', $_FILES['avatar'] ?? null, $current['avatar'], function (?string $avatar) use ($companyId, $current, $values): ?array {
+                return $this->model->update($companyId, $current['id'], $values, $avatar);
             });
         } catch (EmployeeConflict $conflict) {
             throw new ApiException(422, 'Vui lòng kiểm tra lại thông tin nhân viên.', [
@@ -365,7 +364,7 @@ class EmployeeFormController
         }
         json_response(true, 'Bạn đã cập nhật thành công nhân viên.', [
             'id' => $updated['id'],
-            'invite_invalidated' => $emailChanged,
+            'invite_invalidated' => $updated['invite_invalidated'],
         ]);
     }
 
@@ -383,8 +382,9 @@ class EmployeeFormController
         $company = $this->model->company($companyId) ?? throw new ApiException(404, 'Công ty không tồn tại.');
         $token = bin2hex(random_bytes(32));
         $expires = date('Y-m-d H:i:s', time() + EMPLOYEE_INVITE_HOURS * 3600);
-        if (!$this->model->rotateToken($companyId, $employee['id'], $token, $expires)) {
-            throw new ApiException(409, 'Chỉ gửi email cho nhân viên đang làm.');
+        // Token chỉ được ghi khi email trong DB vẫn là địa chỉ sắp gửi; nếu vừa bị đổi thì không gửi mail nào.
+        if (!$this->model->rotateToken($companyId, $employee['id'], $employee['email'], $token, $expires)) {
+            throw new ApiException(409, 'Thông tin nhân viên vừa thay đổi (email hoặc trạng thái). Hãy tải lại rồi gửi lại.');
         }
         if (!employee_send_invite($company, $employee['name'], $employee['email'], $token)) {
             throw new ApiException(502, 'Chưa gửi được email tới ' . $employee['email'] . '. Hãy thử lại sau.');
