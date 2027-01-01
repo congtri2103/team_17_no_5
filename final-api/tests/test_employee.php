@@ -254,7 +254,7 @@ try {
     $hr1 = actor($base, 'hr', 1, 1); $hr2 = actor($base, 'hr', 2, 2);
     $ids = fn(array $res): array => array_column($res[1]['data']['items'], 'id');
     $dbIds = fn(string $sql): array => array_map('intval', $pdo->query($sql)->fetchAll(PDO::FETCH_COLUMN));
-    $q = fn(string $qs, Client $c = null): array => ($c ?? $hr1)->call('GET', "$E?per_page=20&$qs");
+    $q = fn(string $qs, ?Client $c = null): array => ($c ?? $hr1)->call('GET', "$E?per_page=20&$qs");
 
     // 13.1 Mặc định chỉ "Đang làm"; chọn cả hai hoặc chỉ Đã nghỉ việc
     $r = $hr1->call('GET', "$E?per_page=20");
