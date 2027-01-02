@@ -127,6 +127,35 @@ if (getenv('SMTP_TEST') === '1') {
 require getenv('TEST_APP').'/app/common/db.php';
 $db = db();
 require __DIR__."/attendance-csv.php";
+$history = 'leave.php?view=history';
+callApi($history,null,null,401);
+callApi($history,$hr,null,403);
+foreach (['year=2020', 'year='.(date('Y')+1), 'year[]=2022', 'year=abc', 'employee_id=102', 'company_id=2'] as $invalid) {
+    callApi($history.'&'.$invalid,$nv,null,422);
+}
+$current = callApi($history,$nv);
+verify($current['year'] === (int)date('Y') && $current['years'] === range((int)date('Y'),2021), 'year selector');
+$empty = callApi($history.'&year=2021',$nv);
+verify(!$empty['rows'] && $empty['summary']['remaining'] == 12, 'empty history');
+// Dedicated historical year independent of the moving dates in seed.sql.
+$db->exec("INSERT INTO leave_requests
+    (company_id,employee_id,leave_type,start_date,end_date,half_day,days,reason,status,approved_by,approved_at,reject_reason,created)
+    VALUES
+    (1,101,1,'2022-04-01','2022-04-01',1,0.5,'approved',2,1,'2022-03-31',NULL,'2022-03-30'),
+    (1,101,1,'2022-05-02','2022-05-02',0,1,'pending',1,NULL,NULL,NULL,'2022-04-30'),
+    (1,101,1,'2022-06-01','2022-06-01',0,1,'rejected',3,1,'2022-05-31','Đổi lịch','2022-05-30'),
+    (1,101,1,'2022-06-02','2022-06-02',0,1,'cancelled',4,NULL,NULL,NULL,'2022-05-30'),
+    (1,101,2,'2022-01-03','2022-01-03',0,1,'sick',2,1,'2022-01-02',NULL,'2021-12-31'),
+    (1,102,1,'2022-04-01','2022-04-01',0,1,'other employee',1,NULL,NULL,NULL,'2022-03-30'),
+    (2,201,1,'2022-04-01','2022-04-01',0,1,'other company',1,NULL,NULL,NULL,'2022-03-30')");
+$report = callApi($history.'&year=2022',$nv);
+verify(array_column($report['rows'],'reason') === ['cancelled','rejected','pending','approved','sick'], 'scope, year and order');
+verify($report['rows'][1]['reject_reason'] === 'Đổi lịch' && $report['rows'][1]['reviewer']
+    && $report['rows'][1]['approved_at'], 'decision details');
+verify($report['summary'] == ['annual'=>12,'used'=>0.5,'pending'=>1,'remaining'=>10.5], 'annual leave cards');
+verify(callApi($leave.'?year=2022',$nv)['balance'] == $report['summary']['remaining'], 'No15 matches No16');
+echo "PASS #69\n";
+require __DIR__.'/leave-cancel.php';
 // Two non-overlapping requests compete for the final half day.
 $db->exec('UPDATE employees SET leave_days_per_year=1 WHERE id=101 AND company_id=1');
 race($leave,[$nv,$nv2],array_map(fn($i)=>array_replace($body,['start_date'=>$day($i),'end_date'=>$day($i)]),[1,2]));
@@ -140,3 +169,4 @@ $db->exec('UPDATE users SET status=2 WHERE company_id=1');
 callApi($mine,$nv2,null,403);
 callApi($grid,$hr,null,403);
 echo "PASS #30\n";
+if (getenv('SMTP_TEST') === '1') require __DIR__.'/t5-flow.php';

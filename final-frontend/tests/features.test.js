@@ -12,11 +12,12 @@ test('Các trang quản trị T4 theo cấu hình API, kể cả hash có query'
   }
 })
 
-test('Bật API T4 không tự mở các chức năng chưa có backend', () => {
+test('T5 bật CSV và lịch sử nghỉ phép, chờ API hồ sơ', () => {
   assert.equal(profileApi, false)
-  assert.equal(requestsApi, false)
+  assert.equal(requestsApi, true)
+  assert.equal(routeAvailable('#/employee/requests'), true)
   assert.equal(csvApi, true)
-  for (const hash of ['#/hr/profile', '#/employee/profile', '#/employee/requests']) {
+  for (const hash of ['#/hr/profile', '#/employee/profile']) {
     assert.equal(routeAvailable(hash, true), false)
   }
 })

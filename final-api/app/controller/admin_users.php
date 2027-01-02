@@ -82,6 +82,9 @@ function admin_users_api(?PDO $pdo = null, ?callable $mailer = null): never
         $stmt = $pdo->prepare($sql);
         $stmt->execute($params);
         $items = $stmt->fetchAll();
+        foreach ($items as $index => $item) {
+            $items[$index]['avatar'] = upload_avatar_url('hr_avatar', $item['avatar']);
+        }
 
         json_response(true, 'Danh sách tài khoản công ty.', [
             'items' => $items,
