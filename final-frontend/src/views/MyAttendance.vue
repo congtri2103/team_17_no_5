@@ -1,5 +1,5 @@
 <script setup>
-import { extendedApi } from '../services/features.js'
+import { requestsApi } from '../services/features.js'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { apiRequest } from '../services/api.js'
 defineProps({ compact: Boolean })
@@ -65,7 +65,7 @@ onUnmounted(() => clearInterval(timer))
         · Cho phép muộn {{ data.company.late_grace_minutes }} phút</p>
       <div v-if="compact" class="balance-row">
         <span>Phép năm còn lại <b>{{ data.balance }} ngày</b></span>
-        <a v-if="data.pending != null && extendedApi" href="#/employee/requests">{{ data.pending }} đơn chờ duyệt →</a>
+        <a v-if="data.pending != null && requestsApi" href="#/employee/requests">{{ data.pending }} đơn chờ duyệt →</a>
       </div>
       <template v-else>
         <label>Tháng <input type="month" :value="data.month" :max="today.date.slice(0,7)" :disabled="busy" @change="load($event.target.value)"></label>

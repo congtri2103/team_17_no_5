@@ -11,7 +11,7 @@ require_once __DIR__ . '/../model/department.php';
  * Kiểm tra dữ liệu thêm phòng ban theo bảng No7. Không nhận company_id từ client:
  * mọi trường lạ trong JSON (kể cả company_id, id) bị bỏ qua.
  */
-function validate_department(array $input, int $companyId, DepartmentModel $model): array
+function validate_department(array $input, int $companyId, DepartmentModel $model, ?int $exceptId = null): array
 {
     $errors = [];
     $values = [];
@@ -27,7 +27,7 @@ function validate_department(array $input, int $companyId, DepartmentModel $mode
             $errors['code'] = 'Không nhập quá 10 ký tự.';
         } elseif (!preg_match('/\A[A-Z0-9]+\z/', $code)) {
             $errors['code'] = 'Mã chỉ gồm chữ in hoa và số.';
-        } elseif ($model->codeExists($companyId, $code)) {
+        } elseif ($model->codeExists($companyId, $code, $exceptId)) {
             $errors['code'] = 'Mã phòng ban đã tồn tại.';
         }
         $values['code'] = $code;
@@ -78,6 +78,18 @@ function validate_department(array $input, int $companyId, DepartmentModel $mode
     return $values;
 }
 
+/** ID dương dạng số nguyên (int hoặc chuỗi số); giá trị khác trả null. */
+function department_id(mixed $value): ?int
+{
+    if (is_int($value) && $value > 0) {
+        return $value;
+    }
+    if (is_string($value) && preg_match('/\A[1-9][0-9]{0,9}\z/', $value)) {
+        return (int) $value;
+    }
+    return null;
+}
+
 class DepartmentController
 {
     public function __construct(private DepartmentModel $model) {}
@@ -86,9 +98,21 @@ class DepartmentController
     {
         // company_id chỉ lấy từ session; không chấp nhận tham số lạ trên URL.
         foreach (array_keys($query) as $key) {
-            if (!in_array($key, ['q', 'page', 'per_page', 'resource'], true)) {
+            if (!in_array($key, ['q', 'page', 'per_page', 'resource', 'id'], true)) {
                 throw new ApiException(422, 'Invalid input.', [(string) $key => 'Unsupported parameter.']);
             }
+        }
+        if (array_key_exists('id', $query)) {
+            // Lấy một phòng ban để điền sẵn form Sửa; ID công ty khác hoặc sai định dạng = không tồn tại.
+            if (array_diff(array_keys($query), ['id']) !== []) {
+                throw new ApiException(422, 'Invalid input.', ['id' => 'Không kết hợp id với tham số khác.']);
+            }
+            $id = department_id($query['id']);
+            $found = $id === null ? null : $this->model->find($auth['company_id'], $id);
+            if ($found === null) {
+                throw new ApiException(404, 'Phòng ban không tồn tại.');
+            }
+            json_response(true, 'Department loaded.', $found);
         }
         $resource = $query['resource'] ?? 'list';
         if ($resource === 'managers') {
@@ -117,13 +141,31 @@ class DepartmentController
         }
         json_response(true, 'Đã lưu phòng ban ' . $created['name'] . '.', $created, 201);
     }
+
+    public function update(array $input, array $auth): never
+    {
+        $companyId = $auth['company_id'];
+        $id = department_id($input['id'] ?? null);
+        if ($id === null || $this->model->find($companyId, $id) === null) {
+            throw new ApiException(404, 'Phòng ban không tồn tại.');
+        }
+        $data = validate_department($input, $companyId, $this->model, $id);
+        $updated = $this->model->update($companyId, $id, $data);
+        if ($updated === false) {
+            throw new ApiException(422, 'Vui lòng kiểm tra lại thông tin phòng ban.', ['code' => 'Mã phòng ban đã tồn tại.']);
+        }
+        if ($updated === null) {
+            throw new ApiException(404, 'Phòng ban không tồn tại.');
+        }
+        json_response(true, 'Đã lưu phòng ban ' . $updated['name'] . '.', $updated);
+    }
 }
 
 // PDO có thể được truyền từ kiểm thử; endpoint thật dùng db() nguyên bản của thầy.
 function department_api(?PDO $pdo = null): never
 {
     api_init();
-    $method = require_method(['GET', 'POST']);
+    $method = require_method(['GET', 'POST', 'PUT']);
     $pdo ??= db();
     $auth = require_hr(true, $pdo); // Đọc lại trạng thái HR/công ty ở mỗi request.
     $controller = new DepartmentController(new DepartmentModel($pdo));
@@ -131,7 +173,10 @@ function department_api(?PDO $pdo = null): never
         $controller->index($_GET, $auth);
     }
     if ($_GET !== []) {
-        throw new ApiException(400, 'Thêm phòng ban không nhận tham số trên URL.');
+        throw new ApiException(400, 'Ghi phòng ban không nhận tham số trên URL.');
+    }
+    if ($method === 'PUT') {
+        $controller->update(read_json_body(), $auth);
     }
     $controller->store(read_json_body(), $auth);
 }

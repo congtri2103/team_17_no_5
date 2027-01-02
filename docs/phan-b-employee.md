@@ -61,3 +61,27 @@ Màn Nhân viên nằm trong khung của A (`AppHeader`, `roleShell.js`) cùng P
 - HR công ty 2 thấy 18 nhân viên công ty 2; Nhân viên/Admin mở `#/hr/employees` thấy màn 403 và gọi thẳng API bị 403.
 
 PR này xây trên #25: khi #25 được merge, phần trùng sẽ biến mất khỏi diff của PR này.
+
+## No8 đủ bộ lọc, nối sửa và xóa (Issue #41, B5)
+
+### Bộ lọc `GET employee.php`
+| Tham số | Ý nghĩa | Ghi chú |
+|---|---|---|
+| `q` | Từ khóa: mã, tên, email, số điện thoại | `LIKE`, `%`/`_` là ký tự thường |
+| `department_id` | Phòng ban | Phòng ban công ty khác/không tồn tại → danh sách rỗng, không lộ dữ liệu |
+| `job_title` | Chức danh 1–9 | Ngoài danh mục → 422 |
+| `skills` | Mã kỹ năng cách nhau dấu phẩy | Ít nhất một kỹ năng (`EXISTS … IN`), mã lạ → 422, tối đa 20 |
+| `status` | `1`, `2` hoặc `1,2` | **Không gửi = Đang làm**; gửi rỗng = không lọc trạng thái; giá trị khác → 422 |
+| `resource=filters` | Danh mục cho bộ lọc | Phòng ban của công ty, kỹ năng, chức danh, trạng thái |
+
+Hành vi T2 thay đổi duy nhất: danh sách mặc định không còn hiện NV đã nghỉ việc (đặc tả: mặc định chọn Đang làm); gửi `status=1,2` để lấy cả hai. Phân trang, STT, số đếm giữ nguyên và đếm theo bộ lọc.
+
+### Xóa `DELETE employee.php` (JSON `{id}`)
+- Một transaction: khóa dòng nhân viên `FOR UPDATE` (kèm `company_id` từ phiên) → có chấm công hoặc đơn nghỉ phép thì dừng → đặt `departments.manager_id = NULL` nếu đang là trưởng phòng → xóa `employee_skills` → xóa `employees`.
+- ID không thuộc công ty/sai định dạng → 404; có chấm công/nghỉ phép → 409 "Nhân viên đã có dữ liệu chấm công / nghỉ phép, không thể xóa. Hãy chuyển trạng thái Đã nghỉ việc."; khóa ngoại 1451 do dữ liệu chen vào cũng trả 409.
+- File avatar của nhân viên bị xóa chưa được dọn ở PR này (upload dùng chung nằm ở PR #48); sẽ nối khi hai PR cùng vào `main`.
+
+### Vue
+`EmployeeView.vue`: bộ lọc (từ khóa, phòng ban, chức danh, kỹ năng nhiều lựa chọn, trạng thái nhiều lựa chọn, nút Đặt lại), tên và nút **Sửa** dẫn tới `#/hr/employee-edit?id=N` (màn No10 do Issue #42), nút **Xóa** hiện hộp xác nhận trước khi gọi API. Đổi trang/số dòng giữ bộ lọc đã áp dụng.
+
+Kiểm thử: `php tests/test_employee.php --database=hrm17_b_test` (379 kiểm tra: từng bộ lọc đối chiếu SQL, tổ hợp, tenant, xóa/chặn/trưởng phòng/401/403/CSRF), `node --test tests/*.test.js`, và duyệt thật bằng Edge headless (21 mục: lọc, tổ hợp, Đặt lại, hủy/xác nhận xóa, trưởng phòng, chặn xóa, HR bị khóa). PHP 8.2.12 / MariaDB 10.4.32; chưa chạy trên PHP 8.6.x / MySQL 8.
