@@ -1,5 +1,5 @@
 <script setup>
-import { extendedApi, routeAvailable } from './services/features.js'
+import { extendedApi, profileApi, routeAvailable } from './services/features.js'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import WorkspaceNav from './components/WorkspaceNav.vue'
 import Overview from './views/Overview.vue'
@@ -199,7 +199,7 @@ onMounted(() => {
 <template>
   <div :class="currentUser ? 'workspace' : 'public'">
   <WorkspaceNav v-if="currentUser" :user="currentUser" :route="route" />
-  <AppHeader v-if="currentUser" :user="headerUser" :profile-available="extendedApi" @profile="navigate(defaultHashForRole(currentUser.role) + '/profile')"  @logout="handleLogout">
+  <AppHeader v-if="currentUser" :user="headerUser" :profile-available="profileApi" @profile="navigate(defaultHashForRole(currentUser.role) + '/profile')"  @logout="handleLogout">
     <template #start>
       <div class="tenant"><Building2 :size="18"/><strong>{{ currentUser.company_name || 'Quản trị hệ thống' }}</strong></div>
     </template>

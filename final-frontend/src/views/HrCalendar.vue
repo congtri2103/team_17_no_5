@@ -1,4 +1,5 @@
 <script setup>
+import { csvApi } from '../services/features.js'
 import { ref, reactive, onMounted, nextTick } from 'vue'
 import { apiRequest } from '../services/api.js'
 const props = defineProps({ company: String })
@@ -70,7 +71,7 @@ onMounted(()=>load())
     <button class="excel" type="button" :disabled="busy || !filter.month" @click="exportExcel">
       {{ exporting ? 'Đang tạo Excel…' : 'Xuất Excel' }}
     </button>
-    <button class="csv" type="button" :disabled="busy || !filter.month" @click="download">Xuất CSV</button>
+    <button v-if="csvApi" class="csv" type="button" :disabled="busy || !filter.month" @click="download">Xuất CSV</button>
   </form>
   <p role="alert" v-if="error">{{ error }}</p>
   <template v-if="grid">
