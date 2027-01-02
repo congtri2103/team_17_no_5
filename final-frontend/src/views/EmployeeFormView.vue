@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
-import { ApiError, apiRequest } from '../services/api.js'
+import { ApiError, apiRequest, assetUrl } from '../services/api.js'
 import { buildAvatarForm, validateAvatarFile } from '../services/avatarFile.js'
 import { emptyForm, formFromEmployee, resendLabel, splitErrors, summaryRows, toFields } from './employeeForm.js'
 
@@ -216,6 +216,7 @@ onMounted(load)
         </fieldset>
         <div class="field">
           <label for="ef-avatar">Ảnh đại diện</label>
+          <img v-if="loaded?.avatar_url" :src="assetUrl(loaded.avatar_url)" width="72" height="72" alt="Ảnh hiện tại" style="object-fit:cover;border-radius:50%">
           <input id="ef-avatar" ref="avatarInput" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" @change="pickAvatar" />
           <p class="hint">jpg, jpeg, png; tối đa 2MB.{{ editing ? ' Không chọn ảnh mới thì giữ ảnh hiện tại.' : '' }}</p>
           <p v-if="fieldErrors.avatar" class="field-error">{{ fieldErrors.avatar }}</p>

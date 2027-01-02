@@ -5,7 +5,8 @@ import { apiRequest } from '../services/api.js'
 const emit = defineEmits(['auth-required'])
 const api = '/app/controller/admin_users.php'
 
-const filter = reactive({ status: '', q: '', reset_requested: false, per_page: '10' })
+const props = defineProps({initialStatus: {type:String, default:''}})
+const filter = reactive({ status: props.initialStatus, q: '', reset_requested: false, per_page: '10' })
 const items = ref([])
 const pagination = ref({ page: 1, per_page: 10, total: 0, total_pages: 1 })
 const busy = ref(false)
@@ -15,11 +16,7 @@ const avatarPreview = ref(null)
 
 const STATUS_LABELS = { 0: 'Chưa kích hoạt', 1: 'Hoạt động', 2: 'Bị khóa' }
 
-function avatarSrc(avatar) {
-  if (!avatar || typeof avatar !== 'string') return null
-  if (/^https?:\/\//i.test(avatar) || (avatar.startsWith('/') && !avatar.startsWith('//'))) return avatar
-  return null
-}
+import { assetUrl as avatarSrc } from '../services/api.js'
 
 async function load(page = 1) {
   if (busy.value) return
@@ -60,7 +57,8 @@ async function runAction(action, row, confirmText) {
           : action === 'delete'
             ? `Đã xóa tài khoản công ty ${row.company_name}.`
             : `Đã cấp lại mật khẩu và gửi email cho ${row.email}.`
-    await load(pagination.value.page)
+    busy.value = false
+    await load(action === 'delete' && items.value.length === 1 ? Math.max(1, pagination.value.page - 1) : pagination.value.page)
   } catch (e) {
     error.value = e.message
     if ([401, 403].includes(e.status)) emit('auth-required', e.status)

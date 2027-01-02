@@ -1,4 +1,5 @@
 <script setup>
+import { requestsApi } from '../services/features.js'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { apiRequest } from '../services/api.js'
 defineProps({ compact: Boolean })
@@ -45,20 +46,27 @@ onUnmounted(() => clearInterval(timer))
     </div>
     <p role="alert" v-if="error">{{ error }} <button @click="load()">Tải lại</button></p>
     <template v-if="data">
-      <div class="bar">
-        <strong>{{ today.weekday === '7' ? 'CN' : 'T'+(+today.weekday+1) }} · {{ today.date }} · {{ time }}</strong>
+      <div class="bar clock-panel">
+        <strong><small>{{ today.weekday === '7' ? 'Chủ nhật' : 'Thứ '+(+today.weekday+1) }} · {{ today.date.split('-').reverse().join('/') }}</small>{{ time }}</strong>
         <button :disabled="busy" @click="load(data.month, record ? 'check_out' : 'check_in')">{{ record ? 'Check-out' : 'Check-in' }}</button>
       </div>
+      <div class="punch-info">
+        <div><small>Giờ vào</small><strong>{{ record?.check_in?.slice(11,16) || '—' }}</strong>
+          <span v-if="record" :class="record.late_minutes?'delay':'ontime'">{{ record.late_minutes ? 'Muộn '+record.late_minutes+' phút' : 'Đúng giờ' }}</span>
+        </div>
+        <div><small>Giờ ra</small><strong>{{ record?.check_out?.slice(11,16) || '—' }}</strong></div>
+        <div><small>Thời gian làm việc</small><strong>{{ record?.check_out ? hours(record.work_minutes) : '—' }}</strong></div>
+      </div>
       <p v-if="!today.working">Ngoài ngày làm việc</p>
-      <p v-if="today.leave">Đang nghỉ phép · {{ today.note }}</p>
-      <p v-if="record">Đã check-in lúc {{ record.check_in.slice(11,16) }} · {{ record.late_minutes ? 'Muộn '+record.late_minutes+' phút' : 'Đúng giờ' }}
-        <span v-if="record.check_out"> · Đã check-out lúc {{ record.check_out.slice(11,16) }} · Làm {{ hours(record.work_minutes) }}</span>
-      </p>
-      <p v-else-if="!today.leave">Chưa check-in</p>
-      <p>Ca {{ data.company.work_start.slice(0,5) }} – {{ data.company.work_end.slice(0,5) }}
+      <p v-if="today.leave" class="leave-note">Lịch nghỉ hôm nay · {{ today.note }}</p>
+      <p v-if="!record && !today.leave">Chưa check-in</p>
+      <p class="shift">Ca {{ data.company.work_start.slice(0,5) }} – {{ data.company.work_end.slice(0,5) }}
         <span v-if="data.company.break_start"> · Nghỉ {{ data.company.break_start.slice(0,5) }} – {{ data.company.break_end.slice(0,5) }}</span>
         · Cho phép muộn {{ data.company.late_grace_minutes }} phút</p>
-      <p v-if="compact">Còn {{ data.balance }} ngày phép năm</p>
+      <div v-if="compact" class="balance-row">
+        <span>Phép năm còn lại <b>{{ data.balance }} ngày</b></span>
+        <a v-if="data.pending != null && requestsApi" href="#/employee/requests">{{ data.pending }} đơn chờ duyệt →</a>
+      </div>
       <template v-else>
         <label>Tháng <input type="month" :value="data.month" :max="today.date.slice(0,7)" :disabled="busy" @change="load($event.target.value)"></label>
         <div class="stats">

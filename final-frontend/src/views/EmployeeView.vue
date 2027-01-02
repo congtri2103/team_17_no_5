@@ -1,4 +1,5 @@
 <script setup>
+import { extendedApi } from '../services/features.js'
 import { onMounted, ref } from 'vue'
 import { ApiError, apiRequest } from '../services/api.js'
 import {
@@ -61,7 +62,7 @@ async function loadList(page = 1) {
   loadError.value = ''
   try {
     const data = await apiRequest(ENDPOINT, {
-      query: buildQuery({ keyword: applied.value.keyword, filters: applied.value.filters, page, perPage: perPage.value }),
+      query: !extendedApi ? { q: applied.value.keyword, page, per_page: perPage.value } : buildQuery({ keyword: applied.value.keyword, filters: applied.value.filters, page, perPage: perPage.value }),
     })
     if (seq !== requestSeq) return
     if (!Array.isArray(data?.items) || !data?.pagination) {
@@ -141,7 +142,7 @@ async function confirmDelete() {
 }
 
 onMounted(() => {
-  loadOptions()
+  if (extendedApi) loadOptions()
   loadList(1)
 })
 </script>
@@ -156,14 +157,14 @@ onMounted(() => {
           <label for="emp-keyword">Từ khóa</label>
           <input id="emp-keyword" v-model="keyword" type="search" maxlength="100" placeholder="Mã, tên, email hoặc số điện thoại" />
         </div>
-        <div class="field">
+        <div v-if="extendedApi" class="field">
           <label for="emp-dept">Phòng ban</label>
           <select id="emp-dept" v-model="filters.department_id">
             <option value="">Tất cả</option>
             <option v-for="d in options.departments" :key="d.id" :value="d.id">{{ d.name }}</option>
           </select>
         </div>
-        <div class="field">
+        <div v-if="extendedApi" class="field">
           <label for="emp-title-filter">Chức danh</label>
           <select id="emp-title-filter" v-model="filters.job_title">
             <option value="">Tất cả</option>
@@ -172,7 +173,7 @@ onMounted(() => {
         </div>
       </div>
 
-      <fieldset class="checks">
+      <fieldset v-if="extendedApi" class="checks">
         <legend>Kỹ năng (ít nhất một)</legend>
         <label v-for="s in options.skills" :key="s.code" class="check">
           <input type="checkbox" class="skill-check" :value="s.code" :checked="filters.skills.includes(s.code)"
@@ -180,7 +181,7 @@ onMounted(() => {
         </label>
       </fieldset>
 
-      <fieldset class="checks">
+      <fieldset v-if="extendedApi" class="checks">
         <legend>Trạng thái</legend>
         <label v-for="st in options.statuses" :key="st.id" class="check">
           <input type="checkbox" class="status-check" :value="st.id" :checked="filters.statuses.includes(st.id)"
@@ -217,21 +218,22 @@ onMounted(() => {
     <template v-else>
       <p class="count" role="status">Số nhân viên tìm thấy: {{ pagination.total }}</p>
       <p v-if="!items.length" class="state">
-        {{ isFiltered(applied.keyword, applied.filters) ? 'Không có nhân viên nào khớp bộ lọc.' : 'Công ty chưa có nhân viên đang làm.' }}
+        {{ isFiltered(applied.keyword, applied.filters) ? 'Không có nhân viên nào khớp bộ lọc.' : 'Không có nhân viên để hiển thị.' }}
       </p>
       <div v-else class="table-wrap">
         <table>
           <thead>
             <tr>
               <th>STT</th><th>Mã</th><th>Họ và tên</th><th>Phòng ban</th><th>Chức danh</th>
-              <th>Cấp bậc</th><th>Kỹ năng</th><th>Hợp đồng</th><th>Ngày vào làm</th><th>Trạng thái</th><th>Thao tác</th>
+              <th>Cấp bậc</th><th>Kỹ năng</th><th>Hợp đồng</th><th>Ngày vào làm</th><th>Trạng thái</th><th v-if="extendedApi">Thao tác</th>
             </tr>
           </thead>
           <tbody>
             <tr v-for="(item, index) in items" :key="item.id">
               <td>{{ rowNumber(index, pagination) }}</td>
               <td>{{ item.code }}</td>
-              <td><a class="edit-link" :href="editHash(item)">{{ item.name }}</a></td>
+              <td v-if="!extendedApi">{{ item.name }}</td>
+              <td v-else><a class="edit-link" :href="editHash(item)">{{ item.name }}</a></td>
               <td>{{ labelText(item.department_name) }}</td>
               <td>{{ labelText(item.job_title_label) }}</td>
               <td>{{ labelText(item.level_label) }}</td>
@@ -239,7 +241,7 @@ onMounted(() => {
               <td>{{ labelText(item.contract_label) }}</td>
               <td class="nowrap">{{ dateText(item.join_date) }}</td>
               <td><span class="tag" :class="statusClass(item)">{{ labelText(item.status_label) }}</span></td>
-              <td class="nowrap">
+              <td v-if="extendedApi" class="nowrap">
                 <a class="btn-link" :href="editHash(item)" :aria-label="`Sửa nhân viên ${item.code}`">Sửa</a>
                 <button type="button" class="secondary del" :disabled="deleting" :aria-label="`Xóa nhân viên ${item.code}`" @click="askDelete(item)">Xóa</button>
               </td>

@@ -111,3 +111,9 @@ test('hủy khi đọc response body không bị báo nhầm thành JSON sai', a
   }) })
   await assert.rejects(api.request('/app/controller/announcement.php', { signal: controller.signal }), (error) => error === reason)
 })
+
+test('máy chủ từ chối tệp lớn trước khi PHP trả JSON', async () => {
+  const client = createApiClient({ fetchImpl: async () => new Response('<html>413</html>', { status: 413 }) })
+  await assert.rejects(client.request('/app/controller/profile.php', { method: 'POST', body: new FormData() }),
+    e => e.status === 413 && e.errors.avatar.includes('Dung lượng'))
+})

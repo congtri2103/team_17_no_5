@@ -3,6 +3,7 @@
 <title>Kiểm thử ghép No1 và bảng công T2</title><body><p id="test-result" role="status"></p><div id="app"></div>
 <script type="module">
 import { createApp, nextTick } from 'vue'
+import { extendedApi, profileApi, requestsApi } from '/src/services/features.js'
 import App from '/src/App.vue'
 import { setCsrfToken } from '/src/services/api.js'
 import '/src/style.css'
@@ -42,6 +43,24 @@ try {
   check(!document.querySelector('.hr-actions')&&!document.querySelector('.attendance-view'),'Chưa đăng nhập không thấy dữ liệu/điều hướng HR')
   await login('hr1@company1.demo','HrDemo@123')
   check(!!document.querySelector('#home-title'),'Thiếu khung trang chủ của A')
+  await until(()=>document.querySelector('.metrics a'))
+  check(document.querySelectorAll('.metrics a').length === 4,'Thiếu số liệu tổng quan HR')
+  window.location.hash='#/hr/employees'
+  await until(()=>document.querySelector('.employees tbody tr'))
+  check(!document.querySelector('.employees [role=alert]'),'Lỗi danh sách nhân viên')
+  window.location.hash='#/hr/departments'
+  await until(()=>document.querySelector('.departments tbody tr'))
+  document.querySelector('.departments .search-bar button[type=button]').click()
+  await until(()=>document.querySelector('dialog[open] #dept-code'))
+  check(!!document.querySelector('dialog[open] #dept-name'),'Thiếu popup phòng ban')
+  document.querySelector('dialog[open] .close').click()
+  if (profileApi) {
+    window.location.hash='#/hr/profile'
+    await until(()=>document.querySelector('input[name=name]'))
+    check(!!document.querySelector('input[name=current]'),'Thiếu đổi mật khẩu HR')
+  }
+  window.location.hash='#/hr'
+  await until(()=>document.querySelector('.hr-actions'))
   document.querySelector('a[href="#/hr/attendances"]').click()
   await until(()=>document.querySelector('.scroll tbody button'))
   check(document.querySelector('.scroll tbody tr').textContent.includes('NV'),'Lưới HR thiếu nhân viên')
@@ -159,6 +178,11 @@ try {
   check(document.querySelector('main [role=alert]')?.textContent.includes('403'),'Admin phải thấy lỗi 403 ở route HR')
   document.querySelector('main [role=alert] button').click();await until(()=>document.querySelector('#home-title'))
   check(document.querySelector('#home-title').textContent.includes('Admin'),'Phải quay về được trang chủ Admin')
+  if (extendedApi) {
+    window.location.hash='#/admin/users'
+    await until(()=>document.querySelector('tbody tr'))
+    check(document.querySelector('tbody').textContent.includes('hr1@company1.demo'),'Thiếu tài khoản HR')
+  }
   await logout()
   await login('nv0002@techviet.example.com','Demo@12345','techviet')
   await until(()=>document.querySelector('.work strong'))
@@ -168,6 +192,18 @@ try {
   window.location.hash='#/employee/leave'
   await until(()=>document.querySelector('fieldset textarea'))
   check(document.querySelectorAll('fieldset option').length===4,'Thiếu loại nghỉ')
+  if (!requestsApi) check(!document.querySelector('a[href="#/employee/requests"]'),'Hiện lịch sử khi thiếu API')
+  if (!profileApi) check(!document.querySelector('a[href="#/employee/profile"]'),'Hiện hồ sơ khi thiếu API')
+  if (profileApi) {
+    window.location.hash='#/employee/profile'
+    await until(()=>document.querySelector('input[name=phone]'))
+    check(!document.querySelector('input[name=name]'),'Nhân viên không được sửa tên')
+  }
+  if (requestsApi) {
+    window.location.hash='#/employee/requests'
+    await until(()=>document.querySelector('.summary'))
+    check(document.querySelector('.summary').textContent.includes('Còn lại'),'Thiếu số dư phép')
+  }
   check(!document.querySelector('.hr-actions')&&!document.querySelector('.attendance-view'),'NV không có công HR')
   check((await originalFetch(base+'/app/controller/attendance.php',{credentials:'include'})).status===403,'Server phải chặn NV')
   await logout()

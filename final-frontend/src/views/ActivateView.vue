@@ -47,7 +47,7 @@ onMounted(async () => {
     </div>
     <div v-else>
       <p class="error" role="alert">{{ errorMessage }}</p>
-      <button type="button" @click="emit('go-login')">Về trang đăng nhập</button>
+      <button type="button" @click="emit('go-login')">Về trang đăng nhập</button> <a href="#/register">Đăng ký lại</a>
     </div>
   </section>
 </template>

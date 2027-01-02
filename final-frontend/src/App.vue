@@ -1,27 +1,38 @@
 <script setup>
+import { extendedApi, profileApi, routeAvailable } from './services/features.js'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import WorkspaceNav from './components/WorkspaceNav.vue'
+import Overview from './views/Overview.vue'
+import { Eye, EyeOff, Building2, UserRound, LockKeyhole, ArrowRight, ChevronLeft } from '@lucide/vue'
+import RegisterView from './views/RegisterView.vue'
+import ActivateView from './views/ActivateView.vue'
+import ForgotPasswordView from './views/ForgotPasswordView.vue'
+import SetPasswordView from './views/SetPasswordView.vue'
+import AdminUsersView from './views/AdminUsersView.vue'
+import ProfileView from './views/ProfileView.vue'
+import MyRequests from './views/MyRequests.vue'
+import { assetUrl } from './services/api.js'
 import AppHeader from './components/AppHeader.vue'
 import { toHeaderUser } from './components/headerMenu.js'
 import { ApiError, apiRequest, setCsrfToken } from './services/api.js'
-import { baseHash, canAccessHash, defaultHashForRole, isKnownHash } from './services/roleShell.js'
-import AdminUsersView from './views/AdminUsersView.vue'
-import ForgotPasswordView from './views/ForgotPasswordView.vue'
-import SetPasswordView from './views/SetPasswordView.vue'
+import { canAccessHash, defaultHashForRole, isKnownHash } from './services/roleShell.js'
 import LeaveReview from './views/LeaveReview.vue'
 import LeaveForm from './views/LeaveForm.vue'
 import MyAttendance from './views/MyAttendance.vue'
 import HrCalendar from './views/HrCalendar.vue'
 import AttendanceView from './views/AttendanceView.vue'
 import CompanyConfigView from './views/CompanyConfigView.vue'
-import RegisterView from './views/RegisterView.vue'
-import ActivateView from './views/ActivateView.vue'
 import DepartmentView from './views/DepartmentView.vue'
 import EmployeeView from './views/EmployeeView.vue'
 import EmployeeFormView from './views/EmployeeFormView.vue'
 import { editIdFromHash } from './views/employeeForm.js'
 
 const route = ref(window.location.hash || '#/')
-const syncRoute = () => { route.value = window.location.hash || '#/' }
+const syncRoute = () => {
+  route.value = window.location.hash || '#/'
+  reveal.value = false
+  window.scrollTo(0,0)
+}
 window.addEventListener('hashchange', syncRoute)
 onBeforeUnmount(() => window.removeEventListener('hashchange', syncRoute))
 
@@ -33,15 +44,23 @@ const currentUser = ref(null)
 const companyCode = ref('')
 const username = ref('')
 const password = ref('')
+const reveal = ref(false)
 const errorMessage = ref('')
 const fieldErrors = ref({})
 
-const routeBase = computed(() => baseHash(route.value))
-const headerUser = computed(() => toHeaderUser(currentUser.value))
+const publicRoute = computed(() => route.value.split('?')[0])
+const headerUser = computed(() => toHeaderUser({
+  ...currentUser.value, avatar_url: assetUrl(currentUser.value?.avatar_url)
+}))
+function goLogin(prefill) {
+  companyCode.value = prefill?.company_code || ''
+  username.value = prefill?.email || ''
+  errorMessage.value = ''
+  navigate('#/')
+}
 const routeKnown = computed(() => isKnownHash(route.value))
 const routeAllowed = computed(() => !currentUser.value || canAccessHash(currentUser.value.role, route.value))
-const isHrAttendances = computed(() => currentUser.value?.role === 'hr' && routeBase.value === '#/hr/attendances')
-const isAdminUsers = computed(() => currentUser.value?.role === 'admin' && route.value === '#/admin/users')
+const isHrAttendances = computed(() => currentUser.value?.role === 'hr' && route.value === '#/hr/attendances')
 const isHrDepartments = computed(() => currentUser.value?.role === 'hr' && route.value === '#/hr/departments')
 const isHrEmployees = computed(() => currentUser.value?.role === 'hr' && route.value === '#/hr/employees')
 const isHrEmployeeNew = computed(() => currentUser.value?.role === 'hr' && route.value === '#/hr/employee-new')
@@ -52,12 +71,6 @@ const isHrConfig = computed(() => currentUser.value?.role === 'hr' && route.valu
 function navigate(hash) {
   window.location.hash = hash
   route.value = hash
-}
-
-function goLoginWithPrefill(prefill = null) {
-  if (prefill?.company_code) companyCode.value = prefill.company_code
-  if (prefill?.email) username.value = prefill.email
-  navigate('#/')
 }
 
 function onAttendanceAuthRequired(status) {
@@ -101,7 +114,7 @@ async function restoreSession() {
     setCsrfToken(null)
     if (err instanceof ApiError && err.status === 0) {
       sessionNetworkError.value = err.message
-    } else if (err instanceof ApiError && err.status === 401 && route.value !== '#/' && route.value !== '') {
+    } else if (err instanceof ApiError && err.status === 401 && route.value !== '#/' && route.value !== '' && !['#/activate','#/register','#/forgot-password','#/set-password'].includes(publicRoute.value)) {
       errorMessage.value = 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.'
     }
   } finally {
@@ -184,20 +197,22 @@ onMounted(() => {
 </script>
 
 <template>
-  <AppHeader :user="headerUser" @logout="handleLogout">
+  <div :class="currentUser ? 'workspace' : 'public'">
+  <WorkspaceNav v-if="currentUser" :user="currentUser" :route="route" />
+  <AppHeader v-if="currentUser" :user="headerUser" :profile-available="profileApi" @profile="navigate(defaultHashForRole(currentUser.role) + '/profile')"  @logout="handleLogout">
     <template #start>
-      <strong>HRM · Nhóm 17</strong>
+      <div class="tenant"><Building2 :size="18"/><strong>{{ currentUser.company_name || 'Quản trị hệ thống' }}</strong></div>
     </template>
   </AppHeader>
 
+  <aside v-if="!currentUser" class="landscape" aria-hidden="true">
+    <div><span>HRM 17</span><p>Quản lý nhân sự<br>trong một không gian.</p></div>
+  </aside>
   <main>
+    <a v-if="!currentUser" class="brand" href="#/"><span class="mark"><i/><i/><i/></span>HRM <em>17</em></a>
     <p v-if="errorMessage && currentUser" class="error global-error" role="alert">{{ errorMessage }}</p>
 
-    <section v-if="routeBase === '#/set-password'">
-      <SetPasswordView @go-login="goLoginWithPrefill" />
-    </section>
-
-    <section v-else-if="checkingSession" class="panel">
+    <section v-if="checkingSession" class="panel">
       <p role="status">Đang kiểm tra phiên đăng nhập…</p>
     </section>
 
@@ -206,70 +221,61 @@ onMounted(() => {
       <button type="button" @click="restoreSession">Thử lại</button>
     </section>
 
-    <section v-else-if="routeBase === '#/activate'">
-      <ActivateView @go-login="navigate('#/')" />
-    </section>
-
-    <section v-else-if="!currentUser && routeBase === '#/register'">
-      <RegisterView @go-login="navigate('#/')" />
-    </section>
-
-    <section v-else-if="!currentUser && route === '#/forgot-password'">
-      <ForgotPasswordView @go-login="navigate('#/')" />
-    </section>
-
+    <ActivateView v-else-if="publicRoute === '#/activate'" :key="route" @go-login="goLogin" />
+    <SetPasswordView v-else-if="publicRoute === '#/set-password'" :key="route" @go-login="goLogin" />
+    <RegisterView v-else-if="!currentUser && route === '#/register'" @go-login="goLogin" />
+    <ForgotPasswordView v-else-if="!currentUser && route === '#/forgot-password'" @go-login="goLogin" />
     <section v-else-if="!currentUser" class="panel" aria-labelledby="login-title">
-      <h1 id="login-title">Đăng nhập hệ thống HRM</h1>
-      <p class="intro">Dùng chung cho Admin, HR và Nhân viên. Admin/HR bỏ trống ô Mã công ty.</p>
+      <h1 id="login-title">Đăng nhập</h1>
+      <p class="intro">Chào mừng bạn trở lại với HRM 17.</p>
 
       <p v-if="errorMessage" class="error" role="alert">{{ errorMessage }}</p>
 
       <form class="login-form" @submit.prevent="handleLogin" novalidate>
         <div class="field">
-          <label for="company_code">Mã công ty (dành cho Nhân viên)</label>
+          <label for="company_code">Mã công ty <span>Chỉ dành cho nhân viên</span></label><Building2 :size="18"/>
           <input
             id="company_code"
             v-model="companyCode"
             type="text"
             autocomplete="organization"
-            placeholder="Ví dụ: techviet hoặc novasoft"
+            placeholder="Nhập mã công ty"
             :disabled="busy"
           />
         </div>
 
         <div class="field">
-          <label for="username">Tài khoản (Email hoặc Login ID)</label>
+          <label for="username">Email hoặc tên đăng nhập</label><UserRound :size="18"/>
           <input
             id="username"
             v-model="username"
             type="text"
             autocomplete="username"
-            placeholder="admin001 hoặc email"
+            placeholder="Nhập email hoặc tên đăng nhập"
             :disabled="busy"
           />
           <p v-if="fieldErrors.username" class="error">{{ fieldErrors.username }}</p>
         </div>
 
         <div class="field">
-          <label for="password">Mật khẩu</label>
+          <div class="password-line"><label for="password">Mật khẩu</label><a v-if="extendedApi" href="#/forgot-password">Quên mật khẩu HR?</a></div>
+          <LockKeyhole :size="18"/>
           <input
             id="password"
             v-model="password"
-            type="password"
+            :type="reveal?'text':'password'" placeholder="Nhập mật khẩu"
             autocomplete="current-password"
             :disabled="busy"
           />
+          <button class="reveal" type="button" :aria-label="reveal?'Ẩn mật khẩu':'Hiện mật khẩu'" @click="reveal=!reveal"><EyeOff v-if="reveal" :size="18"/><Eye v-else :size="18"/></button>
           <p v-if="fieldErrors.password" class="error">{{ fieldErrors.password }}</p>
         </div>
 
         <button type="submit" :disabled="busy">
-          {{ busy ? 'Đang đăng nhập…' : 'Đăng nhập' }}
+          {{ busy ? 'Đang đăng nhập…' : 'Đăng nhập' }} <ArrowRight :size="18"/>
         </button>
-        <p class="register-link">
-          Chưa có tài khoản công ty? <a href="#/register" @click.prevent="navigate('#/register')">Đăng ký công ty &amp; HR</a>
-          · <a href="#/forgot-password" @click.prevent="navigate('#/forgot-password')">Quên mật khẩu? (Dành cho HR)</a>
-        </p>
       </form>
+      <p v-if="extendedApi" class="signup">Chưa có tài khoản HR? <a href="#/register">Đăng ký công ty</a></p>
     </section>
 
     <section v-else-if="!routeKnown" class="panel" role="alert">
@@ -288,20 +294,16 @@ onMounted(() => {
       </button>
     </section>
 
-    <section v-else-if="isAdminUsers">
-      <AdminUsersView @auth-required="onAttendanceAuthRequired" />
+    <section v-else-if="!routeAvailable(route)" class="panel">
+      <p>Chức năng này chưa có trên máy chủ hiện tại.</p>
+      <a :href="defaultHashForRole(currentUser.role)">Về trang chủ</a>
     </section>
 
     <section v-else-if="route === '#/hr/attendance-list' || isHrAttendances || isHrDepartments || isHrEmployees || isHrConfig || isHrEmployeeNew || isHrEmployeeEdit" class="panel">
       <nav class="subview-bar" aria-label="Điều hướng HR">
-        <button type="button" @click="navigate('#/hr')">← Về trang chủ HR</button>
-        <a href="#/hr/departments" :aria-current="isHrDepartments ? 'page' : undefined">Phòng ban</a>
-        <a href="#/hr/employees" :aria-current="isHrEmployees ? 'page' : undefined">Nhân viên</a>
-        <a href="#/hr/employee-new" :aria-current="isHrEmployeeNew ? 'page' : undefined">Thêm nhân viên</a>
-        <a href="#/hr/company-config" :aria-current="isHrConfig ? 'page' : undefined">Cấu hình công ty</a>
-        <a href="#/hr/attendances" :aria-current="isHrAttendances ? 'page' : undefined">Bảng công</a>
+        <button type="button" @click="navigate('#/hr')"><ChevronLeft :size="15"/> Tổng quan</button>
       </nav>
-      <HrCalendar v-if="isHrAttendances" @auth-required="onAttendanceAuthRequired" />
+      <HrCalendar v-if="isHrAttendances" :company="currentUser.company_name" @auth-required="onAttendanceAuthRequired" />
       <AttendanceView v-else-if="route === '#/hr/attendance-list'" @auth-required="onAttendanceAuthRequired" />
       <DepartmentView v-else-if="isHrDepartments" @session-lost="onViewSessionLost" />
       <CompanyConfigView
@@ -328,143 +330,13 @@ onMounted(() => {
       <EmployeeView v-else @session-lost="onViewSessionLost" />
     </section>
 
+    <AdminUsersView v-else-if="publicRoute === '#/admin/users'" :key="route" :initial-status="route.split('=')[1] || ''" @auth-required="onViewSessionLost" />
+    <ProfileView v-else-if="route.endsWith('/profile')" :user="currentUser" @saved="currentUser = { ...currentUser, ...$event }" @session-lost="onViewSessionLost" />
+    <MyRequests v-else-if="route === '#/employee/requests'" @session-lost="onViewSessionLost" />
     <LeaveReview v-else-if="route === '#/hr/leave'" @session-lost="onViewSessionLost" />
     <LeaveForm v-else-if="route === '#/employee/leave'" @session-lost="onViewSessionLost" />
     <MyAttendance v-else-if="route === '#/employee/attendance'" class="panel" @session-lost="onViewSessionLost" />
-    <section v-else class="panel" aria-labelledby="home-title">
-      <div class="home-header">
-        <div>
-          <h1 id="home-title">
-            {{
-              currentUser.role === 'admin'
-                ? 'Trang chủ Admin'
-                : currentUser.role === 'hr'
-                  ? 'Trang chủ HR'
-                  : 'Trang chủ Nhân viên'
-            }}
-          </h1>
-          <p class="intro">
-            Xin chào <strong>{{ currentUser.name }}</strong>
-            <span v-if="currentUser.company_name"> · {{ currentUser.company_name }} ({{ currentUser.company_code }})</span>
-          </p>
-        </div>
-      </div>
-
-      <div v-if="currentUser.role === 'admin'" class="role-box">
-        <h2>Khu vực Quản trị hệ thống</h2>
-        <p>Tài khoản: <code>{{ currentUser.login_id }}</code></p>
-        <div class="hr-actions">
-          <a class="nav-link" href="#/admin/users">Quản lý tài khoản công ty</a>
-        </div>
-      </div>
-
-      <div v-else-if="currentUser.role === 'hr'" class="role-box">
-        <h2>Khu vực Quản trị nhân sự (HR)</h2>
-        <p>Email: <code>{{ currentUser.email }}</code></p>
-        <div class="hr-actions">
-          <a class="nav-link" href="#/hr/leave">Duyệt nghỉ phép</a>
-          <a class="nav-link" href="#/hr/departments">Phòng ban</a>
-          <a class="nav-link" href="#/hr/employees">Nhân viên</a>
-          <a class="nav-link" href="#/hr/employee-new">Thêm nhân viên</a>
-          <a class="nav-link" href="#/hr/company-config">Cấu hình công ty</a>
-          <a class="nav-link" href="#/hr/attendances">Bảng công tháng</a>
-          <a class="nav-link" href="#/hr/attendance-list">Danh sách công</a>
-        </div>
-      </div>
-
-      <div v-else class="role-box">
-        <h2>Khu vực Nhân viên</h2>
-        <p>Mã NV: <code>{{ currentUser.code }}</code> · Email: <code>{{ currentUser.email }}</code></p>
-        <a class="nav-link" href="#/employee/leave">Đăng ký nghỉ phép</a>
-        <MyAttendance compact @session-lost="onViewSessionLost" />
-      </div>
-    </section>
+    <Overview v-else :user="currentUser" @session-lost="onViewSessionLost" />
   </main>
+  </div>
 </template>
-
-<style scoped>
-.global-error {
-  margin-bottom: 16px;
-}
-
-.login-form {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  margin-top: 16px;
-}
-
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.field label {
-  font-weight: 600;
-  color: #17324d;
-}
-
-.field input {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 10px 12px;
-  border: 1px solid #8fa8be;
-  border-radius: 6px;
-  font: inherit;
-}
-
-.home-header {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 16px;
-  margin-bottom: 20px;
-}
-
-.role-box {
-  margin-top: 16px;
-  padding: 16px;
-  background: #f5f9fc;
-  border: 1px solid #d5e6f3;
-  border-radius: 8px;
-}
-
-.hr-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 12px;
-}
-
-.nav-link {
-  display: inline-block;
-  padding: 8px 14px;
-  background: #17324d;
-  color: #fff;
-  text-decoration: none;
-  border-radius: 6px;
-  font-weight: 600;
-}
-
-.subview-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 16px;
-}
-
-.subview-bar a {
-  padding: 8px 12px;
-  color: #17324d;
-  border-radius: 6px;
-  text-decoration: none;
-}
-
-.subview-bar a[aria-current='page'] {
-  background: #176db3;
-  color: #fff;
-}
-</style>

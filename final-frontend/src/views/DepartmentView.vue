@@ -1,5 +1,6 @@
 <script setup>
-import { onMounted, ref } from 'vue'
+import { extendedApi } from '../services/features.js'
+import { onMounted, ref, watch } from 'vue'
 import { ApiError, apiRequest } from '../services/api.js'
 import {
   PER_PAGE_OPTIONS, emptyForm, formFromDepartment, managerOptionLabel, managerText, pageWindow, rowNumber, splitErrors, toPayload,
@@ -27,6 +28,11 @@ const appliedKeyword = ref('')
 const perPage = ref(PER_PAGE_OPTIONS[0])
 
 const showForm = ref(false)
+const dialog = ref(null)
+watch(showForm, open => {
+  if (open) dialog.value.showModal()
+  else dialog.value.close()
+}, { flush:'post' })
 const editingId = ref(null)
 const opening = ref(false)
 const editError = ref('')
@@ -177,7 +183,9 @@ onMounted(() => loadList(1))
     <p v-if="notice" class="success" role="status">{{ notice }}</p>
     <p v-if="editError" class="error" role="alert">{{ editError }}</p>
 
+    <dialog ref="dialog" aria-labelledby="dept-form-title" @cancel.prevent="!saving && closeForm()" @click.self="!saving && closeForm()">
     <form v-if="showForm" class="dept-form" novalidate aria-labelledby="dept-form-title" @submit.prevent="save">
+      <button class="secondary close" type="button" :disabled="saving" aria-label="Đóng" @click="closeForm">×</button>
       <h2 id="dept-form-title">{{ editingId === null ? 'Thêm phòng ban' : 'Sửa phòng ban' }}</h2>
       <p v-if="formError" class="error" role="alert">{{ formError }}</p>
 
@@ -220,6 +228,7 @@ onMounted(() => loadList(1))
       </div>
     </form>
 
+    </dialog>
     <p v-if="loading" role="status" class="state">Đang tải danh sách phòng ban…</p>
 
     <div v-else-if="loadError" class="state error" role="alert">
@@ -235,7 +244,7 @@ onMounted(() => loadList(1))
       <div v-else class="table-wrap">
         <table>
           <thead>
-            <tr><th>STT</th><th>Mã</th><th>Tên phòng ban</th><th>Trưởng phòng</th><th class="num">Số nhân viên</th><th>Thao tác</th></tr>
+            <tr><th>STT</th><th>Mã</th><th>Tên phòng ban</th><th>Trưởng phòng</th><th class="num">Số nhân viên</th><th v-if="extendedApi">Thao tác</th></tr>
           </thead>
           <tbody>
             <tr v-for="(item, index) in items" :key="item.id">
@@ -244,7 +253,7 @@ onMounted(() => loadList(1))
               <td>{{ item.name }}</td>
               <td>{{ managerText(item) }}</td>
               <td class="num">{{ item.employee_count }}</td>
-              <td>
+              <td v-if="extendedApi">
                 <button type="button" class="secondary" :disabled="opening || saving" :aria-label="`Sửa phòng ban ${item.code}`" @click="openEdit(item)">Sửa</button>
               </td>
             </tr>
@@ -272,7 +281,10 @@ onMounted(() => loadList(1))
 input, select, textarea { font: inherit; padding: 9px 11px; border: 1px solid #9fc3de; border-radius: 6px; background: #fff; color: inherit; max-width: 100%; }
 input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid #17324d; outline-offset: 1px; }
 input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: #9b2525; }
-.dept-form { margin: 18px 0; padding: 20px; border: 1px solid #bfe0f7; border-radius: 10px; background: #f6fbff; }
+dialog { width:min(540px,92vw); border:0; padding:0; color:inherit; border-radius:12px }
+dialog::backdrop { background:rgba(12,36,58,.5) }
+.close { float:right; padding:4px 10px }
+.dept-form { margin: 0; padding: 20px; border: 1px solid #bfe0f7; border-radius: 10px; background: #f6fbff; }
 .field { display: grid; gap: 6px; margin-bottom: 14px; }
 .field label { font-weight: 600; }
 .req { color: #9b2525; }

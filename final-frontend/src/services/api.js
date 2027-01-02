@@ -1,5 +1,9 @@
 const defaultBase = import.meta.env?.VITE_API_BASE_URL || 'http://127.0.0.1:8000'
 
+export function assetUrl(path) {
+  return path?.startsWith('/avatar/') ? defaultBase.replace(/\/$/, '') + path : null
+}
+
 export class ApiError extends Error {
   constructor(message, status = 0, errors = {}) {
     super(message)
@@ -51,6 +55,11 @@ export function createApiClient({ baseUrl = defaultBase, fetchImpl = (...args) =
     } catch (error) {
       if (signal?.aborted || error?.name === 'AbortError') throw error
       throw new ApiError('Không kết nối được PHP API. Kiểm tra backend và cấu hình URL.', 0)
+    }
+    // PHP's built-in server can reject oversized requests before invoking the controller.
+    if (response.status === 413) {
+      const message = 'Dung lượng tải lên vượt quá giới hạn của máy chủ.'
+      throw new ApiError(message, 413, { avatar: message })
     }
     let result
     try { result = await response.json() } catch (error) {
