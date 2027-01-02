@@ -101,7 +101,7 @@ onMounted(()=>load())
       <p>{{ hours(selected.attendance) }} · {{ selected.note }}</p>
       <p v-if="selected.attendance">IP {{ selected.attendance.check_in_ip }} / {{ selected.attendance.check_out_ip }}
         · Muộn {{ selected.attendance.late_minutes }} phút · Sớm {{ selected.attendance.early_minutes }} phút</p>
-      <p v-if="selected.attendance?.edited_by">HR #{{ selected.attendance.edited_by }} · {{ selected.attendance.updated }}</p>
+      <p v-if="selected.attendance?.edited_by">HR #{{ selected.attendance.edited_by }} · {{ selected.attendance.updated }} · {{ selected.attendance.edited_reason }}</p>
       <label>Giờ vào<input required type="time" step="1" v-model="form.check_in"></label>
       <label>Giờ ra<input type="time" step="1" v-model="form.check_out"></label>
       <label>Lý do sửa<textarea required maxlength="255" v-model="form.reason"></textarea></label>

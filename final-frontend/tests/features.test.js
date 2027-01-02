@@ -15,7 +15,7 @@ test('Các trang quản trị T4 theo cấu hình API, kể cả hash có query'
 test('Bật API T4 không tự mở các chức năng chưa có backend', () => {
   assert.equal(profileApi, false)
   assert.equal(requestsApi, false)
-  assert.equal(csvApi, false)
+  assert.equal(csvApi, true)
   for (const hash of ['#/hr/profile', '#/employee/profile', '#/employee/requests']) {
     assert.equal(routeAvailable(hash, true), false)
   }

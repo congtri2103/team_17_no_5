@@ -18,7 +18,7 @@ class HrCalendar extends WorkCalendar
             array_push($params,$q,$q);
         }
         $count = $this->query('SELECT COUNT(*)'.$where,$params)->fetchColumn();
-        $employees = $this->query('SELECT id,code,name,join_date,resign_date'.$where.
+        $employees = $this->query('SELECT id,code,name,department_id,join_date,resign_date'.$where.
             ' ORDER BY department_id,code LIMIT 20 OFFSET '.$page['offset'],$params)->fetchAll();
         $now = new DateTimeImmutable();
         return ['month'=>$month,'today'=>$now->format('Y-m-d'),'page'=>$page['page'],'pages'=>max(1,ceil($count/20)),

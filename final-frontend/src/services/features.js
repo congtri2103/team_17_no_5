@@ -3,7 +3,7 @@ export const extendedApi = import.meta.env?.VITE_EXTENDED_API !== 'false'
 export const profileApi = import.meta.env?.VITE_PROFILE_API === 'true'
 
 export const requestsApi = import.meta.env?.VITE_REQUESTS_API === 'true'
-export const csvApi = import.meta.env?.VITE_CSV_API === 'true'
+export const csvApi = import.meta.env?.VITE_CSV_API !== 'false'
 
 const extendedRoutes = new Set([
   '#/admin/users', '#/hr/employee-new', '#/hr/employee-edit', '#/hr/company-config',

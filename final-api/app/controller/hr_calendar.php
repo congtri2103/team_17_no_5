@@ -12,11 +12,18 @@ $model = new HrCalendar($db,$auth['company_id']);
 if ($method === 'GET') {
     $month = $_GET['month'] ?? date('Y-m');
     if (!is_string($month) || !preg_match('/^[1-9]\d{3}-(0[1-9]|1[0-2])$/D',$month) || $month > date('Y-m')
-        || array_diff(array_keys($_GET),['month','page','q','department'])) {
+        || array_diff(array_keys($_GET),['month','page','q','department','format'])) {
         throw new ApiException(422,'Tháng hoặc tham số không hợp lệ.');
     }
     $dep = !empty($_GET['department']) ? positive_integer($_GET['department'],'department') : null;
-    json_response(true,'Bảng công',$model->grid($month,pagination_params($_GET+['per_page'=>20]),search_keyword($_GET),$dep));
+    $keyword = search_keyword($_GET);
+    $page = pagination_params($_GET+['per_page'=>20]);
+    if (isset($_GET['format'])) {
+        if ($_GET['format'] !== 'csv') throw new ApiException(422,'Định dạng không hợp lệ.');
+        require_once __DIR__.'/../common/attendance_csv.php';
+        download_attendance_csv($model, $month, $keyword, $dep);
+    }
+    json_response(true,'Bảng công',$model->grid($month,$page,$keyword,$dep));
 }
 $b = read_json_body();
 $id = positive_integer($b['employee_id'] ?? null,'employee_id');
