@@ -1,6 +1,14 @@
 # Review phần B và tích hợp T5 — #73
 
-Bản ghép dùng Vue từ #65, No15 từ 75249c6, No11 từ 00995fd, PHP phần A từ #56–#59 và phần B từ #60, #64 (bao gồm mã #48, #49, #61–#63). Những thay đổi dưới đây nằm trên nhánh tích hợp. Các PR gốc vẫn cần chủ nhánh và người review đối chiếu trước khi merge.
+Đã đồng bộ với main 80b67bc sau khi #65 và các PR T4 được ghép. PR #80 dựa trên #79 (95e0829). Phần cập nhật email nhân viên và xử lý lỗi khi xóa ảnh HR giữ theo main.
+
+## Kết quả sau đồng bộ
+
+- 70/70 kiểm thử Vue, build thành công. Cấu hình mặc định bật VITE_REQUESTS_API và VITE_CSV_API. Nếu dùng tệp .env cũ, bỏ hai dòng đặt false hoặc đổi thành true rồi khởi động lại Vite.
+- 34 kiểm tra HTTP và 80 kiểm tra Chrome cho Admin, HR và nhân viên. Dùng cổng 5179 trong bản sao kiểm thử, dữ liệu chấm công mẫu lấy mốc 16/01/2027 để đủ trang. Dữ liệu nghỉ phép vẫn theo ngày thực.
+- PHP 8.6 và MariaDB tạm, 9 kiểm tra quản lý tài khoản công ty và 346 kiểm tra biểu mẫu nhân viên. Bộ c-t4.sh đạt các luồng #69, #70, #73 và #78 với SMTP giả lập.
+
+## Đối chiếu các PR nguồn
 
 | PR và commit đã đọc | Kết quả và việc cần đối chiếu |
 |---|---|
@@ -11,7 +19,7 @@ Bản ghép dùng Vue từ #65, No15 từ 75249c6, No11 từ 00995fd, PHP phần
 | #62 bdaa2ff và #63 75563e3 | Khi gửi lại lời mời, chỉ ghi token nếu email vẫn là địa chỉ định gửi. Khi sửa, so lại email sau khi khóa dòng nhân viên để vô hiệu hóa link cũ. Cần kiểm tra thêm hai HR đổi email và gửi lại đồng thời trên bản cuối. |
 | #64 fcf0b16 | Hướng dẫn cũ ghi DB trống và thiếu Admin. Các test B ngoài upload cần import schema và seed mới cho từng lần chạy. Seed có admin001. |
 
-## Kiểm tra trên bản ghép
+## Kết quả trước khi đồng bộ và cách chạy lại
 
 - PHP 8.6, MariaDB 11.7.2. Các bộ B đạt 87 kiểm tra upload, 168 cấu hình, 218 phòng ban, 379 danh sách và 340 biểu mẫu nhân viên.
 - Các bộ A đạt 4 kiểm tra đăng ký và kích hoạt, 6 đặt mật khẩu, 3 quên mật khẩu, 6 quản lý tài khoản.
@@ -21,4 +29,4 @@ Bản ghép dùng Vue từ #65, No15 từ 75249c6, No11 từ 00995fd, PHP phần
 
 ## Giới hạn
 
-Chưa có bằng chứng nhận thư từ hộp thư thực. Chưa ghép API hồ sơ HR/NV, chưa có xác nhận cuối của A/B. Review này không thay thế trạng thái phê duyệt trên GitHub. #56 còn yêu cầu thay đổi trên PR gốc.
+Đã nhận email thật trên bản T4. Chưa kiểm tra thư thật của luồng hủy đơn trên bản T5. Chờ tích hợp hồ sơ HR và nhân viên trước khi bật VITE_PROFILE_API và nghiệm thu lại với A/B.

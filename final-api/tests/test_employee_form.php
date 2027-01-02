@@ -450,6 +450,31 @@ try {
     expectStatus($hr1->form(['operation' => 'resend', 'id' => '201']), 404, 'Gửi lại cho NV công ty khác');
     check($row('SELECT password_token FROM employees WHERE id = 201')['password_token'] === $tokOther, 'Token công ty khác không đổi');
 
+    // 10b. Đổi email xen kẽ với gửi lại / sửa (kiểm tra ở tầng model, vì php -S đơn luồng không tạo được đua thật)
+    require_once __DIR__ . '/../app/model/employee_form.php';
+    $model = new EmployeeFormModel($pdo);
+    $race = $model->find(1, $rid);
+    $oldEmail = $race['email'];
+    $future = date('Y-m-d H:i:s', time() + 3600);
+    // (a) Gửi lại đọc email cũ, trước khi ghi token thì email bị đổi: không được ghi token cho địa chỉ đã bỏ.
+    $model->update(1, $rid, array_merge($race, ['email' => 'doimail@t41.test']), null);
+    $tokBefore = $row("SELECT password_token FROM employees WHERE id = $rid")['password_token'];
+    check($model->rotateToken(1, $rid, $oldEmail, str_repeat('a', 64), $future) === false, 'Gửi lại với email cũ sau khi email đổi: rotateToken trả false');
+    check($row("SELECT password_token FROM employees WHERE id = $rid")['password_token'] === $tokBefore && $count("SELECT COUNT(*) FROM employees WHERE password_token = '" . str_repeat('a', 64) . "'") === 0, 'Không ghi token cho email đã bị đổi');
+    check($model->rotateToken(1, $rid, 'doimail@t41.test', str_repeat('b', 64), $future) === true, 'Gửi lại tới email hiện tại vẫn ghi token');
+    // (b) Sửa đọc sẵn email cũ nhưng trong lúc đó email đã đổi kèm token mới: token phải bị xóa, cờ phản ánh đúng.
+    $stale = $model->find(1, $rid); // email doimail@t41.test
+    $pdo->prepare('UPDATE employees SET email = ?, password_token = ? WHERE id = ?')->execute(['xenke@t41.test', str_repeat('c', 64), $rid]);
+    $saved = $model->update(1, $rid, $stale, null); // dữ liệu cũ còn email doimail@: khác email đang bị khóa
+    $e = $row("SELECT email, password_token, token_expired FROM employees WHERE id = $rid");
+    check($saved['invite_invalidated'] === true && $e['email'] === 'doimail@t41.test' && $e['password_token'] === null && $e['token_expired'] === null, 'Email đổi xen giữa: token bị xóa và invite_invalidated = true');
+    $model->rotateToken(1, $rid, 'doimail@t41.test', str_repeat('d', 64), $future);
+    $saved = $model->update(1, $rid, $model->find(1, $rid), null);
+    check($saved['invite_invalidated'] === false && $row("SELECT password_token FROM employees WHERE id = $rid")['password_token'] === str_repeat('d', 64), 'Email không đổi: giữ token, invite_invalidated = false');
+    // Link cũ đã bị xóa/thay nên không còn dòng nào khớp: set_password.php không đặt được mật khẩu bằng chúng.
+    check($count("SELECT COUNT(*) FROM employees WHERE password_token IN ('" . str_repeat('b', 64) . "','" . str_repeat('c', 64) . "')") === 0, 'Link cũ không còn khớp nhân viên nào');
+    $pdo->prepare('UPDATE employees SET email = ?, password_token = NULL, token_expired = NULL WHERE id = ?')->execute([$oldEmail, $rid]);
+
     // 11. Quyền, CSRF, phương thức, định dạng
     $anon = new Client($base);
     foreach ([['GET', "$F?resource=options"], ['GET', "$F?id=102"]] as [$mth, $path]) { expectStatus($anon->call($mth, $path), 401, "Chưa đăng nhập $path"); }

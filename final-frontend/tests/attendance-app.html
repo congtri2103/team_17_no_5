@@ -3,7 +3,7 @@
 <title>Kiểm thử ghép No1 và bảng công T2</title><body><p id="test-result" role="status"></p><div id="app"></div>
 <script type="module">
 import { createApp, nextTick } from 'vue'
-import { extendedApi, profileApi } from '/src/services/features.js'
+import { extendedApi, profileApi, requestsApi } from '/src/services/features.js'
 import App from '/src/App.vue'
 import { setCsrfToken } from '/src/services/api.js'
 import '/src/style.css'
@@ -192,32 +192,36 @@ try {
   window.location.hash='#/employee/leave'
   await until(()=>document.querySelector('fieldset textarea'))
   check(document.querySelectorAll('fieldset option').length===4,'Thiếu loại nghỉ')
+  if (!requestsApi) check(!document.querySelector('a[href="#/employee/requests"]'),'Hiện lịch sử khi thiếu API')
+  if (!profileApi) check(!document.querySelector('a[href="#/employee/profile"]'),'Hiện hồ sơ khi thiếu API')
   if (profileApi) {
     window.location.hash='#/employee/profile'
     await until(()=>document.querySelector('input[name=phone]'))
     check(!document.querySelector('input[name=name]'),'Nhân viên không được sửa tên')
   }
-  document.querySelector('.sidebar a[href="#/employee/requests"]').click()
-  await until(()=>document.querySelector('.requests .summary'))
-  check(document.querySelectorAll('.requests dd').length===4,'Thiếu thẻ phép năm')
-  const yearSelect=document.querySelector('.requests select')
-  check(yearSelect.options[yearSelect.options.length-1].value==='2022','Năm vào làm không đúng')
-  // The seeded sick leave falls on the previous week's Monday, possibly in December.
-  if (!document.querySelector('.requests tbody tr')) {
-    yearSelect.selectedIndex=1
+  if (requestsApi) {
+    document.querySelector('.sidebar a[href="#/employee/requests"]').click()
+    await until(()=>document.querySelector('.requests .summary'))
+    check(document.querySelectorAll('.requests dd').length===4,'Thiếu thẻ phép năm')
+    const yearSelect=document.querySelector('.requests select')
+    check(yearSelect.options[yearSelect.options.length-1].value==='2022','Năm vào làm không đúng')
+    // The seeded sick leave falls on the previous week's Monday, possibly in December.
+    if (!document.querySelector('.requests tbody tr')) {
+      yearSelect.selectedIndex=1
+      yearSelect.dispatchEvent(new Event('change',{bubbles:true}))
+    }
+    await until(()=>document.querySelector('.requests tbody tr'))
+    const sickLeave=document.querySelector('.requests tbody').textContent
+    check(sickLeave.includes('Khám bệnh') && sickLeave.includes('Buổi sáng') && sickLeave.includes('0,5'),'Sai đơn nghỉ nửa ngày')
+    check(sickLeave.includes('Đã duyệt') && !sickLeave.includes('Về quê'),'Sai trạng thái hoặc lẫn đơn của NV khác')
+    check(document.querySelectorAll('.requests dd')[3].textContent.includes('12 ngày'),'Nghỉ ốm không trừ phép năm')
+    yearSelect.value='2022'
     yearSelect.dispatchEvent(new Event('change',{bubbles:true}))
+    await until(()=>document.querySelector('.requests [role=status]')?.textContent.includes('2022'))
+    check(document.querySelector('.requests .summary').textContent.includes('Còn lại'),'Thiếu số dư phép')
+    document.querySelector('.requests a[href="#/employee/leave"]').click()
+    await until(()=>document.querySelector('fieldset textarea'))
   }
-  await until(()=>document.querySelector('.requests tbody tr'))
-  const sickLeave=document.querySelector('.requests tbody').textContent
-  check(sickLeave.includes('Khám bệnh') && sickLeave.includes('Buổi sáng') && sickLeave.includes('0,5'),'Sai đơn nghỉ nửa ngày')
-  check(sickLeave.includes('Đã duyệt') && !sickLeave.includes('Về quê'),'Sai trạng thái hoặc lẫn đơn của NV khác')
-  check(document.querySelectorAll('.requests dd')[3].textContent.includes('12 ngày'),'Nghỉ ốm không trừ phép năm')
-  yearSelect.value='2022'
-  yearSelect.dispatchEvent(new Event('change',{bubbles:true}))
-  await until(()=>document.querySelector('.requests [role=status]')?.textContent.includes('2022'))
-  check(document.querySelector('.requests .summary').textContent.includes('Còn lại'),'Thiếu số dư phép')
-  document.querySelector('.requests a[href="#/employee/leave"]').click()
-  await until(()=>document.querySelector('fieldset textarea'))
   check(!document.querySelector('.hr-actions')&&!document.querySelector('.attendance-view'),'NV không có công HR')
   check((await originalFetch(base+'/app/controller/attendance.php',{credentials:'include'})).status===403,'Server phải chặn NV')
   await logout()

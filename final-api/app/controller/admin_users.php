@@ -141,21 +141,25 @@ function admin_users_api(?PDO $pdo = null, ?callable $mailer = null): never
 
             $avatar = $userRow['avatar'] ?? null;
             if (is_string($avatar) && $avatar !== '' && !str_contains($avatar, '..') && !preg_match('/^https?:\/\//i', $avatar)) {
-                if (function_exists('upload_delete')) {
-                    upload_delete('hr_avatar', $avatar);
-                } else {
-                    $root = defined('HRM_UPLOAD_ROOT') ? rtrim((string) HRM_UPLOAD_ROOT, '/\\') : dirname(__DIR__, 2) . '/web';
-                    $avatarPath = $root . '/avatar/' . basename($avatar);
-                    if (is_file($avatarPath)) {
-                        @unlink($avatarPath);
+                try {
+                    if (function_exists('upload_delete')) {
+                        upload_delete('hr_avatar', $avatar);
+                    } else {
+                        $root = defined('HRM_UPLOAD_ROOT') ? rtrim((string) HRM_UPLOAD_ROOT, '/\\') : dirname(__DIR__, 2) . '/web';
+                        $avatarPath = $root . '/avatar/' . basename($avatar);
+                        if (is_file($avatarPath)) {
+                            @unlink($avatarPath);
+                        }
                     }
+                } catch (\Throwable $e) {
+                    error_log('admin_users avatar delete failed: ' . $e->getMessage());
                 }
             }
         } catch (PDOException $e) {
             if ($pdo->inTransaction()) {
                 $pdo->rollBack();
             }
-            if ((int) ($e->errorInfo[1] ?? 0) === 1451) {
+            if ((int) ($e->errorInfo[1] ?? 0) === 1451 || (string) $e->getCode() === '23000') {
                 throw new ApiException(409, 'Công ty đã có dữ liệu liên quan, không thể xóa. Hãy khóa tài khoản.');
             }
             throw $e;
