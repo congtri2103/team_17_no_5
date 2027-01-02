@@ -1,6 +1,21 @@
-# Nhóm 17 — Đề No5: Quản lý nhân sự (HRM)
+# HRM 17 · Quản lý nhân sự đa công ty
 
-[GitHub](https://github.com/congtri2103/team_17_no_5) · Nhánh chính `main`.
+[![Vue T5 · 68/68 kiểm thử đạt](https://img.shields.io/badge/Vue%20T5-68%2F68-2ea44f?logo=vuedotjs&logoColor=white)](docs/checkpoint-t5.md)
+[![Chrome T5 · 79/79 kiểm tra đạt](https://img.shields.io/badge/Chrome%20T5-79%2F79-2ea44f?logo=googlechrome&logoColor=white)](docs/checkpoint-t5.md)
+[![Milestone T5](https://img.shields.io/badge/milestone-T5-e97635)](https://github.com/congtri2103/team_17_no_5/milestone/3)
+
+![PHP 8.6](https://img.shields.io/badge/PHP-8.6-15566b?logo=php&logoColor=white)
+![Vue 3.5](https://img.shields.io/badge/Vue-3.5-15566b?logo=vuedotjs&logoColor=white)
+![Vite 8.4](https://img.shields.io/badge/Vite-8.4-15566b?logo=vite&logoColor=white)
+![Node.js 26](https://img.shields.io/badge/Node.js-26-15566b?logo=nodedotjs&logoColor=white)
+![MySQL 8+](https://img.shields.io/badge/MySQL-8%2B-15566b?logo=mysql&logoColor=white)
+![MariaDB 10.6+](https://img.shields.io/badge/MariaDB-10.6%2B-15566b?logo=mariadb&logoColor=white)
+
+**HRM 17** giúp mỗi công ty quản lý hồ sơ nhân viên, chấm công và nghỉ phép trên cùng một hệ thống. Nhân viên có thể ghi giờ vào ra, gửi đơn và theo dõi số ngày phép còn lại. HR duyệt đơn, điều chỉnh giờ công và xuất bảng công tháng sang CSV hoặc Excel.
+
+[Cài đặt và chạy](docs/checkpoint-t5.md#cài-và-chạy-bản-thử) · [Tài khoản demo và kết quả T5](docs/checkpoint-t5.md) · [Kiểm thử tích hợp](docs/review-t5-b.md) · [Đặc tả HRM](docs/de-bai/No5_quan_ly_nhan_su_hrm.md)
+
+## Nhóm 17 · Đề No5
 
 [Hồ sơ và checklist T2](docs/checkpoint-t2.md): A/B/C đã merge đủ No1/No7/No8/No11, demo tự động trên main đạt. [Luồng demo](docs/demo-t2.md) · [Kết quả kiểm thử](docs/ket-qua-kiem-thu-t2.md) · [Xác nhận môi trường từng máy](docs/xac-nhan-moi-truong-t2.md).
 
